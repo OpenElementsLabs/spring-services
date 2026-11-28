@@ -52,6 +52,7 @@
         <module>spring-services-server-events</module>
         <module>spring-services-all</module>
         <module>spring-services-bom</module>
+        <module>spring-services-matrix</module>
     </modules>
 
     <!-- Third-party versions that java-parent does not manage (module-internal concern; not pushed
@@ -73,6 +74,7 @@
              dialect an OpenAPI 3.1 components/schemas section is written in.
              3.x is built against Jackson 3 (tools.jackson.databind), like Spring Boot 4. -->
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
+        <commonmark.version>0.33.0</commonmark.version>
     </properties>
 
     <build>
