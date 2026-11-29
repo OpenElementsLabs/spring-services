@@ -17,11 +17,14 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -31,6 +34,7 @@ import tools.jackson.databind.JsonNode;
 
 /** Verifies when the module appears, and that an application can replace any part of it. */
 @DisplayName("ServerEventsAutoConfiguration")
+@ExtendWith(OutputCaptureExtension.class)
 class ServerEventsAutoConfigurationTest {
 
   private final WebApplicationContextRunner runner =
@@ -105,14 +109,22 @@ class ServerEventsAutoConfigurationTest {
   }
 
   @Test
-  @DisplayName("ships the in-memory bus and says so")
-  void shipsTheInMemoryBus() {
-    enabled().run(context -> assertThat(context.getBean(EventBus.class)).isInstanceOf(InMemoryEventBus.class));
+  @DisplayName("ships the in-memory bus and says at start-up that it holds for one instance only")
+  void shipsTheInMemoryBus(final CapturedOutput output) {
+    enabled()
+        .run(
+            context -> {
+              assertThat(context.getBean(EventBus.class)).isInstanceOf(InMemoryEventBus.class);
+              assertThat(output)
+                  .contains("in-memory event bus")
+                  .contains("single instance only")
+                  .contains("/api/events");
+            });
   }
 
   @Test
   @DisplayName("steps aside for an event bus the application brings")
-  void stepsAsideForACustomEventBus() {
+  void stepsAsideForACustomEventBus(final CapturedOutput output) {
     enabled()
         .withUserConfiguration(CustomEventBus.class)
         .run(
@@ -122,6 +134,10 @@ class ServerEventsAutoConfigurationTest {
               assertThat(((RecordingEventBus) context.getBean(EventBus.class)).subscribers)
                   .as("the stream subscribes to whichever bus is in place")
                   .isEqualTo(1);
+              assertThat(output)
+                  .as("the start-up log names the implementation that is actually in place")
+                  .contains(RecordingEventBus.class.getName())
+                  .doesNotContain("single instance only");
             });
   }
 

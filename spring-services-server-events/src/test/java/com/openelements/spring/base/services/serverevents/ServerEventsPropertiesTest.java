@@ -26,7 +26,6 @@ class ServerEventsPropertiesTest {
 
           assertThat(properties.enabled()).isFalse();
           assertThat(properties.path()).isEqualTo("/api/events");
-          assertThat(properties.pollPath()).isEqualTo("/api/events/poll");
           assertThat(properties.heartbeatInterval()).isEqualTo(Duration.ofSeconds(20));
           assertThat(properties.retry()).isEqualTo(Duration.ofSeconds(3));
           assertThat(properties.pollInterval()).isEqualTo(Duration.ofSeconds(10));
@@ -63,7 +62,7 @@ class ServerEventsPropertiesTest {
                   context.getBean(ServerEventsProperties.class);
 
               assertThat(properties.enabled()).isTrue();
-              assertThat(properties.pollPath()).isEqualTo("/api/push/poll");
+              assertThat(properties.path()).isEqualTo("/api/push");
               assertThat(properties.heartbeatInterval()).isEqualTo(Duration.ofSeconds(5));
               assertThat(properties.maxPayload()).isEqualTo(DataSize.ofKilobytes(8));
               assertThat(properties.maxDuration()).isEqualTo(Duration.ofHours(2));

@@ -62,15 +62,6 @@ public record ServerEventsProperties(
     }
   }
 
-  /**
-   * The path of the polling fallback.
-   *
-   * @return {@link #path()} with {@code /poll} appended
-   */
-  public String pollPath() {
-    return path + "/poll";
-  }
-
   private static void requirePositive(final Duration value, final String name) {
     if (value.isZero() || value.isNegative()) {
       throw new IllegalArgumentException("openelements.server-events." + name + " must be positive");

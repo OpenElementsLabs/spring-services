@@ -111,16 +111,24 @@ public class ServerEventsController {
               + "use the polling fallback.");
     }
 
-    response.setHeader(HttpHeaders.CACHE_CONTROL, "no-cache, no-transform");
-    response.setHeader(ACCEL_BUFFERING_HEADER, "no");
+    try {
+      response.setHeader(HttpHeaders.CACHE_CONTROL, "no-cache, no-transform");
+      response.setHeader(ACCEL_BUFFERING_HEADER, "no");
 
-    final SseEmitter emitter =
-        new SseEmitter(Duration.between(clock.instant(), deadline).plus(TIMEOUT_MARGIN).toMillis());
-    emitter.onTimeout(connection::close);
-    emitter.onCompletion(connection::close);
-    emitter.onError(throwable -> connection.close());
-    executor.execute(() -> connection.run(new SseEmitterFrameWriter(emitter)));
-    return emitter;
+      final SseEmitter emitter =
+          new SseEmitter(
+              Duration.between(clock.instant(), deadline).plus(TIMEOUT_MARGIN).toMillis());
+      emitter.onTimeout(connection::close);
+      emitter.onCompletion(connection::close);
+      emitter.onError(throwable -> connection.close());
+      executor.execute(() -> connection.run(new SseEmitterFrameWriter(emitter)));
+      return emitter;
+    } catch (final RuntimeException e) {
+      // The connection holds a slot from here on. Nothing will ever write to it and notice that the
+      // client is gone, so a rejected executor or a failed response set-up would leak it.
+      connection.close();
+      throw e;
+    }
   }
 
   /**

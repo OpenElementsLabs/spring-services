@@ -176,6 +176,22 @@ class ServerEventsWebTest {
   }
 
   @Test
+  @DisplayName("tells a client holding a position the server never handed out to fetch everything")
+  void pollWithACursorFromTheFutureResets() {
+    runner.run(
+        context -> {
+          final String epoch = context.getBean(ServerEventStream.class).epoch();
+          context.getBean(ServerEventPublisher.class).publish("u1", "recording.updated", "42");
+
+          mockMvc(context)
+              .perform(get(POLL).param("cursor", epoch + "-9999").with(jwtFor("u1")))
+              .andExpect(status().isOk())
+              .andExpect(jsonPath("$.reset").value(true))
+              .andExpect(jsonPath("$.cursor").value(epoch + "-1"));
+        });
+  }
+
+  @Test
   @DisplayName("tells a client with a garbled cursor to fetch everything instead of failing")
   void pollWithAnUnparseableCursorResets() {
     runner.run(

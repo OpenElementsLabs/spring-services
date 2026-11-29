@@ -156,7 +156,16 @@ public class ServerEventConnection {
       LOG.debug("The server-event stream of subject {} ended: {}", subject, e.toString());
     } finally {
       close();
+      completeQuietly(writer);
+    }
+  }
+
+  /** Ending a response whose client is already gone is not an error worth propagating. */
+  private void completeQuietly(final FrameWriter writer) {
+    try {
       writer.complete();
+    } catch (final RuntimeException e) {
+      LOG.debug("Completing the server-event stream of subject {} failed", subject, e);
     }
   }
 
