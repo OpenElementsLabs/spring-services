@@ -602,3 +602,21 @@ messages (for example "Working on it…" replaced by the result) needs only the 
 `void` → `String`, or a new method) and add `updateMessage(channelId, ts, text)`.
 
 **Context:** Non-goal of spec 027.
+
+## Conflation of pending server events
+
+Issue #70 §3 specifies conflation — "latest messages win; stale messages are dropped rather than
+queued" — for the per-connection outbound queue of `spring-services-server-events`. Spec 028 ships
+strict FIFO instead: on overflow the queue is cleared and the client gets `oe:reset`.
+
+What is unresolved is the key, and it is not a detail. Conflating by `(type, objectId)` is the
+obvious reading, but it is wrong for an event carrying a `delta`, because dropping one loses
+information the client cannot recover by refetching a single id — so a delta would have to be exempt,
+and then the queue has two kinds of entry with different rules. Worth doing only once there is a
+measured case of a slow client burning its queue on redundant signals; until then the reset recovers
+correctly and losslessly.
+
+**Context:** Deferred during `/spec-create` for spec 028 (server events transport), as a deliberate
+deviation from issue #70 recorded in that spec's *Deviations from the issue* table.
+
+**Prerequisite:** Spec 028 implemented.
