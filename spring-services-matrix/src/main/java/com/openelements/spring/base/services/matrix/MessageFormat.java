@@ -4,6 +4,7 @@ package com.openelements.spring.base.services.matrix;
  * MessageFormat defines how {@link MatrixService} renders the text of a Matrix message.
  *
  * <p>Usage:
+ *
  * <pre>{@code
  * matrixService.sendMessage("#team-alerts:example.org", "Deployment finished");
  * matrixService.sendMessage("#team-alerts:example.org", "**Build failed** on `main`", MessageFormat.MARKDOWN);

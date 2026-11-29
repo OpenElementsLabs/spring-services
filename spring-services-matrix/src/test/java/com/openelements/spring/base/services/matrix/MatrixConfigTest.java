@@ -15,9 +15,10 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 public class MatrixConfigTest {
-  private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-      .withConfiguration(AutoConfigurations.of(MatrixConfig.class))
-      .withUserConfiguration(MatrixService.class);
+  private final ApplicationContextRunner contextRunner =
+      new ApplicationContextRunner()
+          .withConfiguration(AutoConfigurations.of(MatrixConfig.class))
+          .withUserConfiguration(MatrixService.class);
 
   private ListAppender<ILoggingEvent> logAppender;
 
@@ -36,30 +37,45 @@ public class MatrixConfigTest {
   }
 
   @Test
-  @DisplayName("With no open-elements.matrix.* configured, the context boots: MatrixService is registered, MatrixProperties contain default values, and a WARN is logged.")
+  @DisplayName(
+      "With no open-elements.matrix.* configured, the context boots: MatrixService is registered, MatrixProperties contain default values, and a WARN is logged.")
   void startWithoutConfiguration() {
-    contextRunner.run(context -> {
-      assertThat(context).hasNotFailed().hasSingleBean(MatrixService.class).hasSingleBean(MatrixProperties.class);
+    contextRunner.run(
+        context -> {
+          assertThat(context)
+              .hasNotFailed()
+              .hasSingleBean(MatrixService.class)
+              .hasSingleBean(MatrixProperties.class);
 
-      final MatrixProperties properties = context.getBean(MatrixProperties.class);
-      assertThat(properties.homeserverUrl()).isNotNull().isEqualTo("https://matrix.org");
-      assertThat(properties.accessToken()).isNull();
-      assertThat(warnMessages()).anyMatch(m -> m.contains("not configure"));
-    });
+          final MatrixProperties properties = context.getBean(MatrixProperties.class);
+          assertThat(properties.homeserverUrl()).isNotNull().isEqualTo("https://matrix.org");
+          assertThat(properties.accessToken()).isNull();
+          assertThat(warnMessages()).anyMatch(m -> m.contains("not configure"));
+        });
   }
 
   @Test
-  @DisplayName("With open-elements.matrix.* configuration set, the context boots: MatrixService is registered, MatrixProperties contain configure values, and no WARN is logged.")
+  @DisplayName(
+      "With open-elements.matrix.* configuration set, the context boots: MatrixService is registered, MatrixProperties contain configure values, and no WARN is logged.")
   void startWithConfiguration() {
-    contextRunner.withPropertyValues("open-elements.matrix.homeserver-url=https://test-homeserver.com", "open-elements.matrix.access-token=mc-test-token")
-        .run(context -> {
-          assertThat(context).hasNotFailed().hasSingleBean(MatrixService.class).hasSingleBean(MatrixProperties.class);
+    contextRunner
+        .withPropertyValues(
+            "open-elements.matrix.homeserver-url=https://test-homeserver.com",
+            "open-elements.matrix.access-token=mc-test-token")
+        .run(
+            context -> {
+              assertThat(context)
+                  .hasNotFailed()
+                  .hasSingleBean(MatrixService.class)
+                  .hasSingleBean(MatrixProperties.class);
 
-          final MatrixProperties properties = context.getBean(MatrixProperties.class);
-          assertThat(properties.homeserverUrl()).isNotNull().isEqualTo("https://test-homeserver.com");
-          assertThat(properties.accessToken()).isNotNull().isEqualTo("mc-test-token");
-          assertThat(warnMessages()).noneMatch(m -> m.contains("not configure"));
-        });
+              final MatrixProperties properties = context.getBean(MatrixProperties.class);
+              assertThat(properties.homeserverUrl())
+                  .isNotNull()
+                  .isEqualTo("https://test-homeserver.com");
+              assertThat(properties.accessToken()).isNotNull().isEqualTo("mc-test-token");
+              assertThat(warnMessages()).noneMatch(m -> m.contains("not configure"));
+            });
   }
 
   private java.util.List<String> warnMessages() {

@@ -1,20 +1,5 @@
 package com.openelements.spring.base.services.matrix;
 
-import com.github.tomakehurst.wiremock.WireMockServer;
-import com.github.tomakehurst.wiremock.client.WireMock;
-import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
-import com.github.tomakehurst.wiremock.stubbing.Scenario;
-import com.github.tomakehurst.wiremock.verification.LoggedRequest;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.web.util.UriUtils;
-
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.regex.Pattern;
-
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
@@ -29,16 +14,32 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
+import com.github.tomakehurst.wiremock.WireMockServer;
+import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import com.github.tomakehurst.wiremock.stubbing.Scenario;
+import com.github.tomakehurst.wiremock.verification.LoggedRequest;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.util.UriUtils;
+
 public class MatrixClientTest {
+  // Mocks
   private static final String MOCK_ROOM_ID = "!abc123:localhost.com";
   private static final String MOCK_ROOM_ALIAS = "#alerts:localhost.com";
 
-  private static final String SEND_MESSAGE_URL_PATTERN = "/_matrix/client/v3/rooms/"
-      + Pattern.quote(UriUtils.encode(MOCK_ROOM_ID, StandardCharsets.UTF_8))
-      + "/send/m.room.message/[0-9a-fA-F-]{36}";
+  private static final String SEND_MESSAGE_URL_PATTERN =
+      "/_matrix/client/v3/rooms/"
+          + Pattern.quote(UriUtils.encode(MOCK_ROOM_ID, StandardCharsets.UTF_8))
+          + "/send/m.room.message/[0-9a-fA-F-]{36}";
 
-  private static final String ALIAS_URL_PATH = "/_matrix/client/v3/directory/room/"
-      + UriUtils.encode(MOCK_ROOM_ALIAS, StandardCharsets.UTF_8);
+  private static final String ALIAS_URL_PATH =
+      "/_matrix/client/v3/directory/room/"
+          + UriUtils.encode(MOCK_ROOM_ALIAS, StandardCharsets.UTF_8);
 
   private static WireMockServer wireMockServer;
   private MatrixClient matrixClient;
@@ -47,7 +48,6 @@ public class MatrixClientTest {
   static void startWireMock() {
     wireMockServer = new WireMockServer(WireMockConfiguration.wireMockConfig().dynamicPort());
     wireMockServer.start();
-    WireMock.configureFor("localhost", wireMockServer.port());
   }
 
   @AfterAll
@@ -58,7 +58,8 @@ public class MatrixClientTest {
   @BeforeEach
   void setup() {
     wireMockServer.resetAll();
-    final MatrixProperties properties = new MatrixProperties(wireMockServer.baseUrl(), "secret-token");
+    final MatrixProperties properties =
+        new MatrixProperties(wireMockServer.baseUrl(), "secret-token");
     matrixClient = new MatrixClient(properties);
   }
 
@@ -66,18 +67,22 @@ public class MatrixClientTest {
 
   @Test
   void returnsRoomId() {
-    wireMockServer.stubFor(get(urlPathEqualTo(ALIAS_URL_PATH))
-        .willReturn(okJson("{\"room_id\":\"" + MOCK_ROOM_ID + "\"}")));
+    wireMockServer.stubFor(
+        get(urlPathEqualTo(ALIAS_URL_PATH))
+            .willReturn(okJson("{\"room_id\":\"" + MOCK_ROOM_ID + "\"}")));
 
     assertThat(matrixClient.resolveRoomAlias(MOCK_ROOM_ALIAS)).isEqualTo(MOCK_ROOM_ID);
   }
 
   @Test
   void reportsAliasNotFound() {
-    wireMockServer.stubFor(get(urlPathEqualTo(ALIAS_URL_PATH))
-        .willReturn(aResponse().withStatus(404)
-            .withHeader("Content-Type", "application/json")
-            .withBody("{\"errcode\":\"M_NOT_FOUND\",\"error\":\"Room alias not found\"}")));
+    wireMockServer.stubFor(
+        get(urlPathEqualTo(ALIAS_URL_PATH))
+            .willReturn(
+                aResponse()
+                    .withStatus(404)
+                    .withHeader("Content-Type", "application/json")
+                    .withBody("{\"errcode\":\"M_NOT_FOUND\",\"error\":\"Room alias not found\"}")));
 
     assertThatThrownBy(() -> matrixClient.resolveRoomAlias(MOCK_ROOM_ALIAS))
         .isInstanceOf(MatrixException.class)
@@ -88,7 +93,8 @@ public class MatrixClientTest {
 
   @Test
   void failsWhenResponseHasNoRoomId() {
-    wireMockServer.stubFor(get(urlPathEqualTo(ALIAS_URL_PATH)).willReturn(okJson("{\"room_id\":null}")));
+    wireMockServer.stubFor(
+        get(urlPathEqualTo(ALIAS_URL_PATH)).willReturn(okJson("{\"room_id\":null}")));
 
     assertThatThrownBy(() -> matrixClient.resolveRoomAlias(MOCK_ROOM_ALIAS))
         .isInstanceOf(MatrixException.class)
@@ -100,17 +106,23 @@ public class MatrixClientTest {
   @Test
   void sendsPlainTextMessageWithBearerToken() {
     final String message = "Test Message";
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .willReturn(okJson("""
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .willReturn(
+                okJson(
+                    """
             {"event_id":"$event1:localhost.com"}
             """)));
 
     matrixClient.sendMessage(MOCK_ROOM_ID, message, MessageFormat.PLAIN);
 
-    wireMockServer.verify(putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .withHeader("Authorization", equalTo("Bearer secret-token"))
-        .withHeader("Content-Type", equalTo("application/json"))
-        .withRequestBody(equalToJson("""
+    wireMockServer.verify(
+        putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .withHeader("Authorization", equalTo("Bearer secret-token"))
+            .withHeader("Content-Type", equalTo("application/json"))
+            .withRequestBody(
+                equalToJson(
+                    """
               {
                  "msgtype": "m.text",
                  "body": "Test Message"
@@ -122,15 +134,19 @@ public class MatrixClientTest {
   void sendsMarkdownAsHtmlWithPlainTextFallback() {
     final String message = "**Test Message**";
 
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
 
     matrixClient.sendMessage(MOCK_ROOM_ID, message, MessageFormat.MARKDOWN);
 
-    wireMockServer.verify(putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .withHeader("Authorization", equalTo("Bearer secret-token"))
-        .withHeader("Content-Type", equalTo("application/json"))
-        .withRequestBody(equalToJson("""
+    wireMockServer.verify(
+        putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .withHeader("Authorization", equalTo("Bearer secret-token"))
+            .withHeader("Content-Type", equalTo("application/json"))
+            .withRequestBody(
+                equalToJson(
+                    """
                  {
                    "msgtype": "m.text",
                    "body": "**Test Message**",
@@ -142,27 +158,31 @@ public class MatrixClientTest {
 
   @Test
   void escapesRawHtmlInMarkdown() {
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
 
     matrixClient.sendMessage(MOCK_ROOM_ID, "<script>alert(1)</script>", MessageFormat.MARKDOWN);
 
     wireMockServer.verify(
         putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .withRequestBody(matchingJsonPath("$.body", equalTo("<script>alert(1)</script>")))
-        .withRequestBody(matchingJsonPath("$.formatted_body", notContaining("<script>alert(1)</script>")))
-    );
+            .withRequestBody(matchingJsonPath("$.body", equalTo("<script>alert(1)</script>")))
+            .withRequestBody(
+                matchingJsonPath("$.formatted_body", notContaining("<script>alert(1)</script>"))));
   }
 
   @Test
   void resolvesAliasBeforeSending() {
     // Resolve roomId from aliasKey
-    wireMockServer.stubFor(get(urlPathEqualTo(ALIAS_URL_PATH))
-        .willReturn(okJson("{\"room_id\":\"" + MOCK_ROOM_ID + "\",\"servers\":[\"localhost.com\"]}")));
+    wireMockServer.stubFor(
+        get(urlPathEqualTo(ALIAS_URL_PATH))
+            .willReturn(
+                okJson("{\"room_id\":\"" + MOCK_ROOM_ID + "\",\"servers\":[\"localhost.com\"]}")));
 
     // Send message to room
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
 
     matrixClient.sendMessage(MOCK_ROOM_ALIAS, "hi", MessageFormat.PLAIN);
     wireMockServer.verify(1, putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN)));
@@ -170,10 +190,13 @@ public class MatrixClientTest {
 
   @Test
   void reportsMatrixErrorCode() {
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .willReturn(aResponse().withStatus(403)
-            .withHeader("Content-Type", "application/json")
-            .withBody("{\"errcode\":\"M_FORBIDDEN\",\"error\":\"User not in room\"}")));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .willReturn(
+                aResponse()
+                    .withStatus(403)
+                    .withHeader("Content-Type", "application/json")
+                    .withBody("{\"errcode\":\"M_FORBIDDEN\",\"error\":\"User not in room\"}")));
 
     assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "hi", MessageFormat.PLAIN))
         .isInstanceOf(MatrixException.class)
@@ -184,10 +207,13 @@ public class MatrixClientTest {
 
   @Test
   void reportsStatusWhenErrorBodyIsNotMatrixJson() {
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .willReturn(aResponse().withStatus(502)
-            .withHeader("Content-Type", "text/html")
-            .withBody("<html><body>Bad Gateway</body></html>")));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .willReturn(
+                aResponse()
+                    .withStatus(502)
+                    .withHeader("Content-Type", "text/html")
+                    .withBody("<html><body>Bad Gateway</body></html>")));
 
     assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "hi", MessageFormat.PLAIN))
         .isInstanceOf(MatrixException.class)
@@ -215,21 +241,28 @@ public class MatrixClientTest {
   @Test
   void retriesAfter429AndReusesTransactionId() {
     // First call answers 429, second call answers 200.
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .inScenario("rate-limit").whenScenarioStateIs(Scenario.STARTED)
-        .willReturn(aResponse().withStatus(429)
-            .withHeader("Retry-After", "1")
-            .withHeader("Content-Type", "application/json")
-            .withBody("{\"errcode\":\"M_LIMIT_EXCEEDED\",\"error\":\"Too Many Requests\"}"))
-        .willSetStateTo("recovered"));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .inScenario("rate-limit")
+            .whenScenarioStateIs(Scenario.STARTED)
+            .willReturn(
+                aResponse()
+                    .withStatus(429)
+                    .withHeader("Retry-After", "1")
+                    .withHeader("Content-Type", "application/json")
+                    .withBody("{\"errcode\":\"M_LIMIT_EXCEEDED\",\"error\":\"Too Many Requests\"}"))
+            .willSetStateTo("recovered"));
 
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .inScenario("rate-limit").whenScenarioStateIs("recovered")
-        .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .inScenario("rate-limit")
+            .whenScenarioStateIs("recovered")
+            .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
 
     matrixClient.sendMessage(MOCK_ROOM_ID, "Test Message", MessageFormat.PLAIN);
 
-    final List<LoggedRequest> requests = wireMockServer.findAll(putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN)));
+    final List<LoggedRequest> requests =
+        wireMockServer.findAll(putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN)));
     assertThat(requests).hasSize(2);
     // Same URL will have same txnId, so Matrix can drop a duplicate send.
     assertThat(requests.get(1).getUrl()).isEqualTo(requests.get(0).getUrl());
@@ -239,13 +272,18 @@ public class MatrixClientTest {
   @Test
   void givesUpAfterMaxAttempts() {
     // Always send 429 respponse
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .willReturn(aResponse().withStatus(429)
-            .withHeader("Retry-After", "1")
-            .withHeader("Content-Type", "application/json")
-            .withBody("{\"errcode\":\"M_LIMIT_EXCEEDED\",\"error\":\"Too Many Requests\"}")));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
+            .willReturn(
+                aResponse()
+                    .withStatus(429)
+                    .withHeader("Retry-After", "1")
+                    .withHeader("Content-Type", "application/json")
+                    .withBody(
+                        "{\"errcode\":\"M_LIMIT_EXCEEDED\",\"error\":\"Too Many Requests\"}")));
 
-    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "Test Message", MessageFormat.PLAIN))
+    assertThatThrownBy(
+            () -> matrixClient.sendMessage(MOCK_ROOM_ID, "Test Message", MessageFormat.PLAIN))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("HTTP 429")
         .hasMessageContaining("M_LIMIT_EXCEEDED");
@@ -255,10 +293,11 @@ public class MatrixClientTest {
 
   @Test
   void doesNotRetryOtherErrors() {
-    wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-        .willReturn(aResponse().withStatus(500)));
+    wireMockServer.stubFor(
+        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN)).willReturn(aResponse().withStatus(500)));
 
-    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "Test Message", MessageFormat.PLAIN))
+    assertThatThrownBy(
+            () -> matrixClient.sendMessage(MOCK_ROOM_ID, "Test Message", MessageFormat.PLAIN))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("HTTP 500");
 
