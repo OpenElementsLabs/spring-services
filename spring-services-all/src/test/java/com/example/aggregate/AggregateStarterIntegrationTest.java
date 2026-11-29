@@ -8,6 +8,7 @@ import com.openelements.spring.base.services.dbbackup.DbBackupClient;
 import com.openelements.spring.base.services.email.EmailService;
 import com.openelements.spring.base.services.scim.ScimUserService;
 import com.openelements.spring.base.services.search.MeilisearchClient;
+import com.openelements.spring.base.services.serverevents.ServerEventPublisher;
 import com.openelements.spring.base.services.slack.SlackService;
 import com.openelements.spring.base.services.storage.ObjectStore;
 import com.openelements.spring.base.services.user.SystemUser;
@@ -87,7 +88,8 @@ class AggregateStarterIntegrationTest {
   }
 
   @Test
-  @DisplayName("Search, DB backup, MCP, ALTCHA and SCIM stay inactive without enabling properties")
+  @DisplayName(
+      "Search, DB backup, MCP, ALTCHA, SCIM and server events stay inactive without enabling properties")
   void optInFeaturesStayInactiveByDefault() {
     assertThat(context.getBeanNamesForType(MeilisearchClient.class))
         .as("search requires openelements.meilisearch.enabled=true")
@@ -103,6 +105,9 @@ class AggregateStarterIntegrationTest {
         .isEmpty();
     assertThat(context.getBeanNamesForType(ScimUserService.class))
         .as("SCIM requires openelements.scim.token")
+        .isEmpty();
+    assertThat(context.getBeanNamesForType(ServerEventPublisher.class))
+        .as("server events require openelements.server-events.enabled=true")
         .isEmpty();
   }
 }

@@ -19,19 +19,27 @@ public sealed interface Frame {
   /** The text of the keep-alive comment. */
   String HEARTBEAT_TEXT = "ping";
 
-  /** A comment line. Keeps proxies from closing an idle stream and leaves {@code lastEventId} alone. */
+  /**
+   * A comment line. Keeps proxies from closing an idle stream and leaves {@code lastEventId} alone.
+   *
+   * @param text the comment body
+   */
   record Comment(String text) implements Frame {
 
-    /** @param text the comment body */
+    /** Validates the comment. */
     public Comment {
       Objects.requireNonNull(text, "text must not be null");
     }
   }
 
-  /** The reconnect delay the browser should use. Sent once, on connect. */
+  /**
+   * The reconnect delay the browser should use. Sent once, on connect.
+   *
+   * @param value the delay
+   */
   record Retry(Duration value) implements Frame {
 
-    /** @param value the delay */
+    /** Validates the delay. */
     public Retry {
       Objects.requireNonNull(value, "value must not be null");
     }
