@@ -290,6 +290,10 @@ sends `retry`, an `oe:config` event and, unless the client's `Last-Event-ID` is 
 `oe:reset`; the `oe:` prefix is reserved, and publishing a type that uses it is rejected. A client that
 falls behind its queue is reset rather than disconnected, which costs one refetch and loses nothing.
 
+Why this is a module rather than a few lines of `SseEmitter` — what Spring's SSE API does and does
+not give you — is answered in
+[`spring-services-server-events/README.md`](spring-services-server-events/README.md).
+
 The shipped `EventBus` is **in-memory and correct for a single instance only** — with a second instance
 running, an event published on one never reaches the clients connected to the other. The start-up log
 says which implementation is active; scaling out means declaring an `EventBus` bean over Postgres
