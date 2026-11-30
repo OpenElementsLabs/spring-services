@@ -54,8 +54,7 @@ public class MatrixService {
   }
 
   /**
-   * Sends a plain-text message to a room. Same as {@code sendMessage(room, message,
-   * MessageFormat.PLAIN)}.
+   * Sends a plain-text message to a room.
    *
    * @param room room ID ({@code !id:server}) or room alias ({@code #alias:server})
    * @param message the message text, sent exactly as given
@@ -66,32 +65,11 @@ public class MatrixService {
   public final void sendMessage(@NonNull final String room, @NonNull final String message) {
     Objects.requireNonNull(room, "room must not be null");
     Objects.requireNonNull(message, "message must not be null");
-    sendMessage(room, message, MessageFormat.PLAIN);
-  }
-
-  /**
-   * Sends a message to a room in the given format.
-   *
-   * <p>If {@code room} is an alias, it is resolved to a room ID first. This call blocks until the
-   * homeserver has accepted the message, including any waits for rate limiting.
-   *
-   * @param room room ID ({@code !id:server}) or room alias ({@code #alias:server})
-   * @param message the message text
-   * @param format how {@code message} is rendered, see {@link MessageFormat}
-   * @throws IllegalArgumentException if {@code room} is neither a room ID nor a room alias
-   * @throws MatrixException if no access token is configured, the room alias can't be resolved, or
-   *     the homeserver rejects the message
-   */
-  public final void sendMessage(
-      final @NonNull String room, final @NonNull String message, final MessageFormat format) {
-    Objects.requireNonNull(room, "room must not be null");
-    Objects.requireNonNull(message, "message must not be null");
-    Objects.requireNonNull(format, "format must not be null");
 
     if (props.accessToken() == null) {
       throw new MatrixException(
           "Matrix access token is not configured (open-elements.matrix.access-token)");
     }
-    client.sendMessage(room, message, format);
+    client.sendMessage(room, message);
   }
 }

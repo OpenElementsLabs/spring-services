@@ -40,12 +40,7 @@ final class MatrixClient {
   private static final Duration MAX_RETRY_DELAY = Duration.ofSeconds(60);
 
   private static final String CLIENT_API_PATH = "/_matrix/client/v3";
-  private static final String HTML_FORMAT_IDENTIFIER = "org.matrix.custom.html";
   private static final int MAX_RETRY_ATTEMPT = 5;
-
-  private final Parser markdownParser = Parser.builder().build();
-  private final HtmlRenderer htmlRenderer =
-      HtmlRenderer.builder().escapeHtml(true).sanitizeUrls(true).softbreak("<br>").build();
 
   private final RestClient restClient;
 
@@ -125,30 +120,18 @@ final class MatrixClient {
    * /_matrix/client/v3/rooms/{roomId}/send/m.room.message/{txnId}}.
    *
    * @param room room ID ({@code !id:server}) or room alias ({@code #alias:server})
-   * @param message message text; for {@link MessageFormat#MARKDOWN} it is also sent as HTML, with
-   *     the raw text kept as the plain-text fallback
-   * @param messageFormat how {@code message} should be rendered
+   * @param message message text to be sent
    * @throws NullPointerException if any argument is {@code null}
    * @throws IllegalArgumentException if {@code room} is neither a room ID nor a room alias
    * @throws MatrixException if the homeserver rejects the message or the response
    */
-  public void sendMessage(
-      final @NonNull String room,
-      final @NonNull String message,
-      final @NonNull MessageFormat messageFormat) {
+  public void sendMessage(final @NonNull String room, final @NonNull String message) {
     Objects.requireNonNull(room, "room must not be null");
     Objects.requireNonNull(message, "message must not be null");
-    Objects.requireNonNull(messageFormat, "messageFormat must not be null");
 
     final String roomId = resolveRoomId(room);
     final String txnId = UUID.randomUUID().toString();
-
-    final SendMessageRequest payload =
-        switch (messageFormat) {
-          case PLAIN -> SendMessageRequest.of(message);
-          case MARKDOWN ->
-              SendMessageRequest.of(message, htmlRenderer.render(markdownParser.parse(message)));
-        };
+    final SendMessageRequest payload = SendMessageRequest.of(message);
 
     try {
       restClient
@@ -296,25 +279,16 @@ final class MatrixClient {
    * Request body for sending a message to a room: the content of an {@code m.room.message} event.
    *
    * @param msgtype the message type, always {@code m.text} here
-   * @param body the plain-text message, shown by clients that don't render HTML
-   * @param format {@code org.matrix.custom.html} for HTML messages, otherwise {@code null}
-   * @param formattedBody the HTML version of the message, otherwise {@code null}
+   * @param body the plain-text message to be sent
    */
   @JsonInclude(JsonInclude.Include.NON_NULL)
-  record SendMessageRequest(
-      @JsonProperty("msgtype") String msgtype,
-      @JsonProperty("body") String body,
-      @JsonProperty("format") @Nullable String format,
-      @JsonProperty("formatted_body") @Nullable String formattedBody) {
+  record SendMessageRequest(@JsonProperty("msgtype") String msgtype, @JsonProperty("body") String body) {
 
     private static final String MSGTYPE_TEXT = "m.text";
 
     SendMessageRequest {
       Objects.requireNonNull(msgtype, "msgtype must not be null");
       Objects.requireNonNull(body, "body must not be null");
-      if ((format == null) != (formattedBody == null)) {
-        throw new IllegalArgumentException("format and formattedBody must be set together");
-      }
     }
 
     /**
@@ -324,18 +298,7 @@ final class MatrixClient {
      * @return the request body
      */
     static SendMessageRequest of(final String body) {
-      return new SendMessageRequest(MSGTYPE_TEXT, body, null, null);
-    }
-
-    /**
-     * Creates a Markdown message with HTML.
-     *
-     * @param body the plain-text fallback for clients that don't render HTML
-     * @param html the HTML version of the message
-     * @return the request body
-     */
-    static SendMessageRequest of(final String body, final String html) {
-      return new SendMessageRequest(MSGTYPE_TEXT, body, HTML_FORMAT_IDENTIFIER, html);
+      return new SendMessageRequest(MSGTYPE_TEXT, body);
     }
   }
 

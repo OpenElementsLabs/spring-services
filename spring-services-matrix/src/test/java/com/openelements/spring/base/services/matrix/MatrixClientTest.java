@@ -105,7 +105,7 @@ public class MatrixClientTest {
 
   @Test
   void sendsPlainTextMessageWithBearerToken() {
-    final String message = "Test Message";
+    final String message = "Hello Matrix";
     wireMockServer.stubFor(
         put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
             .willReturn(
@@ -114,7 +114,7 @@ public class MatrixClientTest {
             {"event_id":"$event1:localhost.com"}
             """)));
 
-    matrixClient.sendMessage(MOCK_ROOM_ID, message, MessageFormat.PLAIN);
+    matrixClient.sendMessage(MOCK_ROOM_ID, message);
 
     wireMockServer.verify(
         putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
@@ -125,50 +125,9 @@ public class MatrixClientTest {
                     """
               {
                  "msgtype": "m.text",
-                 "body": "Test Message"
+                 "body": "Hello Matrix"
               }
              """)));
-  }
-
-  @Test
-  void sendsMarkdownAsHtmlWithPlainTextFallback() {
-    final String message = "**Test Message**";
-
-    wireMockServer.stubFor(
-        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-            .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
-
-    matrixClient.sendMessage(MOCK_ROOM_ID, message, MessageFormat.MARKDOWN);
-
-    wireMockServer.verify(
-        putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-            .withHeader("Authorization", equalTo("Bearer secret-token"))
-            .withHeader("Content-Type", equalTo("application/json"))
-            .withRequestBody(
-                equalToJson(
-                    """
-                 {
-                   "msgtype": "m.text",
-                   "body": "**Test Message**",
-                   "format": "org.matrix.custom.html",
-                   "formatted_body": "<p><strong>Test Message</strong></p>\\n"
-                 }
-                 """)));
-  }
-
-  @Test
-  void escapesRawHtmlInMarkdown() {
-    wireMockServer.stubFor(
-        put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-            .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
-
-    matrixClient.sendMessage(MOCK_ROOM_ID, "<script>alert(1)</script>", MessageFormat.MARKDOWN);
-
-    wireMockServer.verify(
-        putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
-            .withRequestBody(matchingJsonPath("$.body", equalTo("<script>alert(1)</script>")))
-            .withRequestBody(
-                matchingJsonPath("$.formatted_body", notContaining("<script>alert(1)</script>"))));
   }
 
   @Test
@@ -184,7 +143,7 @@ public class MatrixClientTest {
         put(urlPathMatching(SEND_MESSAGE_URL_PATTERN))
             .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
 
-    matrixClient.sendMessage(MOCK_ROOM_ALIAS, "hi", MessageFormat.PLAIN);
+    matrixClient.sendMessage(MOCK_ROOM_ALIAS, "Hello Matrix");
     wireMockServer.verify(1, putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN)));
   }
 
@@ -198,7 +157,7 @@ public class MatrixClientTest {
                     .withHeader("Content-Type", "application/json")
                     .withBody("{\"errcode\":\"M_FORBIDDEN\",\"error\":\"User not in room\"}")));
 
-    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "hi", MessageFormat.PLAIN))
+    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("HTTP 403")
         .hasMessageContaining("M_FORBIDDEN")
@@ -215,7 +174,7 @@ public class MatrixClientTest {
                     .withHeader("Content-Type", "text/html")
                     .withBody("<html><body>Bad Gateway</body></html>")));
 
-    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "hi", MessageFormat.PLAIN))
+    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("HTTP 502");
   }
@@ -224,14 +183,14 @@ public class MatrixClientTest {
   void failsWhenResponseHasNoEventId() {
     wireMockServer.stubFor(put(urlPathMatching(SEND_MESSAGE_URL_PATTERN)).willReturn(okJson("{}")));
 
-    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "hi", MessageFormat.PLAIN))
+    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("no event_id");
   }
 
   @Test
   void rejectsInvalidRoomWithoutCallingHomeserver() {
-    assertThatThrownBy(() -> matrixClient.sendMessage("not-a-room", "hi", MessageFormat.PLAIN))
+    assertThatThrownBy(() -> matrixClient.sendMessage("not-a-room", "Hello Matrix"))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("not-a-room");
   }
@@ -259,7 +218,7 @@ public class MatrixClientTest {
             .whenScenarioStateIs("recovered")
             .willReturn(okJson("{\"event_id\":\"$event1:localhost.com\"}")));
 
-    matrixClient.sendMessage(MOCK_ROOM_ID, "Test Message", MessageFormat.PLAIN);
+    matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix");
 
     final List<LoggedRequest> requests =
         wireMockServer.findAll(putRequestedFor(urlPathMatching(SEND_MESSAGE_URL_PATTERN)));
@@ -283,7 +242,7 @@ public class MatrixClientTest {
                         "{\"errcode\":\"M_LIMIT_EXCEEDED\",\"error\":\"Too Many Requests\"}")));
 
     assertThatThrownBy(
-            () -> matrixClient.sendMessage(MOCK_ROOM_ID, "Test Message", MessageFormat.PLAIN))
+            () -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("HTTP 429")
         .hasMessageContaining("M_LIMIT_EXCEEDED");
@@ -297,7 +256,7 @@ public class MatrixClientTest {
         put(urlPathMatching(SEND_MESSAGE_URL_PATTERN)).willReturn(aResponse().withStatus(500)));
 
     assertThatThrownBy(
-            () -> matrixClient.sendMessage(MOCK_ROOM_ID, "Test Message", MessageFormat.PLAIN))
+            () -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("HTTP 500");
 
