@@ -8,8 +8,6 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import org.commonmark.parser.Parser;
-import org.commonmark.renderer.html.HtmlRenderer;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -282,7 +280,8 @@ final class MatrixClient {
    * @param body the plain-text message to be sent
    */
   @JsonInclude(JsonInclude.Include.NON_NULL)
-  record SendMessageRequest(@JsonProperty("msgtype") String msgtype, @JsonProperty("body") String body) {
+  record SendMessageRequest(
+      @JsonProperty("msgtype") String msgtype, @JsonProperty("body") String body) {
 
     private static final String MSGTYPE_TEXT = "m.text";
 

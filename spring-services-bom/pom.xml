@@ -30,7 +30,7 @@
             </dependency>
             <dependency>
                 <groupId>com.open-elements</groupId>
-                <artifactId>spring-services-slack</artifactId>
+                <artifactId>spring-services-matrix</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

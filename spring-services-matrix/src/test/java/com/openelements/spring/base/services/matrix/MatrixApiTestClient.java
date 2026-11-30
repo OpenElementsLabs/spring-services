@@ -1,9 +1,12 @@
 package com.openelements.spring.base.services.matrix;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.Map;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -16,8 +19,15 @@ public final class MatrixApiTestClient {
   private final RestClient client;
 
   MatrixApiTestClient(String homeserverUrl, String accessToken) {
+    final JdkClientHttpRequestFactory requestFactory =
+        new JdkClientHttpRequestFactory(
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
+
+    requestFactory.setReadTimeout(Duration.ofSeconds(10));
     final RestClient.Builder builder =
-        RestClient.builder().baseUrl(homeserverUrl + "/_matrix/client/v3");
+        RestClient.builder()
+            .baseUrl(homeserverUrl + "/_matrix/client/v3")
+            .requestFactory(requestFactory);
     if (accessToken != null) {
       builder.defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
     }

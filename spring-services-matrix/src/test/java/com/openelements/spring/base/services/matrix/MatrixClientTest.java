@@ -4,8 +4,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
-import static com.github.tomakehurst.wiremock.client.WireMock.notContaining;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.put;
 import static com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor;
@@ -241,8 +239,7 @@ public class MatrixClientTest {
                     .withBody(
                         "{\"errcode\":\"M_LIMIT_EXCEEDED\",\"error\":\"Too Many Requests\"}")));
 
-    assertThatThrownBy(
-            () -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
+    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("HTTP 429")
         .hasMessageContaining("M_LIMIT_EXCEEDED");
@@ -255,8 +252,7 @@ public class MatrixClientTest {
     wireMockServer.stubFor(
         put(urlPathMatching(SEND_MESSAGE_URL_PATTERN)).willReturn(aResponse().withStatus(500)));
 
-    assertThatThrownBy(
-            () -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
+    assertThatThrownBy(() -> matrixClient.sendMessage(MOCK_ROOM_ID, "Hello Matrix"))
         .isInstanceOf(MatrixException.class)
         .hasMessageContaining("HTTP 500");
 
