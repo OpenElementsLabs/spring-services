@@ -63,9 +63,13 @@ spring-services-server-events
     └── services.serverevents/                — the feature itself
         ├── ServerEvent, ServerEventPublisher — the API an application calls
         ├── EventBus, InMemoryEventBus        — the SPI an application replaces
+        ├── Cursor, StampedServerEvent        — a client's position, and a numbered event
         ├── ServerEventStream                 — sequencing, replay buffer, connection registry
+        ├── ReplayBuffer                      — the bounded ring behind it
         ├── ServerEventConnection             — one client, one bounded queue, one writer
-        ├── ServerEventsEndpoint              — the two HTTP handlers
+        ├── Frame, FrameWriter                — what goes on the wire, and where
+        ├── SseEmitterFrameWriter             — the one class that knows Spring's SSE types
+        ├── ServerEventsController            — the two HTTP endpoints
         ├── ServerEventsProperties
         └── ServerEventsProblemType
 ```
@@ -150,15 +154,27 @@ Each SSE connection owns an `ArrayBlockingQueue` of `queue-capacity` (default 10
 thread that drains it onto the response. Delivery from the bus never writes to a socket directly, so
 a stalled client cannot block the publishing thread.
 
+That one thread also does the two things an earlier draft of this design gave a scheduler: it waits
+on the queue for at most the heartbeat interval, so a timeout means "idle, write a comment", and it
+re-checks the deadline on every wake-up, so the stream ends when the token does. No scheduler bean
+exists. Besides being less machinery, this makes the heartbeat idle-based — suppressed while events
+are flowing, which is what a heartbeat is for.
+
 If the queue is full, the connection **clears it, enqueues `oe:reset` and stays open**. The client
 refetches everything and carries on — which is exactly what the notify-then-fetch pattern makes
 possible, and strictly better than dropping the connection. Logged at `WARN`.
 
 ### Endpoint registration and security
 
-Both handlers are registered as an explicit `RouterFunction` bean from the auto-configuration (the
-Slack-events pattern), so the path stays configurable and nothing is component-scanned into the
-application context twice.
+Both endpoints live on a `@RestController` that the auto-configuration declares as an explicit
+`@Bean` — the ALTCHA pattern, including the `${openelements.server-events.path:…}` placeholder in the
+mapping that keeps the path configurable. Nothing is component-scanned, so the controller cannot be
+registered into the application context twice.
+
+**Rationale over a `RouterFunction`** (the Slack-events pattern, which this design first chose):
+`ServerResponse.sse(...)` offers no way to set response headers, and surviving intermediaries is
+this feature's whole point — `Cache-Control: no-cache, no-transform` and `X-Accel-Buffering: no` are
+not optional. A controller method receives the `HttpServletResponse` and can set them.
 
 **The module registers no `SecurityFilterChain`.** Unlike `slack` and `altcha`, which open
 *anonymous* paths and therefore need their own chain ahead of the default one, these endpoints need
@@ -184,16 +200,19 @@ public record ServerEvent(
 
   public boolean isBroadcast();
 
-  public static ServerEvent toUser(String sub, String type, @Nullable String objectId);
-  public static ServerEvent toUser(String sub, String type, @Nullable String objectId, JsonNode delta);
-  public static ServerEvent toAll(String type, @Nullable String objectId);
-  public static ServerEvent toAll(String type, @Nullable String objectId, JsonNode delta);
+  public static ServerEvent toUser(String sub, String type, @Nullable String objectId, Instant occurredAt);
+  public static ServerEvent toUser(String sub, String type, @Nullable String objectId, JsonNode delta, Instant occurredAt);
+  public static ServerEvent toAll(String type, @Nullable String objectId, Instant occurredAt);
+  public static ServerEvent toAll(String type, @Nullable String objectId, JsonNode delta, Instant occurredAt);
 }
 ```
 
 The compact constructor rejects a blank `type` and any `type` starting with `oe:` — that prefix is
 reserved for events the transport itself sends (`oe:config`, `oe:reset`), so an application event can
 never collide with one (issue appendix).
+
+The factories take `occurredAt` rather than reading a clock, so the record stays a value: the
+`Clock` lives in `DefaultServerEventPublisher`, which is also what makes its tests deterministic.
 
 `objectId` rather than `id`: in Java the word `id` next to a stamped stream cursor reads as "the id of
 this event", which it is not. On the wire the field stays `id`, because that is the client contract in
@@ -382,7 +401,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant Br as Browser
-    participant E as ServerEventsEndpoint
+    participant E as ServerEventsController
     participant T as ServerEventStream
 
     Br->>E: GET /api/events (Last-Event-ID: 7f3c9a21-410)
@@ -402,7 +421,7 @@ arrives through the queue — no duplicate, no gap.
 ```mermaid
 sequenceDiagram
     participant Br as Browser
-    participant E as ServerEventsEndpoint
+    participant E as ServerEventsController
 
     Note over E: instance restarted, new epoch "b1d02e55"
     Br->>E: GET /api/events (Last-Event-ID: 7f3c9a21-410)

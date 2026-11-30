@@ -44,7 +44,7 @@ versions come from your Boot setup — 2.x supports Spring Boot 4.1), then decla
 `spring-services-core` plus only the feature modules you need (`spring-services-slack`,
 `spring-services-mcp`, `spring-services-email`, `spring-services-search`,
 `spring-services-dbbackup`, `spring-services-scim`, `spring-services-tenant`,
-`spring-services-storage`, `spring-services-altcha`) without versions:
+`spring-services-storage`, `spring-services-altcha`, `spring-services-server-events`) without versions:
 
 ```xml
 <dependencyManagement>
@@ -248,6 +248,59 @@ table `oe_spring_services.slack_user_tokens` — create it with the SQL in
 `SlackUserTokenStore` bean. Without the required properties the application starts with a warning and the
 feature refuses to work. A key can be generated with `openssl rand -base64 32`.
 
+**Server → browser messaging** (`spring-services-server-events`) is off by default as well. It gives the
+application one channel to the browser: Server-Sent Events at `GET /api/events`, with a polling fallback
+at `GET /api/events/poll` carrying the same events. An event is a **signal, not state** — the client
+refetches over the application's own REST API, where its ETags, its compression and above all its
+authorization already apply:
+
+```java
+@Service
+public class RecordingService {
+
+    private final ServerEventPublisher events;
+
+    public void rename(UUID id, String name) {
+        Recording recording = repository.rename(id, name);
+        events.publish(recording.ownerSub(), "recording.updated", id.toString());   // one user
+        events.publishToAll("settings.changed", null);                              // everyone connected
+    }
+}
+```
+
+```properties
+openelements.server-events.enabled=true
+openelements.server-events.path=/api/events              # optional, this is the default
+openelements.server-events.heartbeat-interval=20s        # optional, keeps proxies from closing an idle stream
+openelements.server-events.retry=3s                      # optional, the browser's reconnect delay
+openelements.server-events.poll-interval=10s             # optional, reported to the client as nextPollMs
+openelements.server-events.max-payload=4KB               # optional, the largest delta a publisher may attach
+openelements.server-events.max-duration=1h               # optional, caps a stream whose token has no exp
+openelements.server-events.max-connections-per-user=4    # optional
+openelements.server-events.max-connections=1000          # optional, per instance
+openelements.server-events.queue-capacity=100            # optional, frames buffered per client
+openelements.server-events.replay.max-events=100         # optional, shared by all recipients
+openelements.server-events.replay.max-age=5m             # optional
+```
+
+Unlike the modules above, this one registers **no filter chain of its own**: the endpoints need an
+authenticated user, which the default chain already demands — so do not add the path to a `permitAll()`
+matcher. The subject of the validated JWT decides which events a connection sees. On connect the server
+sends `retry`, an `oe:config` event and, unless the client's `Last-Event-ID` is still replayable, an
+`oe:reset`; the `oe:` prefix is reserved, and publishing a type that uses it is rejected. A client that
+falls behind its queue is reset rather than disconnected, which costs one refetch and loses nothing.
+
+Why this is a module rather than a few lines of `SseEmitter` — what Spring's SSE API does and does
+not give you — is answered in
+[`spring-services-server-events/README.md`](spring-services-server-events/README.md).
+
+The shipped `EventBus` is **in-memory and correct for a single instance only** — with a second instance
+running, an event published on one never reaches the clients connected to the other. The start-up log
+says which implementation is active; scaling out means declaring an `EventBus` bean over Postgres
+`LISTEN/NOTIFY` or Redis Pub/Sub, which is also why `max-payload` stays at 4 KB. Everything the module
+holds — the subjects of connected users and the replay buffer — lives in memory and is gone within
+`replay.max-age`; a delta is the one place where personal data can accumulate, so minimise what goes in.
+
 If a feature stays disabled, none of its beans are created and no connection settings are needed.
 Secrets (`master-key`, `api-token`, `hmac-key`, `signing-secret`, `client-secret`, `token-encryption-key`) must come
 from environment variables or secret management, never from committed configuration.
@@ -261,6 +314,16 @@ from environment variables or secret management, never from committed configurat
   characters from `SecureRandom`) are stored as a SHA-256 hash plus a short display prefix; the
   raw key is returned exactly once at creation. API keys grant **read-only** access
   (`GET` / `HEAD` / `OPTIONS`) — mutating operations require a JWT.
+- **Server → Browser Messaging** — Server-Sent Events at a configurable `/api/events` with a
+  polling fallback at `/api/events/poll` carrying the same events, addressed per JWT `sub` or
+  broadcast. Events are signals (`{"type":"recording.updated","id":"42"}`) that the client resolves
+  by refetching, so the fallback is lossless and authorization stays with the application's own API.
+  Reconnects replay from an in-memory buffer against an instance epoch; anything unreplayable — a
+  different instance, a restart, an evicted or garbled cursor — is answered with `oe:reset` instead
+  of an error. Bounded everywhere: per-user and instance connection limits, a per-client queue that
+  resets rather than disconnects, one thread per connection. Fan-out goes through a replaceable
+  `EventBus` SPI shipped in-memory, which is correct for a single instance only. Opt-in; see
+  [Optional sidecar features](#optional-sidecar-features-opt-in).
 - **Problem Details (RFC 9457)** — Every error response is `application/problem+json` with a
   stable `type` URI and a `traceId`. Covers the security `401`/`403`, validation, malformed
   bodies, unhandled exceptions and errors the servlet container raises on its own. A `401` still
@@ -656,6 +719,7 @@ spring-services/                    — reactor parent (packaging=pom)
 ├── spring-services-scim            — SCIM 2.0 Users provider (opt-in via openelements.scim.token)
 ├── spring-services-tenant          — row-level multi-tenancy (self-activates on the classpath)
 ├── spring-services-storage         — object store: S3, file, in-memory (opt-in via openelements.storage.type)
+├── spring-services-server-events   — SSE + polling to the browser (opt-in via openelements.server-events.enabled)
 ├── spring-services-all             — everything bundle (depends on all modules; no config of its own)
 └── spring-services-bom             — bill of materials for lockstep versioning
 ```

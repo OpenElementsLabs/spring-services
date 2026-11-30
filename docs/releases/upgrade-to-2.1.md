@@ -7,6 +7,7 @@ ones that affect you:
 | --- | --- | --- |
 | **Webhooks are delivered asynchronously** on a dedicated executor | — | behaviour change; **source break** only if you construct `WebhookSender` yourself |
 | Optional **editing of users' Slack messages** | 027 | new optional feature, off by default, one new table |
+| Optional **server → browser messaging** over SSE with a polling fallback | 028 | new optional module, off by default, no schema change |
 
 This file is a self-contained prompt for an agent (Claude Code, etc.) to run inside a consumer repo.
 
@@ -213,3 +214,90 @@ Decide how often to ask a user who has not authorized — the example asks on ev
 - **Do not request more user scopes than `chat:write`.** The module needs no other, and every scope
   widens what a leaked token allows.
 - **A verified message is still user input** (spec 026): authorise `userId()` before acting on it.
+
+---
+
+## Server → browser messaging (spec 028)
+
+New optional module `spring-services-server-events`. It gives an application one channel from the
+server to the browser: Server-Sent Events on `GET /api/events`, with a polling fallback on
+`GET /api/events/poll` carrying the same events.
+
+**Nothing changes unless you switch it on.** No schema change, no new dependency, no effect on an
+application that ignores it — including one that consumes `spring-services-all`, which now contains
+the module but does not activate it.
+
+### When this is for you
+
+You want the browser to notice that something changed without polling your own REST API on a timer.
+The pattern is **notify, then fetch**: an event carries a signal — `{"type":"recording.updated","id":"42"}` —
+and the client refetches over your own API, where your ETags, your compression and above all your
+authorization already work. What this is *not* good for is high-frequency or binary data, live
+cursors, or large payloads at short intervals; for those SSE is the wrong tool and a WebSocket on its
+own ingress path is the exception worth making.
+
+#### 1. Add the module
+
+Only if you depend on individual modules — `spring-services-all` already contains it:
+
+```xml
+<dependency>
+    <groupId>com.open-elements</groupId>
+    <artifactId>spring-services-server-events</artifactId>
+</dependency>
+```
+
+#### 2. Switch it on
+
+```yaml
+openelements:
+  server-events:
+    enabled: true
+```
+
+Every other property has a default; see the README for the full list.
+
+#### 3. Publish signals
+
+```java
+@Service
+public class RecordingService {
+
+  private final ServerEventPublisher events;
+
+  public void rename(final UUID id, final String name) {
+    final Recording recording = repository.rename(id, name);
+    events.publish(recording.ownerSub(), "recording.updated", id.toString());
+  }
+}
+```
+
+`publishToAll(type, id)` reaches every connected user instead of one. Both have an overload taking a
+`JsonNode` delta of at most 4 KB — but a delta is delivered as published, with no further
+authorization step, so put nothing in it that the recipient may not already read.
+
+#### 4. Verify
+
+- The log at start-up names the path and says the in-memory event bus is active.
+- `curl -N -H "Authorization: Bearer <token>" https://<host>/api/events` prints a `retry:` line, an
+  `oe:config` event and an `oe:reset` event, then a `: ping` comment every 20 seconds.
+- A `publish(...)` from your code appears on that stream within milliseconds.
+
+#### Guard rails / Don't do this
+
+- **Do not add the path to a `permitAll()` matcher.** The module registers no filter chain of its
+  own precisely because the default chain already demands authentication, and the subject of the
+  validated JWT is what decides which events a connection may see.
+- **One instance only.** The shipped `EventBus` is in-memory: with a second instance running, an
+  event published on one never reaches the clients connected to the other, and nothing fails loudly.
+  Scaling out means providing your own `EventBus` bean over Postgres `LISTEN/NOTIFY` or Redis
+  Pub/Sub — keep deltas inside the 4 KB budget so that stays possible.
+- **Do not send state you expect to arrive.** Events are signals: a client that was away longer than
+  the replay window (100 events or 5 minutes) is told to resynchronise, and a client that falls
+  behind is reset rather than disconnected. Both are correct only because the client refetches.
+- **Do not put personal data in a delta without thinking about it.** It is the one part of this
+  transport whose content is yours; everything the module holds is in memory and gone within the
+  replay window.
+- **If your frontend proxies the API** (a Next.js rewrite, for instance): the route must be dynamic
+  and on the Node runtime, must pass the request's abort signal to the backend `fetch`, must not
+  buffer, and its idle timeout must exceed the heartbeat interval.

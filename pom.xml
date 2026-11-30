@@ -49,6 +49,7 @@
         <module>spring-services-tenant</module>
         <module>spring-services-storage</module>
         <module>spring-services-altcha</module>
+        <module>spring-services-server-events</module>
         <module>spring-services-all</module>
         <module>spring-services-bom</module>
     </modules>
