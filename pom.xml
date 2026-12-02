@@ -52,6 +52,7 @@
         <module>spring-services-server-events</module>
         <module>spring-services-all</module>
         <module>spring-services-bom</module>
+        <module>spring-services-matrix</module>
     </modules>
 
     <!-- Third-party versions that java-parent does not manage (module-internal concern; not pushed
