@@ -11,10 +11,11 @@ import org.springframework.validation.annotation.Validated;
  * from {@code openelements.db-backup.*} application properties.
  *
  * <p>The db-backup feature is <strong>opt-in</strong>: it is disabled by default and only activates
- * when {@code openelements.db-backup.enabled=true} (see {@link DbBackupConfig}). When the feature is
- * enabled, {@code baseUrl} is <strong>required</strong> — there is no default. A blank or missing
- * {@code baseUrl} fails context startup with a binding/validation error rather than silently
- * pointing at {@code localhost}, so a misconfiguration surfaces immediately instead of at first use.
+ * when {@code openelements.db-backup.enabled=true} (see {@link DbBackupConfig}). When the feature
+ * is enabled, {@code baseUrl} is <strong>required</strong> — there is no default. A blank or
+ * missing {@code baseUrl} fails context startup with a binding/validation error rather than
+ * silently pointing at {@code localhost}, so a misconfiguration surfaces immediately instead of at
+ * first use.
  *
  * <p>The sidecar exposes two unauthenticated probes ({@code /health}, {@code /info}) and a set of
  * authenticated backup endpoints under {@code /api/v1/backups/*} that require a Bearer token

@@ -10,8 +10,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 /**
  * A consumer application that wires the library the <em>old</em>, explicit way: the Spring Boot
- * starter ({@link SpringServicesCoreAutoConfiguration}) is excluded, and the library is brought in via
- * {@code @Import(FullSpringServiceConfig.class)} plus explicit {@code @EntityScan} /
+ * starter ({@link SpringServicesCoreAutoConfiguration}) is excluded, and the library is brought in
+ * via {@code @Import(FullSpringServiceConfig.class)} plus explicit {@code @EntityScan} /
  * {@code @EnableJpaRepositories} over the library root. This proves the pre-starter integration
  * contract still works and produces no duplicate-bean errors.
  */

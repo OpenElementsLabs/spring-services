@@ -9,7 +9,8 @@ import org.jspecify.annotations.Nullable;
  * verified.
  *
  * <p>Listen with {@code @EventListener}. If the Slack app subscribes to both {@code app_mention}
- * and a {@code message.*} event, a mention in a channel arrives twice, once of each {@link #kind()}.
+ * and a {@code message.*} event, a mention in a channel arrives twice, once of each {@link
+ * #kind()}.
  *
  * <p>The signature only proves that the message comes from Slack. Any member of the workspace can
  * write it, so a listener that triggers an action must authorise {@link #userId()} itself.

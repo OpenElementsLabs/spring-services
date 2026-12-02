@@ -84,8 +84,8 @@ public class UserEntity extends AbstractEntity {
    * from the JWT {@code sub} claim. For interactively-provisioned users (the historical default)
    * this is always populated.
    *
-   * @return the subject identifier, or {@code null} for SCIM-pre-provisioned rows that have not
-   *     yet seen an interactive login
+   * @return the subject identifier, or {@code null} for SCIM-pre-provisioned rows that have not yet
+   *     seen an interactive login
    */
   public String getSub() {
     return sub;
@@ -103,13 +103,13 @@ public class UserEntity extends AbstractEntity {
   /**
    * Returns the stable IdP-side identifier of this user.
    *
-   * <p>For Authentik (and most IdPs that use the same value for OIDC {@code sub} and SCIM
-   * {@code externalId}), this mirrors {@link #getSub()} once the user has logged in interactively.
-   * Populated independently of {@code sub} when the row is created via SCIM provisioning, which
-   * is what makes correlation between SCIM-pre-provisioned and JIT-logged-in users possible.
+   * <p>For Authentik (and most IdPs that use the same value for OIDC {@code sub} and SCIM {@code
+   * externalId}), this mirrors {@link #getSub()} once the user has logged in interactively.
+   * Populated independently of {@code sub} when the row is created via SCIM provisioning, which is
+   * what makes correlation between SCIM-pre-provisioned and JIT-logged-in users possible.
    *
-   * @return the IdP-side identifier, or {@code null} for users provisioned before the
-   *     {@code externalId} column existed and not yet seen for an interactive login since
+   * @return the IdP-side identifier, or {@code null} for users provisioned before the {@code
+   *     externalId} column existed and not yet seen for an interactive login since
    */
   public String getExternalId() {
     return externalId;
@@ -125,9 +125,9 @@ public class UserEntity extends AbstractEntity {
   }
 
   /**
-   * Returns the unique business-key handle of this user — typically the IdP's
-   * {@code preferred_username} claim, with a fallback chain ({@code email → sub → "user-<UUID>"})
-   * applied at JIT-login time to guarantee a non-null value.
+   * Returns the unique business-key handle of this user — typically the IdP's {@code
+   * preferred_username} claim, with a fallback chain ({@code email → sub → "user-<UUID>"}) applied
+   * at JIT-login time to guarantee a non-null value.
    *
    * @return the user-name handle, never {@code null} for persisted entities
    */
@@ -145,9 +145,9 @@ public class UserEntity extends AbstractEntity {
   }
 
   /**
-   * Returns whether this user is active. An inactive user is rejected by every authentication
-   * path (JWT chain throws {@code AccessDeniedException}; opaque-token chain throws
-   * {@code BadOpaqueTokenException} via the {@code PrincipalDirectory} live check).
+   * Returns whether this user is active. An inactive user is rejected by every authentication path
+   * (JWT chain throws {@code AccessDeniedException}; opaque-token chain throws {@code
+   * BadOpaqueTokenException} via the {@code PrincipalDirectory} live check).
    *
    * @return {@code true} if the user is active, {@code false} otherwise
    */
@@ -165,9 +165,9 @@ public class UserEntity extends AbstractEntity {
   }
 
   /**
-   * Returns whether this user has been soft-deleted. A soft-deleted user is treated as absent by the
-   * SCIM surface (returned as {@code 404}) and excluded from listings, but the row is retained for
-   * referential integrity.
+   * Returns whether this user has been soft-deleted. A soft-deleted user is treated as absent by
+   * the SCIM surface (returned as {@code 404}) and excluded from listings, but the row is retained
+   * for referential integrity.
    *
    * @return {@code true} if the user has been soft-deleted, {@code false} otherwise
    */

@@ -35,6 +35,7 @@ public record ServerEventPayload(
    */
   public static ServerEventPayload of(final ServerEvent event) {
     Objects.requireNonNull(event, "event must not be null");
-    return new ServerEventPayload(event.type(), event.objectId(), event.occurredAt(), event.delta());
+    return new ServerEventPayload(
+        event.type(), event.objectId(), event.occurredAt(), event.delta());
   }
 }

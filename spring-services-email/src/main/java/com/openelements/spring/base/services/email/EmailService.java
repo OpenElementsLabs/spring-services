@@ -46,8 +46,8 @@ public class EmailService {
   /**
    * Creates the service.
    *
-   * @param mailSenderProvider provider for the optional {@link JavaMailSender}; if none is available
-   *     the service is still created but every send fails fast
+   * @param mailSenderProvider provider for the optional {@link JavaMailSender}; if none is
+   *     available the service is still created but every send fails fast
    * @param properties the email configuration properties
    */
   public EmailService(

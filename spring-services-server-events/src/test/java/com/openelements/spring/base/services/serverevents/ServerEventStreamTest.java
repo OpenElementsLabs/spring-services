@@ -87,7 +87,8 @@ class ServerEventStreamTest {
     stream.deliver(broadcast());
 
     try (TestClient client = register("u1", new Cursor(stream.epoch(), 1))) {
-      assertThat(client.next(1).stream().map(ServerEventStreamTest::idOf)).containsExactly(cursor(3));
+      assertThat(client.next(1).stream().map(ServerEventStreamTest::idOf))
+          .containsExactly(cursor(3));
       assertThat(client.hasNothingPending()).isTrue();
     }
   }
@@ -222,8 +223,7 @@ class ServerEventStreamTest {
     }
   }
 
-  private ServerEventStream stream(
-      final int perUser, final int total, final int replayEvents) {
+  private ServerEventStream stream(final int perUser, final int total, final int replayEvents) {
     return new ServerEventStream(
         new ServerEventsProperties(
             true,

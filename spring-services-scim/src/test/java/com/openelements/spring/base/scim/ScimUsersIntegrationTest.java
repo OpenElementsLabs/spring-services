@@ -56,8 +56,9 @@ class ScimUsersIntegrationTest {
   void configureMockMvc(final WebApplicationContext context) {
     this.mvc =
         MockMvcBuilders.webAppContextSetup(context)
-            .apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers
-                .springSecurity())
+            .apply(
+                org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers
+                    .springSecurity())
             .build();
   }
 
@@ -79,10 +80,11 @@ class ScimUsersIntegrationTest {
   }
 
   /**
-   * Spec 024 made every other error response in the library an RFC 9457 problem and deliberately left
-   * SCIM alone: RFC 7644 defines its own error envelope, and a SCIM client is entitled to it. The
-   * content type and the absence of any problem member are asserted explicitly, because a regression
-   * here would still produce a {@code 401} and would only be noticed by an IdP's provisioning run.
+   * Spec 024 made every other error response in the library an RFC 9457 problem and deliberately
+   * left SCIM alone: RFC 7644 defines its own error envelope, and a SCIM client is entitled to it.
+   * The content type and the absence of any problem member are asserted explicitly, because a
+   * regression here would still produce a {@code 401} and would only be noticed by an IdP's
+   * provisioning run.
    */
   @Test
   @DisplayName("A missing bearer token is rejected with a SCIM 401, not an RFC 9457 problem")
@@ -143,8 +145,7 @@ class ScimUsersIntegrationTest {
   @DisplayName("POST creates a brand-new user with a server-assigned id and sub = NULL")
   void createUser() throws Exception {
     final String location =
-        mvc.perform(
-                post("/scim/v2/Users").header(AUTH, TOKEN).contentType(SCIM).content(alice()))
+        mvc.perform(post("/scim/v2/Users").header(AUTH, TOKEN).contentType(SCIM).content(alice()))
             .andExpect(status().isCreated())
             .andExpect(header().exists("Location"))
             .andExpect(jsonPath("$.id").exists())
@@ -193,7 +194,10 @@ class ScimUsersIntegrationTest {
   @DisplayName("POST without userName returns 400 invalidValue")
   void createMissingUserName() throws Exception {
     mvc.perform(
-            post("/scim/v2/Users").header(AUTH, TOKEN).contentType(SCIM).content("{\"active\":true}"))
+            post("/scim/v2/Users")
+                .header(AUTH, TOKEN)
+                .contentType(SCIM)
+                .content("{\"active\":true}"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.scimType", is("invalidValue")));
   }
@@ -230,20 +234,23 @@ class ScimUsersIntegrationTest {
     seed("gone", "ext-3", false, true);
     mvc.perform(get("/scim/v2/Users").header(AUTH, TOKEN))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.schemas[0]", is("urn:ietf:params:scim:api:messages:2.0:ListResponse")))
+        .andExpect(
+            jsonPath("$.schemas[0]", is("urn:ietf:params:scim:api:messages:2.0:ListResponse")))
         .andExpect(jsonPath("$.totalResults", is(2)))
         .andExpect(jsonPath("$.Resources", hasSize(2)));
   }
 
   @Test
-  @DisplayName("Filter by userName eq and externalId eq resolve exactly one user; no match is empty")
+  @DisplayName(
+      "Filter by userName eq and externalId eq resolve exactly one user; no match is empty")
   void filter() throws Exception {
     seed("alice", "ext-1", true, false);
     seed("bob", "ext-2", true, false);
     mvc.perform(get("/scim/v2/Users").param("filter", "userName eq \"alice\"").header(AUTH, TOKEN))
         .andExpect(jsonPath("$.totalResults", is(1)))
         .andExpect(jsonPath("$.Resources[0].userName", is("alice")));
-    mvc.perform(get("/scim/v2/Users").param("filter", "externalId eq \"ext-2\"").header(AUTH, TOKEN))
+    mvc.perform(
+            get("/scim/v2/Users").param("filter", "externalId eq \"ext-2\"").header(AUTH, TOKEN))
         .andExpect(jsonPath("$.totalResults", is(1)))
         .andExpect(jsonPath("$.Resources[0].userName", is("bob")));
     mvc.perform(get("/scim/v2/Users").param("filter", "userName eq \"ghost\"").header(AUTH, TOKEN))
@@ -257,7 +264,8 @@ class ScimUsersIntegrationTest {
     for (int i = 1; i <= 5; i++) {
       seed("user" + i, "ext-" + i, true, false);
     }
-    mvc.perform(get("/scim/v2/Users").param("startIndex", "3").param("count", "2").header(AUTH, TOKEN))
+    mvc.perform(
+            get("/scim/v2/Users").param("startIndex", "3").param("count", "2").header(AUTH, TOKEN))
         .andExpect(jsonPath("$.totalResults", is(5)))
         .andExpect(jsonPath("$.startIndex", is(3)))
         .andExpect(jsonPath("$.itemsPerPage", is(2)))
@@ -299,14 +307,18 @@ class ScimUsersIntegrationTest {
   void putDeactivateAndUndelete() throws Exception {
     final UUID id = seed("alice", "ext-1", true, false);
     mvc.perform(
-            put("/scim/v2/Users/" + id).header(AUTH, TOKEN).contentType(SCIM)
+            put("/scim/v2/Users/" + id)
+                .header(AUTH, TOKEN)
+                .contentType(SCIM)
                 .content("{\"userName\":\"alice\",\"active\":false}"))
         .andExpect(status().isOk());
     assertThat(userRepository.findById(id).orElseThrow().isActive()).isFalse();
 
     final UUID deleted = seed("bob", "ext-2", false, true);
     mvc.perform(
-            put("/scim/v2/Users/" + deleted).header(AUTH, TOKEN).contentType(SCIM)
+            put("/scim/v2/Users/" + deleted)
+                .header(AUTH, TOKEN)
+                .contentType(SCIM)
                 .content("{\"userName\":\"bob\",\"active\":true}"))
         .andExpect(status().isOk());
     final UserEntity revived = userRepository.findById(deleted).orElseThrow();
@@ -320,7 +332,8 @@ class ScimUsersIntegrationTest {
   @Test
   @DisplayName("DELETE soft-deletes, distinguishes from deactivation, and 404s on unknown id")
   void softDelete() throws Exception {
-    final UUID deactivated = seed("a", "ext-a", false, false); // PUT active:false earlier (deactivated)
+    final UUID deactivated =
+        seed("a", "ext-a", false, false); // PUT active:false earlier (deactivated)
     final UUID id = seed("b", "ext-b", true, false);
     mvc.perform(delete("/scim/v2/Users/" + id).header(AUTH, TOKEN))
         .andExpect(status().isNoContent());
@@ -346,11 +359,15 @@ class ScimUsersIntegrationTest {
         UUID.fromString(
             lastPathSegment(
                 mvc.perform(
-                        post("/scim/v2/Users").header(AUTH, TOKEN).contentType(SCIM).content(alice()))
+                        post("/scim/v2/Users")
+                            .header(AUTH, TOKEN)
+                            .contentType(SCIM)
+                            .content(alice()))
                     .andReturn()
                     .getResponse()
                     .getHeader("Location")));
-    mvc.perform(delete("/scim/v2/Users/" + id).header(AUTH, TOKEN)).andExpect(status().isNoContent());
+    mvc.perform(delete("/scim/v2/Users/" + id).header(AUTH, TOKEN))
+        .andExpect(status().isNoContent());
 
     final List<String> actions =
         jdbcTemplate.queryForList(
@@ -394,7 +411,11 @@ class ScimUsersIntegrationTest {
   }
 
   private static String user(final String userName, final String externalId) {
-    return "{\"userName\":\"" + userName + "\",\"externalId\":\"" + externalId + "\",\"active\":true}";
+    return "{\"userName\":\""
+        + userName
+        + "\",\"externalId\":\""
+        + externalId
+        + "\",\"active\":true}";
   }
 
   private static String lastPathSegment(final String path) {

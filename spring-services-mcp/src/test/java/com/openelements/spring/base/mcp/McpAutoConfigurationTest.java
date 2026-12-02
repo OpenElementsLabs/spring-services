@@ -19,8 +19,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 /**
  * Activation-guard test for {@link McpAutoConfiguration}: proves the {@code @ConditionalOnClass}
- * guard keeps the feature inert when the MCP SDK is not on the classpath, so a bundle that ships the
- * auto-configuration class without the SDK causes no failure.
+ * guard keeps the feature inert when the MCP SDK is not on the classpath, so a bundle that ships
+ * the auto-configuration class without the SDK causes no failure.
  */
 @DisplayName("McpAutoConfiguration — activation guard")
 class McpAutoConfigurationTest {
@@ -48,14 +48,14 @@ class McpAutoConfigurationTest {
     contextRunner
         .withConfiguration(AutoConfigurations.of(JacksonAutoConfiguration.class))
         .run(
-        context ->
-            assertThat(context)
-                .hasNotFailed()
-                .doesNotHaveBean(McpSyncServer.class)
-                .doesNotHaveBean(WebMvcStreamableServerTransportProvider.class)
-                .doesNotHaveBean(McpServerConfig.class)
-                .doesNotHaveBean(McpSecurityConfig.class)
-                .doesNotHaveBean("mcpApiKeyFilterChain"));
+            context ->
+                assertThat(context)
+                    .hasNotFailed()
+                    .doesNotHaveBean(McpSyncServer.class)
+                    .doesNotHaveBean(WebMvcStreamableServerTransportProvider.class)
+                    .doesNotHaveBean(McpServerConfig.class)
+                    .doesNotHaveBean(McpSecurityConfig.class)
+                    .doesNotHaveBean("mcpApiKeyFilterChain"));
   }
 
   @Test

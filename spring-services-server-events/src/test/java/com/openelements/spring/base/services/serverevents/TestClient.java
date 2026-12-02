@@ -22,12 +22,7 @@ final class TestClient implements AutoCloseable {
       final boolean draining) {
     this.connection =
         new ServerEventConnection(
-            subject,
-            queueCapacity,
-            Duration.ofHours(1),
-            Instant.MAX,
-            clock,
-            stream::resetFrame);
+            subject, queueCapacity, Duration.ofHours(1), Instant.MAX, clock, stream::resetFrame);
     this.thread = draining ? Thread.ofVirtual().start(() -> connection.run(writer)) : null;
   }
 
@@ -39,7 +34,10 @@ final class TestClient implements AutoCloseable {
 
   /** A client that has stopped reading, with room for {@code queueCapacity} frames. */
   static TestClient stalled(
-      final String subject, final int queueCapacity, final Clock clock, final ServerEventStream stream) {
+      final String subject,
+      final int queueCapacity,
+      final Clock clock,
+      final ServerEventStream stream) {
     return new TestClient(subject, queueCapacity, clock, stream, false);
   }
 

@@ -70,7 +70,8 @@ class ReplayBufferTest {
   void evictsByCount() {
     final ReplayBuffer small = new ReplayBuffer(3, MAX_AGE, clock);
     for (int i = 0; i < 4; i++) {
-      small.append(ServerEvent.toUser("u1", "recording.updated", String.valueOf(i), clock.instant()));
+      small.append(
+          ServerEvent.toUser("u1", "recording.updated", String.valueOf(i), clock.instant()));
     }
 
     assertThat(small.highWater()).isEqualTo(4);
@@ -111,7 +112,8 @@ class ReplayBufferTest {
   void appliesWhicheverBoundBindsFirst() {
     final ReplayBuffer small = new ReplayBuffer(100, MAX_AGE, clock);
     for (int i = 0; i < 500; i++) {
-      small.append(ServerEvent.toUser("u1", "recording.updated", String.valueOf(i), clock.instant()));
+      small.append(
+          ServerEvent.toUser("u1", "recording.updated", String.valueOf(i), clock.instant()));
     }
 
     assertThat(small.highWater()).isEqualTo(500);

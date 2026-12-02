@@ -10,9 +10,9 @@ import org.springframework.validation.annotation.Validated;
  * application properties.
  *
  * <p>The search feature is <strong>opt-in</strong>: it is disabled by default and only activates
- * when {@code openelements.meilisearch.enabled=true} (see {@link SearchConfig}). When the feature is
- * enabled, {@code host} is <strong>required</strong> — there is no default. A blank or missing host
- * fails context startup with a binding/validation error rather than silently pointing at
+ * when {@code openelements.meilisearch.enabled=true} (see {@link SearchConfig}). When the feature
+ * is enabled, {@code host} is <strong>required</strong> — there is no default. A blank or missing
+ * host fails context startup with a binding/validation error rather than silently pointing at
  * {@code localhost}, so a misconfiguration surfaces immediately instead of at first use.
  *
  * <p>This type is app-agnostic: it carries only the connection data and the index-prefix resolution
@@ -33,7 +33,9 @@ import org.springframework.validation.annotation.Validated;
 public record MeilisearchProperties(
     @NotBlank String host, String masterKey, String indexPrefix, Duration requestTimeout) {
 
-  /** Applies defaults for optional components: empty index prefix and a 5-second request timeout. */
+  /**
+   * Applies defaults for optional components: empty index prefix and a 5-second request timeout.
+   */
   public MeilisearchProperties {
     if (indexPrefix == null) {
       indexPrefix = "";

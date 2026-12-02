@@ -35,7 +35,17 @@ class CursorTest {
 
   @ParameterizedTest
   @NullSource
-  @ValueSource(strings = {"", "garbage", "7f3c9a21", "abc-xyz", "-5", "7f3c9a21-", "7f3c9a21-x", "7f3c9a21--1"})
+  @ValueSource(
+      strings = {
+        "",
+        "garbage",
+        "7f3c9a21",
+        "abc-xyz",
+        "-5",
+        "7f3c9a21-",
+        "7f3c9a21-x",
+        "7f3c9a21--1"
+      })
   @DisplayName("treats anything unparseable as absent rather than as an error")
   void treatsUnparseableInputAsAbsent(final String value) {
     assertThat(Cursor.parse(value)).isEmpty();

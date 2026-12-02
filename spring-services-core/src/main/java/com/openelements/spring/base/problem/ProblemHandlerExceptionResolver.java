@@ -27,10 +27,10 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * The last resort: turns anything still unhandled into a problem.
  *
- * <p>Registered directly <em>after</em> Spring's {@code ExceptionHandlerExceptionResolver}, so every
- * {@code @ExceptionHandler} in the application — with or without an {@code @Order} — has already had
- * its chance. That position is the whole point of this class being a resolver rather than another
- * {@code @ControllerAdvice}: two advices without an explicit order both sit at {@code
+ * <p>Registered directly <em>after</em> Spring's {@code ExceptionHandlerExceptionResolver}, so
+ * every {@code @ExceptionHandler} in the application — with or without an {@code @Order} — has
+ * already had its chance. That position is the whole point of this class being a resolver rather
+ * than another {@code @ControllerAdvice}: two advices without an explicit order both sit at {@code
  * LOWEST_PRECEDENCE} and the winner depends on bean registration order, which is not a contract. A
  * resolver placed after the advice resolver can never shadow an application handler.
  *
@@ -52,11 +52,12 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <h2>What it deliberately does not resolve</h2>
  *
- * <p>{@link AccessDeniedException}, including Spring Security's {@code AuthorizationDeniedException}
- * from method security. Resolving it here would take the decision away from Spring Security's {@code
- * ExceptionTranslationFilter}, which answers {@code 401} for an anonymous caller and {@code 403} for
- * an authenticated one. Letting it propagate keeps that distinction and still produces a problem
- * body, written by {@code ProblemAccessDeniedHandler} or the chain's authentication entry point.
+ * <p>{@link AccessDeniedException}, including Spring Security's {@code
+ * AuthorizationDeniedException} from method security. Resolving it here would take the decision
+ * away from Spring Security's {@code ExceptionTranslationFilter}, which answers {@code 401} for an
+ * anonymous caller and {@code 403} for an authenticated one. Letting it propagate keeps that
+ * distinction and still produces a problem body, written by {@code ProblemAccessDeniedHandler} or
+ * the chain's authentication entry point.
  *
  * <h2>What a {@code 500} tells the client</h2>
  *
@@ -130,7 +131,8 @@ final class ProblemHandlerExceptionResolver implements HandlerExceptionResolver 
       final ProblemDetail problem =
           problemFactory.create(
               StandardProblemType.forStatus(status), errorResponse.getBody().getDetail(), request);
-      // forStatus(...) reports 500 for a code HttpStatus does not know; the occurrence knows better.
+      // forStatus(...) reports 500 for a code HttpStatus does not know; the occurrence knows
+      // better.
       problem.setStatus(status);
       return problem;
     }
@@ -147,10 +149,10 @@ final class ProblemHandlerExceptionResolver implements HandlerExceptionResolver 
    * Decides whether a {@link ConstraintViolationException} describes the request or a bug.
    *
    * <p>It describes the request only when <em>every</em> violation was raised on the handler method
-   * the request is being dispatched to — the shape produced by a controller annotated {@code
-   * @Validated}. A violation from a {@code @Validated} service deeper down means the application
-   * built an invalid argument itself: that is a server-side defect, and answering {@code 400} would
-   * blame the client for it and hide the bug.
+   * the request is being dispatched to — the shape produced by a controller annotated
+   * {@code @Validated}. A violation from a {@code @Validated} service deeper down means the
+   * application built an invalid argument itself: that is a server-side defect, and answering
+   * {@code 400} would blame the client for it and hide the bug.
    *
    * @param violations the exception
    * @param handler the handler the request was dispatched to
@@ -165,8 +167,7 @@ final class ProblemHandlerExceptionResolver implements HandlerExceptionResolver 
     if (constraintViolations == null || constraintViolations.isEmpty()) {
       return false;
     }
-    return constraintViolations.stream()
-        .allMatch(violation -> raisedOn(violation, handlerMethod));
+    return constraintViolations.stream().allMatch(violation -> raisedOn(violation, handlerMethod));
   }
 
   /**

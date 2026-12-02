@@ -247,7 +247,10 @@ class SlackUserAuthorizationWebTest {
 
             final URI location = URI.create(response.getHeader(HttpHeaders.LOCATION));
             final var query =
-                UriComponentsBuilder.fromUri(location).build(true).getQueryParams().toSingleValueMap();
+                UriComponentsBuilder.fromUri(location)
+                    .build(true)
+                    .getQueryParams()
+                    .toSingleValueMap();
             assertThat(location.getScheme() + "://" + location.getHost() + location.getPath())
                 .isEqualTo("https://slack.com/oauth/v2/authorize");
             assertThat(decode(query.get("client_id"))).isEqualTo(CLIENT_ID);
@@ -283,10 +286,7 @@ class SlackUserAuthorizationWebTest {
     @Test
     @DisplayName("Uses a new state for every authorization")
     void newStateEachTime() {
-      run(
-          enabled,
-          (mvc, context) ->
-              assertThat(state(mvc)).isNotEqualTo(state(mvc)));
+      run(enabled, (mvc, context) -> assertThat(state(mvc)).isNotEqualTo(state(mvc)));
     }
   }
 
@@ -308,7 +308,8 @@ class SlackUserAuthorizationWebTest {
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
                     .andExpect(
-                        content().string("Slack authorization complete. You can close this window."))
+                        content()
+                            .string("Slack authorization complete. You can close this window."))
                     .andReturn()
                     .getResponse();
 
@@ -360,7 +361,8 @@ class SlackUserAuthorizationWebTest {
     }
 
     @Test
-    @DisplayName("Rejects a state that differs from the cookie, a missing state and a missing cookie")
+    @DisplayName(
+        "Rejects a state that differs from the cookie, a missing state and a missing cookie")
     void stateMismatch() {
       run(
           enabled,
@@ -504,7 +506,8 @@ class SlackUserAuthorizationWebTest {
     }
 
     @Test
-    @DisplayName("Serves a custom path, derives redirect URI and cookie path, and leaves the default closed")
+    @DisplayName(
+        "Serves a custom path, derives redirect URI and cookie path, and leaves the default closed")
     void customPath() {
       run(
           enabled.withPropertyValues(

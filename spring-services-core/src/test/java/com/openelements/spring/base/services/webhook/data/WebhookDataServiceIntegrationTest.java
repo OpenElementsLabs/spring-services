@@ -18,11 +18,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -37,22 +37,22 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * auto-generated id, update (URL change and active-flag toggle), delete, single-row fetch by id,
  * list-all, paginated listing, and the {@code findAllActive()} filter that the {@code
  * WebhookSender} relies on to fan out events only to live endpoints, and {@code recordCall(...)},
- * which stores the result of a delivery without publishing a lifecycle event. Negative cases (update /
- * delete with an unknown {@code UUID}) are pinned to {@link IllegalArgumentException} — the
- * contract surface that REST controllers translate to HTTP 404.
+ * which stores the result of a delivery without publishing a lifecycle event. Negative cases
+ * (update / delete with an unknown {@code UUID}) are pinned to {@link IllegalArgumentException} —
+ * the contract surface that REST controllers translate to HTTP 404.
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * spins up a real Postgres via Testcontainers. {@link WebhookDataService} and {@link
- * WebhookRepository} are real beans; the per-test {@code @BeforeEach} truncates the {@code
- * webhook} table to keep scenarios independent.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} spins
+ * up a real Postgres via Testcontainers. {@link WebhookDataService} and {@link WebhookRepository}
+ * are real beans; the per-test {@code @BeforeEach} truncates the {@code webhook} table to keep
+ * scenarios independent.
  *
  * <p><b>Mock-Audit.</b> One {@code @MockitoBean} of {@link AuthService}. The service inherits from
- * {@code AbstractDbBackedDataService}, whose audit hooks consult {@code AuthService} for the
- * acting principal — outside a real HTTP request there is no JWT to resolve, so the bean is
- * mocked to default-stub behaviour. No other collaborator is mocked: every assertion is made
- * against rows actually persisted to Postgres.
+ * {@code AbstractDbBackedDataService}, whose audit hooks consult {@code AuthService} for the acting
+ * principal — outside a real HTTP request there is no JWT to resolve, so the bean is mocked to
+ * default-stub behaviour. No other collaborator is mocked: every assertion is made against rows
+ * actually persisted to Postgres.
  */
 @SpringBootTest(classes = TestApplication.class)
 @Import(PostgresTestConfiguration.class)
@@ -80,7 +80,8 @@ class WebhookDataServiceIntegrationTest {
   class SaveTest {
 
     @Test
-    @DisplayName("save(...) with a null id persists a new webhook and returns a DTO with a generated UUID.")
+    @DisplayName(
+        "save(...) with a null id persists a new webhook and returns a DTO with a generated UUID.")
     void shouldCreateNewWebhook() {
       // GIVEN
       final WebhookDto dto = new WebhookDto(null, "https://example.com/hook", true, null, null);
@@ -100,7 +101,8 @@ class WebhookDataServiceIntegrationTest {
   class FindAllActiveTest {
 
     @Test
-    @DisplayName("findAllActive() returns only rows with active=true — the filter WebhookSender relies on to skip disabled endpoints.")
+    @DisplayName(
+        "findAllActive() returns only rows with active=true — the filter WebhookSender relies on to skip disabled endpoints.")
     void shouldReturnOnlyActiveWebhooks() {
       // GIVEN
       webhookDataService.save(new WebhookDto(null, "https://active1.com/hook", true, null, null));
@@ -119,7 +121,8 @@ class WebhookDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("findAllActive() returns an empty list when every persisted webhook has active=false.")
+    @DisplayName(
+        "findAllActive() returns an empty list when every persisted webhook has active=false.")
     void shouldReturnEmptyListWhenNoActiveWebhooks() {
       // GIVEN
       webhookDataService.save(new WebhookDto(null, "https://inactive.com/hook", false, null, null));
@@ -173,7 +176,8 @@ class WebhookDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Toggling active=false through save(...) persists the change — findAllActive() will subsequently exclude this row.")
+    @DisplayName(
+        "Toggling active=false through save(...) persists the change — findAllActive() will subsequently exclude this row.")
     void shouldDeactivateWebhook() {
       // GIVEN
       final WebhookDto saved =
@@ -190,7 +194,8 @@ class WebhookDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("save(...) with an unknown id raises IllegalArgumentException — no row is silently inserted with the caller-supplied UUID.")
+    @DisplayName(
+        "save(...) with an unknown id raises IllegalArgumentException — no row is silently inserted with the caller-supplied UUID.")
     void shouldThrowForNonExistentId() {
       final WebhookDto dto =
           new WebhookDto(UUID.randomUUID(), "https://example.com/hook", true, null, null);
@@ -219,7 +224,8 @@ class WebhookDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("delete(...) with an unknown id raises IllegalArgumentException — a stale REST DELETE never silently no-ops.")
+    @DisplayName(
+        "delete(...) with an unknown id raises IllegalArgumentException — a stale REST DELETE never silently no-ops.")
     void shouldThrowWhenDeletingNonExistentWebhook() {
       final WebhookDto dto =
           new WebhookDto(UUID.randomUUID(), "https://example.com/hook", true, null, null);
@@ -233,7 +239,8 @@ class WebhookDataServiceIntegrationTest {
   class FindAllPaginatedTest {
 
     @Test
-    @DisplayName("findAll(PageRequest.of(0, 20)) over 25 rows returns 20 items, totalElements=25, totalPages=2.")
+    @DisplayName(
+        "findAll(PageRequest.of(0, 20)) over 25 rows returns 20 items, totalElements=25, totalPages=2.")
     void shouldReturnPaginatedResults() {
       // GIVEN
       for (int i = 0; i < 25; i++) {
@@ -283,7 +290,8 @@ class WebhookDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("findById(unknownId) returns Optional.empty() — no exception, the caller gets a clean miss.")
+    @DisplayName(
+        "findById(unknownId) returns Optional.empty() — no exception, the caller gets a clean miss.")
     void shouldReturnEmptyForNonExistentId() {
       // WHEN
       final Optional<WebhookDto> found = webhookDataService.findById(UUID.randomUUID());
@@ -298,11 +306,13 @@ class WebhookDataServiceIntegrationTest {
   class RecordCallTest {
 
     @Test
-    @DisplayName("recordCall(...) stores status and call time and keeps URL and active flag unchanged.")
+    @DisplayName(
+        "recordCall(...) stores status and call time and keeps URL and active flag unchanged.")
     void shouldRecordStatusAndCallTime() {
       // GIVEN
       final WebhookDto saved =
-          webhookDataService.save(new WebhookDto(null, "https://example.com/hook", true, null, null));
+          webhookDataService.save(
+              new WebhookDto(null, "https://example.com/hook", true, null, null));
       final Instant calledAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
       // WHEN
@@ -317,11 +327,13 @@ class WebhookDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("recordCall(...) publishes no lifecycle event — otherwise every webhook call would trigger another webhook call.")
+    @DisplayName(
+        "recordCall(...) publishes no lifecycle event — otherwise every webhook call would trigger another webhook call.")
     void shouldNotPublishEvent() {
       // GIVEN
       final WebhookDto saved =
-          webhookDataService.save(new WebhookDto(null, "https://example.com/hook", true, null, null));
+          webhookDataService.save(
+              new WebhookDto(null, "https://example.com/hook", true, null, null));
       applicationEvents.clear();
 
       // WHEN
@@ -332,7 +344,8 @@ class WebhookDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("recordCall(...) for a webhook deleted in the meantime does nothing instead of failing the delivery.")
+    @DisplayName(
+        "recordCall(...) for a webhook deleted in the meantime does nothing instead of failing the delivery.")
     void shouldIgnoreDeletedWebhook() {
       // WHEN
       webhookDataService.recordCall(UUID.randomUUID(), 200, Instant.now());

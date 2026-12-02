@@ -51,8 +51,7 @@ class SlackEventMapperTest {
   @DisplayName("Carries the thread_ts of a reply in a thread")
   void mapsThreadReply() {
     assertThat(SlackEventMapper.map(fixture("thread-reply.json")))
-        .hasValueSatisfying(
-            event -> assertThat(event.threadTs()).isEqualTo("1355517523.000005"));
+        .hasValueSatisfying(event -> assertThat(event.threadTs()).isEqualTo("1355517523.000005"));
   }
 
   @Test

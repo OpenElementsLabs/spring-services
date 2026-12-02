@@ -18,11 +18,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.server.ResponseStatusException;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -35,26 +35,26 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * SHA-256 hash and a display-only prefix stored), authentication (matching a raw key against the
  * stored hash and ignoring null/blank/unknown inputs), listing (pagination over persisted rows),
  * and deletion (a 404-mapped {@link ResponseStatusException} for unknown ids). The format of the
- * generated key is locked: it must start with the {@code crm_} prefix, be 4 + 48 characters
- * long, and produce a redacted {@code keyPrefix} of the form {@code crm_XXXX...XXXX}. Two keys
- * created with the same name must be unique. A deleted key must no longer authenticate.
+ * generated key is locked: it must start with the {@code crm_} prefix, be 4 + 48 characters long,
+ * and produce a redacted {@code keyPrefix} of the form {@code crm_XXXX...XXXX}. Two keys created
+ * with the same name must be unique. A deleted key must no longer authenticate.
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * spins up a real Postgres via Testcontainers. The {@link ApiKeyDataService} bean is the real
- * service, and the {@link ApiKeyRepository} is the real Spring Data repository writing to the
- * containerised database.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} spins
+ * up a real Postgres via Testcontainers. The {@link ApiKeyDataService} bean is the real service,
+ * and the {@link ApiKeyRepository} is the real Spring Data repository writing to the containerised
+ * database.
  *
  * <p><b>Mock-Audit.</b> Two {@code @MockitoBean}s:
  *
  * <ul>
  *   <li>{@code UserService} — stubbed to return a static "Test Admin" {@code UserDto}. The
- *       service-under-test only reads {@code getCurrentUser().name()} to populate {@code
- *       createdBy} on new keys; a real {@code UserService} would need a JWT-authenticated
- *       Spring Security context, which adds no coverage to the API-key lifecycle.
- *   <li>{@code AuthService} — declared because other Spring components in the test context
- *       wire it transitively; the API-key tests themselves never read from it.
+ *       service-under-test only reads {@code getCurrentUser().name()} to populate {@code createdBy}
+ *       on new keys; a real {@code UserService} would need a JWT-authenticated Spring Security
+ *       context, which adds no coverage to the API-key lifecycle.
+ *   <li>{@code AuthService} — declared because other Spring components in the test context wire it
+ *       transitively; the API-key tests themselves never read from it.
  * </ul>
  */
 @SpringBootTest(classes = TestApplication.class)
@@ -185,7 +185,8 @@ class ApiKeyDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("authenticate() returns Optional.empty() for a syntactically plausible key that does not exist.")
+    @DisplayName(
+        "authenticate() returns Optional.empty() for a syntactically plausible key that does not exist.")
     void shouldReturnEmptyForInvalidKey() {
       // WHEN
       final Optional<ApiKeyEntity> result =
@@ -196,7 +197,8 @@ class ApiKeyDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("authenticate(null) returns Optional.empty() — null is treated as a non-match, not an error.")
+    @DisplayName(
+        "authenticate(null) returns Optional.empty() — null is treated as a non-match, not an error.")
     void shouldReturnEmptyForNullKey() {
       assertThat(apiKeyDataService.authenticate(null)).isEmpty();
     }
@@ -227,7 +229,8 @@ class ApiKeyDataServiceIntegrationTest {
   class ListTest {
 
     @Test
-    @DisplayName("list() on an empty table returns a Page with zero content and zero totalElements.")
+    @DisplayName(
+        "list() on an empty table returns a Page with zero content and zero totalElements.")
     void shouldReturnEmptyPageWhenNoKeys() {
       // WHEN
       final Page<ApiKeyDto> page = apiKeyDataService.list(PageRequest.of(0, 10));
@@ -279,7 +282,8 @@ class ApiKeyDataServiceIntegrationTest {
   class DeleteTest {
 
     @Test
-    @DisplayName("delete(id) for an existing key removes the row — repository.findById returns empty.")
+    @DisplayName(
+        "delete(id) for an existing key removes the row — repository.findById returns empty.")
     void shouldDeleteExistingKey() {
       // GIVEN
       final ApiKeyCreatedDto created = apiKeyDataService.create(new ApiKeyCreateDto("To Delete"));
@@ -292,7 +296,8 @@ class ApiKeyDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("delete(unknownId) throws ResponseStatusException — surfaces as HTTP 404 to the caller.")
+    @DisplayName(
+        "delete(unknownId) throws ResponseStatusException — surfaces as HTTP 404 to the caller.")
     void shouldThrow404ForNonExistentKey() {
       // GIVEN
       final UUID nonExistentId = UUID.randomUUID();

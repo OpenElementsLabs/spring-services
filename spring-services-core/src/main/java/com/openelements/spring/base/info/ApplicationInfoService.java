@@ -18,8 +18,8 @@ import org.springframework.core.io.ResourceLoader;
  * and, as a Git fallback, {@code build.commit}), {@link GitProperties} (Git metadata) and a
  * CycloneDX SBOM on the classpath — and exposes them through an immutable {@link ApplicationInfo}
  * plus a full {@link SbomDocument}. It adds no build timestamp, reads no secrets, and never fails
- * startup: a build that produced no metadata yields an all-{@code null} {@link ApplicationInfo}, and
- * an unreadable SBOM yields no SBOM plus a single {@code WARN}.
+ * startup: a build that produced no metadata yields an all-{@code null} {@link ApplicationInfo},
+ * and an unreadable SBOM yields no SBOM plus a single {@code WARN}.
  *
  * <p>Both values are computed once in the constructor and cached in final fields: the service is
  * immutable and trivially thread-safe, the SBOM file is read exactly once, and any warning about an
@@ -75,8 +75,8 @@ public class ApplicationInfoService {
    * Returns the build snapshot: artifact coordinates, Git info and an SBOM <em>summary</em>. The
    * full component list is deliberately not carried here — use {@link #findSbom()} for that.
    *
-   * @return the cached {@link ApplicationInfo}; never {@code null}. Fields the build did not provide
-   *     are {@code null}
+   * @return the cached {@link ApplicationInfo}; never {@code null}. Fields the build did not
+   *     provide are {@code null}
    */
   public ApplicationInfo getApplicationInfo() {
     return applicationInfo;
@@ -85,8 +85,8 @@ public class ApplicationInfoService {
   /**
    * Returns the full parsed SBOM.
    *
-   * @return the cached SBOM document, or empty if no SBOM was found, it could not be parsed, or SBOM
-   *     reading is disabled
+   * @return the cached SBOM document, or empty if no SBOM was found, it could not be parsed, or
+   *     SBOM reading is disabled
    */
   public Optional<SbomDocument> findSbom() {
     return sbom;
@@ -146,7 +146,9 @@ public class ApplicationInfoService {
     return null;
   }
 
-  /** Mirrors {@code GitProperties.getShortCommitId()}: first seven chars, or the whole short hash. */
+  /**
+   * Mirrors {@code GitProperties.getShortCommitId()}: first seven chars, or the whole short hash.
+   */
   private static String shorten(final String commitId) {
     return commitId.length() > 7 ? commitId.substring(0, 7) : commitId;
   }

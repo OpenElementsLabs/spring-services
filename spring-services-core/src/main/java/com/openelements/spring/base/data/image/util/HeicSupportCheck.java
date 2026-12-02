@@ -25,8 +25,8 @@ public class HeicSupportCheck {
   /**
    * Verifies that HEIC/HEIF images can be decoded by the current runtime.
    *
-   * @return {@code true} if a reader is registered and the bundled probe image decodes,
-   *     {@code false} otherwise
+   * @return {@code true} if a reader is registered and the bundled probe image decodes, {@code
+   *     false} otherwise
    */
   public static boolean verifyHeicSupport() {
     final boolean readerRegistered =

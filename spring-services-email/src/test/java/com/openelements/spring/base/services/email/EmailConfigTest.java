@@ -21,9 +21,9 @@ import org.springframework.mail.javamail.JavaMailSender;
  *
  * <h2>What is tested</h2>
  *
- * <p>The graceful-degradation contract: applications must boot whether or not SMTP is wired.
- * Spring Boot's {@link MailSenderAutoConfiguration} only registers a {@link JavaMailSender} when
- * {@code spring.mail.host} is present, and {@link EmailService} must cope with its absence:
+ * <p>The graceful-degradation contract: applications must boot whether or not SMTP is wired. Spring
+ * Boot's {@link MailSenderAutoConfiguration} only registers a {@link JavaMailSender} when {@code
+ * spring.mail.host} is present, and {@link EmailService} must cope with its absence:
  *
  * <ul>
  *   <li>Without {@code spring.mail.host}, the context boots and registers an {@link EmailService}
@@ -34,15 +34,15 @@ import org.springframework.mail.javamail.JavaMailSender;
  *
  * <h2>How it is tested</h2>
  *
- * <p>Spring Boot's {@link ApplicationContextRunner} drives {@link EmailConfig} alongside the
- * real {@link MailSenderAutoConfiguration} in isolation, with the property varied per test. A
- * Logback {@link ListAppender} is attached to the {@link EmailService} logger before each test
- * and detached after; WARN events are filtered out for assertion.
+ * <p>Spring Boot's {@link ApplicationContextRunner} drives {@link EmailConfig} alongside the real
+ * {@link MailSenderAutoConfiguration} in isolation, with the property varied per test. A Logback
+ * {@link ListAppender} is attached to the {@link EmailService} logger before each test and detached
+ * after; WARN events are filtered out for assertion.
  *
  * <p><b>Mock-Audit.</b> Zero mocks. Both auto-configurations run as real Spring beans inside the
  * runner. No SMTP server is contacted because no test actually calls {@code sendEmail} — that
- * surface belongs to {@link EmailServiceTest}; this test only verifies bean wiring and the
- * startup WARN.
+ * surface belongs to {@link EmailServiceTest}; this test only verifies bean wiring and the startup
+ * WARN.
  */
 @DisplayName("EmailConfig — application startup")
 class EmailConfigTest {
@@ -70,7 +70,8 @@ class EmailConfigTest {
   }
 
   @Test
-  @DisplayName("Without spring.mail.host the context still boots: EmailService is registered, no JavaMailSender bean exists, and a WARN is logged at startup.")
+  @DisplayName(
+      "Without spring.mail.host the context still boots: EmailService is registered, no JavaMailSender bean exists, and a WARN is logged at startup.")
   void startsWithoutMailHost() {
     contextRunner.run(
         context -> {
@@ -81,7 +82,8 @@ class EmailConfigTest {
   }
 
   @Test
-  @DisplayName("With spring.mail.host set, both EmailService and JavaMailSender are wired and no WARN is emitted.")
+  @DisplayName(
+      "With spring.mail.host set, both EmailService and JavaMailSender are wired and no WARN is emitted.")
   void startsWithMailHost() {
     contextRunner
         .withPropertyValues("spring.mail.host=smtp.example.com")

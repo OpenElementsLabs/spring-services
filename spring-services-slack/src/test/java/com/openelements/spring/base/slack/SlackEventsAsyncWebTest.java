@@ -36,8 +36,8 @@ import org.springframework.web.context.WebApplicationContext;
  * Delivery on the feature's real executor: Slack's acknowledgement must not wait for listeners, and
  * a failing listener must not reach the response.
  *
- * <p>Deterministic without sleeping: the slow listener is held by a latch the test opens itself, and
- * the failing listener's log entry is awaited with a bounded timeout.
+ * <p>Deterministic without sleeping: the slow listener is held by a latch the test opens itself,
+ * and the failing listener's log entry is awaited with a bounded timeout.
  */
 @DisplayName("Slack events delivered asynchronously")
 @ExtendWith(OutputCaptureExtension.class)

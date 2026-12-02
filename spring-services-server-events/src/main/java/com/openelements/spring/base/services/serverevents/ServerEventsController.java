@@ -22,9 +22,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 /**
  * The two HTTP endpoints of the transport: the stream and the polling fallback.
  *
- * <p>Both need an authenticated user, which the default filter chain of {@code spring-services-core}
- * already enforces — the module deliberately registers no filter chain of its own, unlike the
- * modules that open anonymous paths. The application must not add these paths to a
+ * <p>Both need an authenticated user, which the default filter chain of {@code
+ * spring-services-core} already enforces — the module deliberately registers no filter chain of its
+ * own, unlike the modules that open anonymous paths. The application must not add these paths to a
  * {@code permitAll()} matcher.
  *
  * <p>The subject always comes from the validated JWT, never from a header or a query parameter: it
@@ -33,7 +33,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RestController
 public class ServerEventsController {
 
-  /** The header a browser sends on reconnect. There is no constant for it in {@link HttpHeaders}. */
+  /**
+   * The header a browser sends on reconnect. There is no constant for it in {@link HttpHeaders}.
+   */
   public static final String LAST_EVENT_ID_HEADER = "Last-Event-ID";
 
   /** Tells an intermediate nginx not to buffer the stream. */
@@ -87,7 +89,8 @@ public class ServerEventsController {
       value = "${openelements.server-events.path:" + ServerEventsProperties.DEFAULT_PATH + "}",
       produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   public SseEmitter stream(
-      @RequestHeader(name = LAST_EVENT_ID_HEADER, required = false) final @Nullable String lastEventId,
+      @RequestHeader(name = LAST_EVENT_ID_HEADER, required = false)
+          final @Nullable String lastEventId,
       final HttpServletResponse response) {
     final Jwt jwt = requireJwt();
     final Instant deadline = deadlineFor(jwt);
@@ -140,8 +143,7 @@ public class ServerEventsController {
    * @throws ProblemException if the request is not JWT-authenticated
    */
   @GetMapping(
-      value =
-          "${openelements.server-events.path:" + ServerEventsProperties.DEFAULT_PATH + "}/poll",
+      value = "${openelements.server-events.path:" + ServerEventsProperties.DEFAULT_PATH + "}/poll",
       produces = MediaType.APPLICATION_JSON_VALUE)
   public PollResponse poll(@RequestParam(required = false) final @Nullable String cursor) {
     final Jwt jwt = requireJwt();

@@ -16,8 +16,8 @@ import org.slf4j.LoggerFactory;
 /**
  * One connected client: a bounded queue and the single thread that drains it onto the response.
  *
- * <p>Delivery never writes to a socket directly — a publisher hands frames to the queue and returns,
- * so a client that has stopped reading cannot stall the thread that published the event.
+ * <p>Delivery never writes to a socket directly — a publisher hands frames to the queue and
+ * returns, so a client that has stopped reading cannot stall the thread that published the event.
  *
  * <p>The same thread also handles the two things that would otherwise need a scheduler. It waits on
  * the queue for at most the heartbeat interval, so a timeout means "idle, keep the proxies happy"
@@ -67,10 +67,12 @@ public class ServerEventConnection {
       final Supplier<Frame> resetFrame) {
     this.subject = Objects.requireNonNull(subject, "subject must not be null");
     if (queueCapacity < 1) {
-      throw new IllegalArgumentException("queueCapacity must be at least 1 but was " + queueCapacity);
+      throw new IllegalArgumentException(
+          "queueCapacity must be at least 1 but was " + queueCapacity);
     }
     this.queue = new ArrayBlockingQueue<>(queueCapacity);
-    this.heartbeatInterval = Objects.requireNonNull(heartbeatInterval, "heartbeatInterval must not be null");
+    this.heartbeatInterval =
+        Objects.requireNonNull(heartbeatInterval, "heartbeatInterval must not be null");
     this.deadline = Objects.requireNonNull(deadline, "deadline must not be null");
     this.clock = Objects.requireNonNull(clock, "clock must not be null");
     this.resetFrame = Objects.requireNonNull(resetFrame, "resetFrame must not be null");

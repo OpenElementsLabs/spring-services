@@ -9,8 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Default {@link PrincipalDirectory} implementation, backed by the local {@link UserEntity}
- * mirror.
+ * Default {@link PrincipalDirectory} implementation, backed by the local {@link UserEntity} mirror.
  *
  * <p>Resolves a user's <em>live</em> authorization state from the database row for every opaque
  * token validation. The bridge is intentionally minimal in spec 012:
@@ -25,12 +24,12 @@ import org.springframework.transaction.annotation.Transactional;
  *       issuance, and SCIM uses {@code externalId} as the canonical IdP identifier.
  * </ul>
  *
- * <p>The directory deliberately does not filter inactive users out at this layer — it returns
- * what it sees. The opaque-token introspector decides what to do with {@code active == false}
- * (typically {@code BadOpaqueTokenException → 401 Unauthorized}).
+ * <p>The directory deliberately does not filter inactive users out at this layer — it returns what
+ * it sees. The opaque-token introspector decides what to do with {@code active == false} (typically
+ * {@code BadOpaqueTokenException → 401 Unauthorized}).
  *
- * <p>The lookup runs in a read-only transaction so callers (the {@code OpaqueTokenIntrospector})
- * do not need their own transaction boundary.
+ * <p>The lookup runs in a read-only transaction so callers (the {@code OpaqueTokenIntrospector}) do
+ * not need their own transaction boundary.
  */
 @Component
 public class UserEntityPrincipalDirectory implements PrincipalDirectory {
@@ -55,10 +54,6 @@ public class UserEntityPrincipalDirectory implements PrincipalDirectory {
         .map(
             user ->
                 new ResolvedPrincipal(
-                    user.getExternalId(),
-                    user.isActive(),
-                    Set.of(),
-                    Set.of(),
-                    user.getName()));
+                    user.getExternalId(), user.isActive(), Set.of(), Set.of(), user.getName()));
   }
 }

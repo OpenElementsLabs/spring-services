@@ -27,9 +27,7 @@ public enum SlackUserAuthorizationProblemType implements ProblemType {
 
   /** Slack did not issue a usable user token. */
   FAILED(
-      "slack-user-authorization-failed",
-      HttpStatus.BAD_GATEWAY,
-      "Slack user authorization failed");
+      "slack-user-authorization-failed", HttpStatus.BAD_GATEWAY, "Slack user authorization failed");
 
   private final String slug;
 

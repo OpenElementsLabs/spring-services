@@ -29,17 +29,17 @@ public class PostgresTestConfiguration {
   }
 
   /**
-   * Stub {@link JwtDecoder} required by the library's default
-   * {@link org.springframework.security.web.SecurityFilterChain}, which wires
-   * {@code oauth2ResourceServer.jwt(...)}. The integration tests do not exercise actual JWT
-   * validation — they mock {@link com.openelements.spring.base.security.AuthService} — but the
-   * bean must exist for the chain factory method to instantiate.
+   * Stub {@link JwtDecoder} required by the library's default {@link
+   * org.springframework.security.web.SecurityFilterChain}, which wires {@code
+   * oauth2ResourceServer.jwt(...)}. The integration tests do not exercise actual JWT validation —
+   * they mock {@link com.openelements.spring.base.security.AuthService} — but the bean must exist
+   * for the chain factory method to instantiate.
    *
-   * <p>Note: a custom {@code testSecurityFilterChain} matching {@code anyRequest()} would
-   * conflict with the library's {@code defaultFilterChain} (Spring Security 6.2+ rejects two
-   * unscoped chains). The integration tests invoke services directly via {@code @Autowired}
-   * beans rather than through HTTP, so the production filter chains can run as-is without
-   * affecting test behaviour.
+   * <p>Note: a custom {@code testSecurityFilterChain} matching {@code anyRequest()} would conflict
+   * with the library's {@code defaultFilterChain} (Spring Security 6.2+ rejects two unscoped
+   * chains). The integration tests invoke services directly via {@code @Autowired} beans rather
+   * than through HTTP, so the production filter chains can run as-is without affecting test
+   * behaviour.
    */
   @Bean
   public JwtDecoder testJwtDecoder() {

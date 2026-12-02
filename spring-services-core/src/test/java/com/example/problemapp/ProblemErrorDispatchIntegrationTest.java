@@ -39,8 +39,8 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <h2>What is tested</h2>
  *
- * <p>The container's {@code ERROR} dispatch — the one error path {@code MockMvc} does not perform at
- * all, and therefore the one that no other test in this repository can reach:
+ * <p>The container's {@code ERROR} dispatch — the one error path {@code MockMvc} does not perform
+ * at all, and therefore the one that no other test in this repository can reach:
  *
  * <ul>
  *   <li><b>A {@code sendError(...)} from a filter becomes a problem of that status</b>, and in
@@ -60,14 +60,19 @@ import tools.jackson.databind.json.JsonMapper;
  * <h2>How it is tested</h2>
  *
  * <p>A real Tomcat on a random port, with the library's production filter chains, driven through
- * {@link TestRestTemplate}. The database comes from the shared Postgres Testcontainer because {@link
- * StarterTestApp} is a JPA application.
+ * {@link TestRestTemplate}. The database comes from the shared Postgres Testcontainer because
+ * {@link StarterTestApp} is a JPA application.
  *
  * <p><b>Mock-Audit.</b> No mocks. The rate-limit filter and the extra security chain are real beans
  * registered for the test.
  */
-@SpringBootTest(classes = StarterTestApp.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import({PostgresTestConfiguration.class, ProblemErrorDispatchIntegrationTest.ErrorDispatchBeans.class})
+@SpringBootTest(
+    classes = StarterTestApp.class,
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import({
+  PostgresTestConfiguration.class,
+  ProblemErrorDispatchIntegrationTest.ErrorDispatchBeans.class
+})
 @Testcontainers
 @ActiveProfiles("testcontainers")
 @AutoConfigureTestRestTemplate
@@ -105,17 +110,16 @@ class ProblemErrorDispatchIntegrationTest {
   @Test
   @DisplayName("[container] instance on an error dispatch is the original path, not /error")
   void instanceOnAnErrorDispatchIsTheOriginalPath() throws Exception {
-    final JsonNode body =
-        problem(restTemplate.getForEntity("/api/test/limited", String.class));
+    final JsonNode body = problem(restTemplate.getForEntity("/api/test/limited", String.class));
 
     assertThat(body.path("instance").asString()).isEqualTo("/api/test/limited");
   }
 
   /**
    * The ALTCHA module's challenge chain has exactly this shape: a {@code securityMatcher}, one
-   * {@code permitAll} rule and {@code denyAll} for everything else, with no access-denied handler of
-   * its own. Spring Security's default handler then calls {@code sendError(403)}, and only the error
-   * dispatch can turn that into a problem.
+   * {@code permitAll} rule and {@code denyAll} for everything else, with no access-denied handler
+   * of its own. Spring Security's default handler then calls {@code sendError(403)}, and only the
+   * error dispatch can turn that into a problem.
    */
   @Test
   @DisplayName("[container] A denyAll chain without its own handler still yields a 403 problem")
@@ -143,8 +147,8 @@ class ProblemErrorDispatchIntegrationTest {
 
     /**
      * Rejects one path with {@code sendError(429)}, the way a rate limiter would. Ordered ahead of
-     * Spring Security so the request never reaches a chain — which is exactly the situation in which
-     * the default chain used to answer {@code 401} instead.
+     * Spring Security so the request never reaches a chain — which is exactly the situation in
+     * which the default chain used to answer {@code 401} instead.
      */
     @Bean
     FilterRegistrationBean<Filter> rateLimitFilter() {
@@ -161,7 +165,8 @@ class ProblemErrorDispatchIntegrationTest {
       http.securityMatcher("/api/public-form/**")
           .authorizeHttpRequests(
               auth ->
-                  auth.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/public-form/**")
+                  auth.requestMatchers(
+                          org.springframework.http.HttpMethod.GET, "/api/public-form/**")
                       .permitAll()
                       .anyRequest()
                       .denyAll())

@@ -71,8 +71,8 @@ public class WebhookEntity extends AbstractEntity {
   /**
    * Returns the HTTP status of the last delivery attempt.
    *
-   * @return the last status ({@code null} if never called, {@code 0} for a connection error,
-   *     {@code -1} for a timeout)
+   * @return the last status ({@code null} if never called, {@code 0} for a connection error, {@code
+   *     -1} for a timeout)
    */
   public Integer getLastStatus() {
     return lastStatus;

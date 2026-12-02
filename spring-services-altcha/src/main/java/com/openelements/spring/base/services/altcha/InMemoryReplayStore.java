@@ -12,38 +12,38 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class InMemoryReplayStore implements ReplayStore {
 
-    private final Map<String, Instant> used = new ConcurrentHashMap<>();
-    private final Clock clock;
+  private final Map<String, Instant> used = new ConcurrentHashMap<>();
+  private final Clock clock;
 
-    /** Creates a store on the system clock. */
-    public InMemoryReplayStore() {
-        this(Clock.systemUTC());
-    }
+  /** Creates a store on the system clock. */
+  public InMemoryReplayStore() {
+    this(Clock.systemUTC());
+  }
 
-    /**
-     * Creates a store on the given clock.
-     *
-     * @param clock the clock that decides which entries have expired
-     */
-    public InMemoryReplayStore(final Clock clock) {
-        this.clock = Objects.requireNonNull(clock, "clock must not be null");
-    }
+  /**
+   * Creates a store on the given clock.
+   *
+   * @param clock the clock that decides which entries have expired
+   */
+  public InMemoryReplayStore(final Clock clock) {
+    this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  }
 
-    @Override
-    public boolean markUsed(final String signature, final Instant expiresAt) {
-        Objects.requireNonNull(signature, "signature must not be null");
-        Objects.requireNonNull(expiresAt, "expiresAt must not be null");
-        final Instant now = clock.instant();
-        used.values().removeIf(expiry -> expiry.isBefore(now));
-        return used.putIfAbsent(signature, expiresAt) == null;
-    }
+  @Override
+  public boolean markUsed(final String signature, final Instant expiresAt) {
+    Objects.requireNonNull(signature, "signature must not be null");
+    Objects.requireNonNull(expiresAt, "expiresAt must not be null");
+    final Instant now = clock.instant();
+    used.values().removeIf(expiry -> expiry.isBefore(now));
+    return used.putIfAbsent(signature, expiresAt) == null;
+  }
 
-    /**
-     * Returns the number of remembered challenges.
-     *
-     * @return the number of remembered challenges
-     */
-    public int size() {
-        return used.size();
-    }
+  /**
+   * Returns the number of remembered challenges.
+   *
+   * @return the number of remembered challenges
+   */
+  public int size() {
+    return used.size();
+  }
 }

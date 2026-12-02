@@ -50,8 +50,8 @@ import tools.jackson.databind.json.JsonMapper;
  * <h2>How it is tested</h2>
  *
  * <p>Plain JUnit 5. The resolver is driven directly with {@link MockHttpServletRequest} and {@link
- * MockHttpServletResponse}, and the written JSON is parsed back — so the assertions are about what a
- * client receives, not about an intermediate object.
+ * MockHttpServletResponse}, and the written JSON is parsed back — so the assertions are about what
+ * a client receives, not about an intermediate object.
  *
  * <p>The constraint violations come from a real {@link Validator} executing a real method, because
  * the controller-boundary check reads the violation's root bean and its executable node; a
@@ -102,7 +102,8 @@ class ProblemHandlerExceptionResolverTest {
 
     final JsonNode body =
         resolve(
-            new ProblemException(type, "Record already exists", java.util.Map.of("existingId", "42")),
+            new ProblemException(
+                type, "Record already exists", java.util.Map.of("existingId", "42")),
             null);
 
     assertThat(body.path("type").asString()).isEqualTo(BASE + "duplicate-record");
@@ -138,7 +139,8 @@ class ProblemHandlerExceptionResolverTest {
   void badGatewayIsHonoured() throws Exception {
     final JsonNode body =
         resolve(
-            new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Translation API call failed"), null);
+            new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Translation API call failed"),
+            null);
 
     assertThat(body.path("status").asInt()).isEqualTo(502);
     assertThat(body.path("type").asString()).isEqualTo(BASE + "bad-gateway");
@@ -148,8 +150,7 @@ class ProblemHandlerExceptionResolverTest {
   @Test
   @DisplayName("A status Spring cannot name keeps its own code and gets the http-<code> type.")
   void unknownStatusKeepsItsCode() throws Exception {
-    final JsonNode body =
-        resolve(new ResponseStatusException(HttpStatusCode.valueOf(418)), null);
+    final JsonNode body = resolve(new ResponseStatusException(HttpStatusCode.valueOf(418)), null);
 
     assertThat(body.path("status").asInt()).isEqualTo(418);
     assertThat(body.path("type").asString()).isEqualTo(BASE + "http-418");
@@ -188,8 +189,7 @@ class ProblemHandlerExceptionResolverTest {
 
     final JsonNode body =
         resolve(
-            new ConstraintViolationException(violations),
-            new HandlerMethod(controller, method));
+            new ConstraintViolationException(violations), new HandlerMethod(controller, method));
 
     assertThat(body.path("status").asInt()).isEqualTo(400);
     assertThat(body.path("type").asString()).isEqualTo(BASE + "invalid-parameter");
@@ -212,7 +212,8 @@ class ProblemHandlerExceptionResolverTest {
     final JsonNode body =
         resolve(
             new ConstraintViolationException(violations),
-            new HandlerMethod(controller, TestController.class.getDeclaredMethod("list", int.class)));
+            new HandlerMethod(
+                controller, TestController.class.getDeclaredMethod("list", int.class)));
 
     assertThat(body.path("status").asInt()).isEqualTo(500);
     assertThat(body.path("type").asString()).isEqualTo(BASE + "internal-error");

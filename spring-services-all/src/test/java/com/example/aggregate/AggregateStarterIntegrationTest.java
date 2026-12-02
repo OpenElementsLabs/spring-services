@@ -26,18 +26,18 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 /**
  * Aggregate / zero-config starter integration test (spec 013 gate 1, relocated here per spec 014).
  *
- * <p>Boots {@link AggregateApp} — a zero-config consumer with the full reactor
- * ({@code spring-services-all}) on the classpath — and asserts that:
+ * <p>Boots {@link AggregateApp} — a zero-config consumer with the full reactor ({@code
+ * spring-services-all}) on the classpath — and asserts that:
  *
  * <ul>
  *   <li>the application's own {@link Order}/{@link OrderRepository} resolve (default entity scan
  *       intact);
  *   <li>the core library persistence resolves ({@link UserRepository}, System User bootstrapped);
- *   <li>representative beans from multiple optional feature modules are present — {@link SlackService}
- *       (slack), {@link EmailService} (email), and {@link McpProperties} (mcp) — proving every module
- *       self-activated by classpath presence without any {@code @Import};
- *   <li>the storage module, which deliberately does <em>not</em> self-activate by classpath presence,
- *       registers no {@link ObjectStore}.
+ *   <li>representative beans from multiple optional feature modules are present — {@link
+ *       SlackService} (slack), {@link EmailService} (email), and {@link McpProperties} (mcp) —
+ *       proving every module self-activated by classpath presence without any {@code @Import};
+ *   <li>the storage module, which deliberately does <em>not</em> self-activate by classpath
+ *       presence, registers no {@link ObjectStore}.
  * </ul>
  */
 @SpringBootTest(classes = AggregateApp.class)

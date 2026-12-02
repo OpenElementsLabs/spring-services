@@ -31,15 +31,15 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Pure JUnit 5 unit tests, no Spring context, no mocks. The constants are asserted by literal
  * equality; the constructor visibility and reflection behaviour are checked via {@code
- * java.lang.reflect.Constructor}. No collaborator exists for {@code Roles}, so there is nothing
- * to mock and nothing to stub.
+ * java.lang.reflect.Constructor}. No collaborator exists for {@code Roles}, so there is nothing to
+ * mock and nothing to stub.
  */
 class RolesTest {
 
   /**
-   * Asserts each {@code ROLE_*} constant resolves to its documented literal value — guards
-   * against accidental renames that would break consumer-side {@code hasRole(...)} checks and
-   * IdP-side claim mappings.
+   * Asserts each {@code ROLE_*} constant resolves to its documented literal value — guards against
+   * accidental renames that would break consumer-side {@code hasRole(...)} checks and IdP-side
+   * claim mappings.
    */
   @Test
   @DisplayName("All Roles.ROLE_* constants resolve to their documented literal string values.")
@@ -54,10 +54,10 @@ class RolesTest {
   }
 
   /**
-   * Pins the three constants added in spec 017: the authority prefix (the single home of the
-   * {@code "ROLE_"} literal, which the library's own authority producers now reference) and the two
-   * mechanism-marker role names the library issues at runtime. A silent rename here would desync the
-   * prefix from Spring Security, or break the {@code API_KEY}/{@code ANONYMOUS} names consumers
+   * Pins the three constants added in spec 017: the authority prefix (the single home of the {@code
+   * "ROLE_"} literal, which the library's own authority producers now reference) and the two
+   * mechanism-marker role names the library issues at runtime. A silent rename here would desync
+   * the prefix from Spring Security, or break the {@code API_KEY}/{@code ANONYMOUS} names consumers
    * compare against.
    */
   @Test
@@ -74,7 +74,8 @@ class RolesTest {
    * Static analysers (SpotBugs, PMD) raise a finding if a constants holder is instantiable.
    */
   @Test
-  @DisplayName("Roles declares a private no-arg constructor so static analysers accept it as a utility class.")
+  @DisplayName(
+      "Roles declares a private no-arg constructor so static analysers accept it as a utility class.")
   void constructorIsPrivate() throws NoSuchMethodException {
     final Constructor<Roles> constructor = Roles.class.getDeclaredConstructor();
     assertTrue(
@@ -83,12 +84,13 @@ class RolesTest {
   }
 
   /**
-   * Confirms ordinary reflection cannot instantiate {@code Roles} — {@code newInstance()}
-   * without {@code setAccessible(true)} throws {@link IllegalAccessException}. Documents that
-   * the private constructor is real protection against casual misuse.
+   * Confirms ordinary reflection cannot instantiate {@code Roles} — {@code newInstance()} without
+   * {@code setAccessible(true)} throws {@link IllegalAccessException}. Documents that the private
+   * constructor is real protection against casual misuse.
    */
   @Test
-  @DisplayName("Reflective newInstance() on Roles throws IllegalAccessException without setAccessible(true).")
+  @DisplayName(
+      "Reflective newInstance() on Roles throws IllegalAccessException without setAccessible(true).")
   void reflectiveInstantiationRequiresSetAccessible() throws NoSuchMethodException {
     final Constructor<Roles> constructor = Roles.class.getDeclaredConstructor();
     assertThrows(IllegalAccessException.class, constructor::newInstance);
@@ -97,11 +99,12 @@ class RolesTest {
   /**
    * Documents the boundary of the private-constructor lock: with {@code setAccessible(true)} a
    * caller <em>can</em> instantiate {@code Roles} — Java reflection can always bypass access
-   * modifiers. The lock is a hygiene marker for static analysis, not a runtime security
-   * guarantee. This test exists so future readers do not misinterpret the lock as enforced.
+   * modifiers. The lock is a hygiene marker for static analysis, not a runtime security guarantee.
+   * This test exists so future readers do not misinterpret the lock as enforced.
    */
   @Test
-  @DisplayName("setAccessible(true) still bypasses the private constructor — the lock is hygiene, not security.")
+  @DisplayName(
+      "setAccessible(true) still bypasses the private constructor — the lock is hygiene, not security.")
   void reflectiveInstantiationStillPossibleWithSetAccessible()
       throws NoSuchMethodException,
           InstantiationException,

@@ -25,7 +25,8 @@ public record ImageData(@NonNull byte[] data, @NonNull ImageType imageType) {
   /**
    * Validates the components, rejecting {@code null}, empty, and oversized image data.
    *
-   * @throws IllegalArgumentException if {@code data} is empty or larger than {@link #MAX_IMAGE_SIZE}
+   * @throws IllegalArgumentException if {@code data} is empty or larger than {@link
+   *     #MAX_IMAGE_SIZE}
    */
   public ImageData {
     Objects.requireNonNull(data, "data must not be null");

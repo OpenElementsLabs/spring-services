@@ -16,11 +16,14 @@ import java.util.Optional;
  */
 public record Cursor(String epoch, long seq) {
 
-  /** Validates the epoch so that {@link #parse(String)} is the exact inverse of {@link #toString()}. */
+  /**
+   * Validates the epoch so that {@link #parse(String)} is the exact inverse of {@link #toString()}.
+   */
   public Cursor {
     Objects.requireNonNull(epoch, "epoch must not be null");
     if (epoch.isBlank() || epoch.indexOf('-') >= 0) {
-      throw new IllegalArgumentException("epoch must not be blank or contain '-' but was '" + epoch + "'");
+      throw new IllegalArgumentException(
+          "epoch must not be blank or contain '-' but was '" + epoch + "'");
     }
     if (seq < 0) {
       throw new IllegalArgumentException("seq must not be negative but was " + seq);

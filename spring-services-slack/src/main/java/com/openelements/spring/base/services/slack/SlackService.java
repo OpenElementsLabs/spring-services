@@ -243,9 +243,7 @@ public class SlackService {
   }
 
   private static SlackUserAuthorizationRequiredException authorizationRequired(
-      final String teamId,
-      final String userId,
-      final SlackUserAuthorizationProperties properties) {
+      final String teamId, final String userId, final SlackUserAuthorizationProperties properties) {
     return new SlackUserAuthorizationRequiredException(
         teamId, userId, Objects.requireNonNull(properties.authorizationUrl()));
   }

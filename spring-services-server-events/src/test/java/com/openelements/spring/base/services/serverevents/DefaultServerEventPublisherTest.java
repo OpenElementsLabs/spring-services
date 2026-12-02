@@ -59,7 +59,9 @@ class DefaultServerEventPublisherTest {
   void publishesASignalToEveryone() {
     publisher.publishToAll("settings.changed", null);
 
-    assertThat(published).singleElement().satisfies(event -> assertThat(event.isBroadcast()).isTrue());
+    assertThat(published)
+        .singleElement()
+        .satisfies(event -> assertThat(event.isBroadcast()).isTrue());
   }
 
   @Test

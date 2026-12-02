@@ -17,8 +17,8 @@ import org.springframework.core.io.Resource;
  *
  * <h2>What is tested</h2>
  *
- * <p>Happy-path summarisation, the three CycloneDX license encodings and their precedence, and every
- * degrade-to-empty path (missing resource, malformed JSON, non-CycloneDX document). Also the
+ * <p>Happy-path summarisation, the three CycloneDX license encodings and their precedence, and
+ * every degrade-to-empty path (missing resource, malformed JSON, non-CycloneDX document). Also the
  * forward-compatibility guarantee: a document from a newer spec version with unknown fields still
  * yields its components.
  *
@@ -44,15 +44,15 @@ class CycloneDxReaderTest {
   class Summarisation {
 
     @Test
-    @DisplayName("A valid CycloneDX 1.6 document is summarised (format, version, serial, count, application).")
+    @DisplayName(
+        "A valid CycloneDX 1.6 document is summarised (format, version, serial, count, application).")
     void summarisesValidDocument() {
       final SbomDocument document = reader.read(fixture("valid.cdx.json")).orElseThrow();
 
       final SbomSummary summary = document.summary();
       assertThat(summary.bomFormat()).isEqualTo("CycloneDX");
       assertThat(summary.specVersion()).isEqualTo("1.6");
-      assertThat(summary.serialNumber())
-          .isEqualTo("urn:uuid:12345678-1234-1234-1234-123456789abc");
+      assertThat(summary.serialNumber()).isEqualTo("urn:uuid:12345678-1234-1234-1234-123456789abc");
       assertThat(summary.componentCount()).isEqualTo(3);
       assertThat(summary.application()).isNotNull();
       assertThat(summary.application().name()).isEqualTo("open-crm-backend");
@@ -73,7 +73,8 @@ class CycloneDxReaderTest {
     }
 
     @Test
-    @DisplayName("The full component list carries group, name, version, type and purl for each entry.")
+    @DisplayName(
+        "The full component list carries group, name, version, type and purl for each entry.")
     void fullComponentListIsParsed() {
       final SbomDocument document = reader.read(fixture("valid.cdx.json")).orElseThrow();
 
@@ -106,7 +107,8 @@ class CycloneDxReaderTest {
     }
 
     @Test
-    @DisplayName("Unknown fields from a newer spec version are ignored; all components are returned.")
+    @DisplayName(
+        "Unknown fields from a newer spec version are ignored; all components are returned.")
     void unknownFieldsAreIgnored() {
       final SbomDocument document = reader.read(fixture("future-version.cdx.json")).orElseThrow();
 

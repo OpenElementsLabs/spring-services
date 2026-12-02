@@ -42,7 +42,8 @@ class ParameterMessagesTest {
 
   private static MethodParameter parameterAt(final int index) throws NoSuchMethodException {
     final Method method =
-        Fixtures.class.getDeclaredMethod("endpoint", int.class, long.class, int.class, String.class);
+        Fixtures.class.getDeclaredMethod(
+            "endpoint", int.class, long.class, int.class, String.class);
     final MethodParameter parameter = new MethodParameter(method, index);
     parameter.initParameterNameDiscovery(
         new org.springframework.core.DefaultParameterNameDiscoverer());

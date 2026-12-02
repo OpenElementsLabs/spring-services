@@ -31,8 +31,8 @@ public interface UserRepository extends EntityRepository<UserEntity> {
    * Looks up a user by the unique business-key handle ({@code userName}).
    *
    * <p>Used as the last-resort correlation step in the JIT-login flow, for the edge case where an
-   * IdP uses different identifiers for OIDC and SCIM (so neither {@code sub} nor {@code
-   * externalId} matches the pre-provisioned row).
+   * IdP uses different identifiers for OIDC and SCIM (so neither {@code sub} nor {@code externalId}
+   * matches the pre-provisioned row).
    *
    * @param userName the user-name handle
    * @return the matching user, or empty if no row carries this {@code userName}

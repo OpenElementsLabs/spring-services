@@ -34,10 +34,10 @@ public final class Roles {
 
   /**
    * Role of a caller authenticated with an API key. Issued by {@code ApiKeyAuthenticationFilter},
-   * never by the identity provider — it is the token's only authority. Because the JWT {@code roles}
-   * claim is mapped unfiltered, an identity-provider role literally named {@code API_KEY} would also
-   * surface under this name; the value therefore says <em>which</em> role the caller carries, not
-   * <em>how</em> the caller authenticated.
+   * never by the identity provider — it is the token's only authority. Because the JWT {@code
+   * roles} claim is mapped unfiltered, an identity-provider role literally named {@code API_KEY}
+   * would also surface under this name; the value therefore says <em>which</em> role the caller
+   * carries, not <em>how</em> the caller authenticated.
    */
   public static final String ROLE_API_KEY = "API_KEY";
 
@@ -47,8 +47,8 @@ public final class Roles {
    *
    * <p>Unlike {@link #ROLE_API_KEY}, this value cannot be wired to its producer: {@code
    * "ANONYMOUS"} is Spring Security's default anonymous authority, overridable by any consumer via
-   * {@code http.anonymous(a -> a.authorities(...))}. If a consumer reconfigures it, this constant no
-   * longer describes that application.
+   * {@code http.anonymous(a -> a.authorities(...))}. If a consumer reconfigures it, this constant
+   * no longer describes that application.
    */
   public static final String ROLE_ANONYMOUS = "ANONYMOUS";
 

@@ -24,9 +24,9 @@ import org.springframework.security.web.AuthenticationEntryPoint;
  * Spring Security precisely so that a {@code 401} is not the one response without one.
  *
  * <p>{@code detail} is the {@link AuthenticationException}'s message, as the previous {@code
- * message} field was. The library only ever feeds short, well-known reasons into this path —
- * {@code "Invalid API key"}, Spring Security's own {@code "Full authentication is required to access
- * this resource"} — and never reflects anything the client sent.
+ * message} field was. The library only ever feeds short, well-known reasons into this path — {@code
+ * "Invalid API key"}, Spring Security's own {@code "Full authentication is required to access this
+ * resource"} — and never reflects anything the client sent.
  */
 public class ProblemAuthenticationEntryPoint implements AuthenticationEntryPoint {
 

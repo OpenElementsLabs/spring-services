@@ -174,7 +174,9 @@ public class ProblemException extends RuntimeException {
           Objects.requireNonNull(value, "value of property '" + key + "' must not be null");
           if (RESERVED_MEMBERS.contains(key)) {
             throw new IllegalArgumentException(
-                "'" + key + "' is written by the library and must not be used as an extension member");
+                "'"
+                    + key
+                    + "' is written by the library and must not be used as an extension member");
           }
           copy.put(key, value);
         });

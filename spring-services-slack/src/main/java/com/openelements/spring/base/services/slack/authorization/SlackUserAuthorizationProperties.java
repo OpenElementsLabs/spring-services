@@ -42,7 +42,9 @@ public record SlackUserAuthorizationProperties(
   /** The prefix of every property of this feature. */
   public static final String PREFIX = "open-elements.slack.user-authorization";
 
-  /** The path of the endpoints when {@code open-elements.slack.user-authorization.path} is unset. */
+  /**
+   * The path of the endpoints when {@code open-elements.slack.user-authorization.path} is unset.
+   */
   public static final String DEFAULT_PATH = "/slack/oauth";
 
   /** The length of the encryption key in bytes. */

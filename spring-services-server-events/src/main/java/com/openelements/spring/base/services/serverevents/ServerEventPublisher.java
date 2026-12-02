@@ -7,9 +7,9 @@ import tools.jackson.databind.JsonNode;
  * Publishes signals to connected browsers. This is the bean an application injects.
  *
  * <p>A signal names a type and the id of what changed; the client refetches over the application's
- * own REST API. Nothing here says anything about transports, connections or who is currently
- * online — an event for a user who is not connected is simply buffered for the replay window and
- * then forgotten.
+ * own REST API. Nothing here says anything about transports, connections or who is currently online
+ * — an event for a user who is not connected is simply buffered for the replay window and then
+ * forgotten.
  *
  * <h2>What may go into a delta</h2>
  *
@@ -47,8 +47,8 @@ public interface ServerEventPublisher {
    * @param type the kind of change; must not start with {@code oe:}
    * @param id the id of what changed, may be {@code null}
    * @param delta the payload; must contain only what the recipient may read
-   * @throws IllegalArgumentException if the type is invalid, or the delta exceeds
-   *     {@code openelements.server-events.max-payload}
+   * @throws IllegalArgumentException if the type is invalid, or the delta exceeds {@code
+   *     openelements.server-events.max-payload}
    */
   void publish(String sub, String type, @Nullable String id, JsonNode delta);
 
@@ -67,8 +67,8 @@ public interface ServerEventPublisher {
    * @param type the kind of change; must not start with {@code oe:}
    * @param id the id of what changed, may be {@code null}
    * @param delta the payload; must be safe for every authenticated user to see
-   * @throws IllegalArgumentException if the type is invalid, or the delta exceeds
-   *     {@code openelements.server-events.max-payload}
+   * @throws IllegalArgumentException if the type is invalid, or the delta exceeds {@code
+   *     openelements.server-events.max-payload}
    */
   void publishToAll(String type, @Nullable String id, JsonNode delta);
 }

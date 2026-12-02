@@ -23,9 +23,9 @@ import org.springframework.core.io.ResourceLoader;
  * Context-level tests for {@link ApplicationInfoAutoConfiguration}.
  *
  * <p>Covers the three properties that motivated a dedicated, JPA-independent auto-configuration:
- * the service is available with no {@link EntityManagerFactory} on the classpath (and the JPA-guarded
- * {@link SpringServicesCoreAutoConfiguration} stays inert), an application can substitute its own
- * service, and a malformed SBOM on the classpath does not prevent startup.
+ * the service is available with no {@link EntityManagerFactory} on the classpath (and the
+ * JPA-guarded {@link SpringServicesCoreAutoConfiguration} stays inert), an application can
+ * substitute its own service, and a malformed SBOM on the classpath does not prevent startup.
  *
  * <p>Driven by {@link ApplicationContextRunner}; the no-JPA case uses a {@link FilteredClassLoader}
  * so no database is involved.

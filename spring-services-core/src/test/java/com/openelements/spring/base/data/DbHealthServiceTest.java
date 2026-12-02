@@ -26,15 +26,14 @@ import org.junit.jupiter.api.Test;
  *
  * <ul>
  *   <li>A successfully executed validation query yields {@code true}, and both the borrowed
- *       connection and the statement are closed again (they are opened in a
- *       try-with-resources, so a leak here would exhaust the pool under probe traffic).
- *   <li>The statement executed is exactly {@code SELECT 1} — the query is part of the contract
- *       with the database, not an implementation detail, because it must stay table-free and
- *       lock-free.
+ *       connection and the statement are closed again (they are opened in a try-with-resources, so
+ *       a leak here would exhaust the pool under probe traffic).
+ *   <li>The statement executed is exactly {@code SELECT 1} — the query is part of the contract with
+ *       the database, not an implementation detail, because it must stay table-free and lock-free.
  *   <li>Every failure mode maps to {@code false} instead of an exception: connection acquisition
- *       failing, statement creation failing, query execution failing, and a
- *       {@link RuntimeException} from the pool (a Hikari connection-acquisition timeout surfaces
- *       as one, so catching only {@link SQLException} would let it escape).
+ *       failing, statement creation failing, query execution failing, and a {@link
+ *       RuntimeException} from the pool (a Hikari connection-acquisition timeout surfaces as one,
+ *       so catching only {@link SQLException} would let it escape).
  *   <li>The constructor rejects a {@code null} data source.
  * </ul>
  *
@@ -45,10 +44,9 @@ import org.junit.jupiter.api.Test;
  * especially the failure branches, which cannot be provoked reliably against a running database.
  * {@link DbHealthServiceIntegrationTest} covers the happy path against a real PostgreSQL.
  *
- * <p><b>Mock-Audit.</b> Three mocks, all unavoidable: {@link Connection} and {@link Statement}
- * are JDBC SPI interfaces with dozens of methods each, so hand-written stubs would be far more
- * code than the tests themselves, and the failure cases require making those methods throw on
- * demand.
+ * <p><b>Mock-Audit.</b> Three mocks, all unavoidable: {@link Connection} and {@link Statement} are
+ * JDBC SPI interfaces with dozens of methods each, so hand-written stubs would be far more code
+ * than the tests themselves, and the failure cases require making those methods throw on demand.
  */
 @DisplayName("DbHealthService Tests")
 class DbHealthServiceTest {

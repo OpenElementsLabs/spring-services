@@ -15,23 +15,23 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Unit tests for {@link JsonAuthenticationEntryPoint} — the entry point that turns Spring
- * Security {@link org.springframework.security.core.AuthenticationException}s into the uniform
- * {@code 401 Unauthorized} JSON body used by both filter chains (JWT and external API-key).
+ * Unit tests for {@link JsonAuthenticationEntryPoint} — the entry point that turns Spring Security
+ * {@link org.springframework.security.core.AuthenticationException}s into the uniform {@code 401
+ * Unauthorized} JSON body used by both filter chains (JWT and external API-key).
  *
  * <h2>What is tested</h2>
  *
  * <p>Two production wirings — Bearer and {@code ApiKey realm="external"} — and the constructor
  * null-guards. For each wiring the test verifies HTTP status {@code 401}, {@code Content-Type:
- * application/json}, the {@code WWW-Authenticate} header per RFC 7235 §3.1, and the JSON body
- * shape {@code { "status": 401, "error": "Unauthorized", "message": "<reason>" }}.
+ * application/json}, the {@code WWW-Authenticate} header per RFC 7235 §3.1, and the JSON body shape
+ * {@code { "status": 401, "error": "Unauthorized", "message": "<reason>" }}.
  *
  * <h2>How it is tested</h2>
  *
- * <p>Plain JUnit 5, no Spring context, no Mockito. Spring's {@link MockHttpServletRequest} /
- * {@link MockHttpServletResponse} provide the servlet-API plumbing without spinning up a real
- * container. The body is parsed back with Jackson and asserted field-by-field via {@code
- * JsonNode} — the test does not rely on string equality of the JSON output.
+ * <p>Plain JUnit 5, no Spring context, no Mockito. Spring's {@link MockHttpServletRequest} / {@link
+ * MockHttpServletResponse} provide the servlet-API plumbing without spinning up a real container.
+ * The body is parsed back with Jackson and asserted field-by-field via {@code JsonNode} — the test
+ * does not rely on string equality of the JSON output.
  *
  * <p><b>Mock-Audit.</b> Zero mocks. {@link MockHttpServletRequest} and {@link
  * MockHttpServletResponse} are Spring's official servlet stubs, not Mockito mocks; the {@link
@@ -91,7 +91,8 @@ class JsonAuthenticationEntryPointTest {
   }
 
   @Test
-  @DisplayName("Constructor rejects a null WWW-Authenticate scheme value with NullPointerException.")
+  @DisplayName(
+      "Constructor rejects a null WWW-Authenticate scheme value with NullPointerException.")
   void shouldRejectNullScheme() {
     assertThatThrownBy(() -> new JsonAuthenticationEntryPoint(objectMapper, null))
         .isInstanceOf(NullPointerException.class);

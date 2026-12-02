@@ -3,8 +3,8 @@ package com.openelements.spring.base.services.serverevents;
 import java.util.Objects;
 
 /**
- * The {@code oe:config} event sent on connect. The server states its own timings so that the
- * client does not carry a second copy of them that can drift.
+ * The {@code oe:config} event sent on connect. The server states its own timings so that the client
+ * does not carry a second copy of them that can drift.
  *
  * @param heartbeatIntervalMs how long the stream may stay idle before a comment arrives
  * @param retryMs the reconnect delay, repeated here for clients that do not read the {@code retry:}
@@ -15,7 +15,11 @@ import java.util.Objects;
  *     from a reconnect to the same one
  */
 public record ServerEventsConfigPayload(
-    long heartbeatIntervalMs, long retryMs, long maxPayloadBytes, long pollIntervalMs, String epoch) {
+    long heartbeatIntervalMs,
+    long retryMs,
+    long maxPayloadBytes,
+    long pollIntervalMs,
+    String epoch) {
 
   /** Validates the payload. */
   public ServerEventsConfigPayload {

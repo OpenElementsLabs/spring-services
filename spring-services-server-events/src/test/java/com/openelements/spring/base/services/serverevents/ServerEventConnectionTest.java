@@ -46,7 +46,9 @@ class ServerEventConnectionTest {
     connection.enqueue(event("2"));
     start(connection);
 
-    assertThat(writer.next(2)).extracting(frame -> ((Frame.Event) frame).id()).containsExactly("1", "2");
+    assertThat(writer.next(2))
+        .extracting(frame -> ((Frame.Event) frame).id())
+        .containsExactly("1", "2");
   }
 
   @Test
@@ -173,8 +175,7 @@ class ServerEventConnectionTest {
             deadline,
             clock,
             () ->
-                new Frame.Event(
-                    "reset", Frame.RESET_EVENT, new ServerEventsResetPayload("reset")));
+                new Frame.Event("reset", Frame.RESET_EVENT, new ServerEventsResetPayload("reset")));
     return connection;
   }
 

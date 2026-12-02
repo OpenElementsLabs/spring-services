@@ -18,10 +18,10 @@ import org.jspecify.annotations.Nullable;
  * Slack</a>.
  *
  * <p>Slack signs every request with the app's signing secret: the {@code X-Slack-Signature} header
- * is {@code v0=} followed by the hex-encoded HMAC-SHA256 of {@code v0:<timestamp>:<raw body>}, where
- * the timestamp is the {@code X-Slack-Request-Timestamp} header. A request is accepted only if this
- * signature matches and the timestamp lies within {@link #TOLERANCE} of the clock, which keeps a
- * recorded request from being replayed later.
+ * is {@code v0=} followed by the hex-encoded HMAC-SHA256 of {@code v0:<timestamp>:<raw body>},
+ * where the timestamp is the {@code X-Slack-Request-Timestamp} header. A request is accepted only
+ * if this signature matches and the timestamp lies within {@link #TOLERANCE} of the clock, which
+ * keeps a recorded request from being replayed later.
  *
  * <p>The signature is computed over the raw bytes as received, so callers must verify before they
  * parse the body. Signatures are compared in constant time.

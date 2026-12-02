@@ -9,8 +9,8 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>Component-scans this package so the SCIM security chain, token filter, controllers, service,
  * error advice, content-type converter, and the service-principal initializer are all registered,
- * and binds {@link ScimProperties}. Activated by {@code ScimAutoConfiguration} only when
- * {@code openelements.scim.token} is set; consumers may also {@code @Import} it explicitly.
+ * and binds {@link ScimProperties}. Activated by {@code ScimAutoConfiguration} only when {@code
+ * openelements.scim.token} is set; consumers may also {@code @Import} it explicitly.
  */
 @Configuration(proxyBeanMethods = false)
 @ComponentScan(basePackageClasses = ScimConfig.class)

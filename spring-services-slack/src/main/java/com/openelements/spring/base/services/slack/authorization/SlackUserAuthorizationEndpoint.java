@@ -155,7 +155,8 @@ public final class SlackUserAuthorizationEndpoint {
       throw rejected("the user cancelled the authorization");
     }
     final Cookie cookie = request.cookies().getFirst(STATE_COOKIE);
-    if (!stateMatches(request.param("state").orElse(null), cookie == null ? null : cookie.getValue())) {
+    if (!stateMatches(
+        request.param("state").orElse(null), cookie == null ? null : cookie.getValue())) {
       throw rejected("state missing or not matching the cookie");
     }
     final String code = request.param("code").orElseThrow(() -> rejected("code missing"));
@@ -170,7 +171,8 @@ public final class SlackUserAuthorizationEndpoint {
               + " under 'OAuth & Permissions', stored user tokens would expire after 12 hours.");
       throw new ProblemException(SlackUserAuthorizationProblemType.FAILED);
     }
-    if (user.getScope() == null || !Arrays.asList(user.getScope().split(",")).contains(USER_SCOPE)) {
+    if (user.getScope() == null
+        || !Arrays.asList(user.getScope().split(",")).contains(USER_SCOPE)) {
       throw failed("the user token lacks the scope " + USER_SCOPE);
     }
     final String authorizedTeam = response.getTeam() == null ? null : response.getTeam().getId();
@@ -181,7 +183,8 @@ public final class SlackUserAuthorizationEndpoint {
       throw rejected("authorization for another workspace");
     }
     tokenStore.save(authorizedTeam, user.getId(), user.getAccessToken());
-    LOG.info("Stored the Slack user token of user {} in workspace {}", user.getId(), authorizedTeam);
+    LOG.info(
+        "Stored the Slack user token of user {} in workspace {}", user.getId(), authorizedTeam);
     return ServerResponse.ok()
         .contentType(MediaType.TEXT_PLAIN)
         .header(HttpHeaders.SET_COOKIE, stateCookie("", Duration.ZERO))

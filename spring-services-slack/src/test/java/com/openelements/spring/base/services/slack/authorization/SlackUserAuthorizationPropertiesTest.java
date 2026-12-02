@@ -56,7 +56,8 @@ class SlackUserAuthorizationPropertiesTest {
                   .isEqualTo("https://app.example.com/integrations/slack-auth/authorize");
               assertThat(properties.redirectUri())
                   .isEqualTo("https://app.example.com/integrations/slack-auth/callback");
-              assertThat(properties.decodedKey()).hasValueSatisfying(k -> assertThat(k).hasSize(32));
+              assertThat(properties.decodedKey())
+                  .hasValueSatisfying(k -> assertThat(k).hasSize(32));
             });
   }
 

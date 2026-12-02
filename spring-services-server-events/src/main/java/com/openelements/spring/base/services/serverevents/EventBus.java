@@ -20,8 +20,8 @@ import java.util.function.Consumer;
  *       client refetches, so a lost or reordered signal costs a refetch, not correctness.
  *   <li>Sequencing, replay and cursors are <strong>not</strong> the bus's concern. The receiving
  *       instance stamps what arrives.
- *   <li>A payload must survive a 4 KB transport, which is what
- *       {@code openelements.server-events.max-payload} already enforces on the publishing side.
+ *   <li>A payload must survive a 4 KB transport, which is what {@code
+ *       openelements.server-events.max-payload} already enforces on the publishing side.
  * </ul>
  */
 public interface EventBus {

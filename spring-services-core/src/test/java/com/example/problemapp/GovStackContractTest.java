@@ -13,7 +13,6 @@ import com.openelements.spring.base.problem.ProblemDetailsAutoConfiguration;
 import com.openelements.spring.base.trace.TraceAutoConfiguration;
 import jakarta.servlet.Filter;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.List;
@@ -33,7 +32,6 @@ import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
@@ -146,22 +144,27 @@ class GovStackContractTest {
   /**
    * A negative control. A schema wired up wrongly — the {@code $ref} not resolving, the dialect not
    * applied, the body handed over as a string — validates everything and reports nothing, and every
-   * assertion in this class would then pass while proving nothing at all. These three bodies must be
-   * rejected, each for a different reason the GovStack schema actually states.
+   * assertion in this class would then pass while proving nothing at all. These three bodies must
+   * be rejected, each for a different reason the GovStack schema actually states.
    */
   @Test
   @DisplayName("The schema rejects what it is supposed to reject")
   void schemaRejectsInvalidBodies() throws Exception {
     final String validType = TYPE_BASE + "not-found";
 
-    assertThat(validate("Problem", JSON.readTree("{\"title\":\"x\",\"status\":404,\"traceId\":\"" + TRACE_ID + "\"}")))
+    assertThat(
+            validate(
+                "Problem",
+                JSON.readTree("{\"title\":\"x\",\"status\":404,\"traceId\":\"" + TRACE_ID + "\"}")))
         .as("a problem without 'type' must be rejected")
         .isNotEmpty();
     assertThat(
             validate(
                 "Problem",
                 JSON.readTree(
-                    "{\"type\":\"" + validType + "\",\"title\":\"x\",\"status\":404,\"traceId\":\""
+                    "{\"type\":\""
+                        + validType
+                        + "\",\"title\":\"x\",\"status\":404,\"traceId\":\""
                         + "0".repeat(32)
                         + "\"}")))
         .as("an all-zero traceId must be rejected")
@@ -170,7 +173,9 @@ class GovStackContractTest {
             validate(
                 "ValidationProblem",
                 JSON.readTree(
-                    "{\"type\":\"" + validType + "\",\"title\":\"x\",\"status\":400,\"traceId\":\""
+                    "{\"type\":\""
+                        + validType
+                        + "\",\"title\":\"x\",\"status\":400,\"traceId\":\""
                         + TRACE_ID
                         + "\"}")))
         .as("a ValidationProblem without 'errors' must be rejected")
@@ -197,7 +202,9 @@ class GovStackContractTest {
           final String schemaName = scenario.validationProblem() ? "ValidationProblem" : "Problem";
 
           assertThat(validate(schemaName, body))
-              .as("%s must satisfy the GovStack %s schema; body was %s", scenario.name(), schemaName, body)
+              .as(
+                  "%s must satisfy the GovStack %s schema; body was %s",
+                  scenario.name(), schemaName, body)
               .isEmpty();
         });
   }
@@ -231,8 +238,8 @@ class GovStackContractTest {
   }
 
   /**
-   * Guide §11.3: the trace ID of the response is the trace-id of the request's effective
-   * {@code traceparent}. Asserted on every scenario, because a writer that forgot to read {@link
+   * Guide §11.3: the trace ID of the response is the trace-id of the request's effective {@code
+   * traceparent}. Asserted on every scenario, because a writer that forgot to read {@link
    * com.openelements.spring.base.trace.TraceContext} would still emit a syntactically valid ID.
    */
   @ParameterizedTest(name = "[{index}] {0}")
@@ -272,12 +279,15 @@ class GovStackContractTest {
         new Scenario("bad-gateway", () -> get("/api/test/bad-gateway"), false),
         new Scenario("internal-error", () -> get("/api/test/boom"), false),
         new Scenario("problem-exception", () -> get("/api/test/problem"), false),
-        new Scenario("problem-without-detail", () -> get("/api/test/problem-without-detail"), false),
-        new Scenario("problem-with-extension", () -> get("/api/test/problem-with-extension"), false),
+        new Scenario(
+            "problem-without-detail", () -> get("/api/test/problem-without-detail"), false),
+        new Scenario(
+            "problem-with-extension", () -> get("/api/test/problem-with-extension"), false),
         new Scenario("problem-enum", () -> get("/api/test/problem-enum"), false),
         new Scenario("problem-5xx", () -> get("/api/test/problem-5xx"), false),
         new Scenario("http-418", () -> get("/api/test/status/418"), false),
-        new Scenario("invalid-parameter", () -> get("/api/test/param").param("size", "5000"), false),
+        new Scenario(
+            "invalid-parameter", () -> get("/api/test/param").param("size", "5000"), false),
         new Scenario(
             "invalid-parameter-path-and-header",
             () -> get("/api/test/path-and-header/0").header("X-Page", "0"),
@@ -358,12 +368,14 @@ class GovStackContractTest {
    *
    * @param name a readable name, used in failure messages
    * @param request builds the request that triggers the error
-   * @param validationProblem whether the response must satisfy {@code ValidationProblem} rather than
-   *     {@code Problem} — true exactly for body-validation failures, which carry {@code errors}
+   * @param validationProblem whether the response must satisfy {@code ValidationProblem} rather
+   *     than {@code Problem} — true exactly for body-validation failures, which carry {@code
+   *     errors}
    */
   record Scenario(
       String name,
-      java.util.function.Supplier<org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder>
+      java.util.function.Supplier<
+              org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder>
           request,
       boolean validationProblem) {
 

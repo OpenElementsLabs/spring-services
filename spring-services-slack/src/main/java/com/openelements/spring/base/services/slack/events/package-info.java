@@ -48,9 +48,10 @@
  *
  * <p><strong>A verified message is still user input.</strong> The signature proves that the request
  * comes from Slack, not that the Slack user may trigger anything: every member of the workspace,
- * depending on its settings guests too, can write to the bot. A listener that acts on a message must
- * authorise {@link com.openelements.spring.base.services.slack.events.SlackMessageReceivedEvent#userId()}
- * itself, and treat the text like any other external input.
+ * depending on its settings guests too, can write to the bot. A listener that acts on a message
+ * must authorise {@link
+ * com.openelements.spring.base.services.slack.events.SlackMessageReceivedEvent#userId()} itself,
+ * and treat the text like any other external input.
  *
  * <h2>Delivery</h2>
  *
@@ -63,8 +64,8 @@
  *       is logged and never reaches the response.
  *   <li>Slack retries are delivered once: event ids are remembered for one hour. This happens per
  *       instance; with several instances, a retry that reaches another instance is delivered again.
- *   <li>If the app subscribes to both {@code app_mention} and a {@code message.*} event, a mention in
- *       a channel arrives twice, once of each {@link
+ *   <li>If the app subscribes to both {@code app_mention} and a {@code message.*} event, a mention
+ *       in a channel arrives twice, once of each {@link
  *       com.openelements.spring.base.services.slack.events.SlackMessageKind}.
  * </ul>
  */

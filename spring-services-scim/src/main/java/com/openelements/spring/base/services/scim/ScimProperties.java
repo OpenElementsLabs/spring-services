@@ -3,8 +3,8 @@ package com.openelements.spring.base.services.scim;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Configuration properties for the SCIM 2.0 service provider, bound from the
- * {@code openelements.scim} prefix.
+ * Configuration properties for the SCIM 2.0 service provider, bound from the {@code
+ * openelements.scim} prefix.
  *
  * <p>The whole SCIM feature is gated on {@link #getToken()} being present: without a configured
  * token the module's auto-configuration does not activate, so {@code /scim/v2/**} is not served.

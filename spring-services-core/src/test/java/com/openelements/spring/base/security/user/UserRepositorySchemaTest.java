@@ -30,32 +30,31 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * <p>Five categories of schema contract are pinned against Postgres:
  *
  * <ol>
- *   <li><b>Finder methods.</b> {@code findByExternalId} and {@code findByUserName} return
- *       {@code Optional.of(row)} on hit and {@code Optional.empty()} on miss — the JPA derived
- *       query methods must actually be wired through.
- *   <li><b>Unique indexes on {@code external_id} and {@code user_name}.</b> A duplicate insert
- *       on either column raises {@link DataIntegrityViolationException}, surfaced from
- *       Postgres's unique-index violation. {@code UserService}'s race-recovery path depends on
- *       these violations being thrown.
- *   <li><b>{@code sub} unique constraint is unchanged.</b> Spec 012 relaxed the column to
- *       nullable but kept its uniqueness — two rows sharing a non-null {@code sub} must still
- *       collide.
- *   <li><b>Nullable {@code sub} and {@code external_id}.</b> Multiple rows with {@code null}
- *       on either column must coexist — SCIM-pre-provisioned rows have no {@code sub} yet, and
- *       legacy rows may have no {@code external_id}.
- *   <li><b>{@code user_name NOT NULL} plus {@code active} default.</b> Every row must have a
- *       {@code user_name} (no fallback at the schema level); {@code active} defaults to
- *       {@code true} and round-trips through {@code false} cleanly.
+ *   <li><b>Finder methods.</b> {@code findByExternalId} and {@code findByUserName} return {@code
+ *       Optional.of(row)} on hit and {@code Optional.empty()} on miss — the JPA derived query
+ *       methods must actually be wired through.
+ *   <li><b>Unique indexes on {@code external_id} and {@code user_name}.</b> A duplicate insert on
+ *       either column raises {@link DataIntegrityViolationException}, surfaced from Postgres's
+ *       unique-index violation. {@code UserService}'s race-recovery path depends on these
+ *       violations being thrown.
+ *   <li><b>{@code sub} unique constraint is unchanged.</b> Spec 012 relaxed the column to nullable
+ *       but kept its uniqueness — two rows sharing a non-null {@code sub} must still collide.
+ *   <li><b>Nullable {@code sub} and {@code external_id}.</b> Multiple rows with {@code null} on
+ *       either column must coexist — SCIM-pre-provisioned rows have no {@code sub} yet, and legacy
+ *       rows may have no {@code external_id}.
+ *   <li><b>{@code user_name NOT NULL} plus {@code active} default.</b> Every row must have a {@code
+ *       user_name} (no fallback at the schema level); {@code active} defaults to {@code true} and
+ *       round-trips through {@code false} cleanly.
  * </ol>
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * starts Postgres via Testcontainers. Real {@link UserRepository} is autowired and exercised
- * through {@code saveAndFlush} — the {@code Flush} part is what makes the unique-index
- * violations surface synchronously inside the test method (without it, the exception would be
- * deferred to commit time and would not be assertable here). {@code @BeforeEach} clears all
- * rows except {@link SystemUser#ID}.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} starts
+ * Postgres via Testcontainers. Real {@link UserRepository} is autowired and exercised through
+ * {@code saveAndFlush} — the {@code Flush} part is what makes the unique-index violations surface
+ * synchronously inside the test method (without it, the exception would be deferred to commit time
+ * and would not be assertable here). {@code @BeforeEach} clears all rows except {@link
+ * SystemUser#ID}.
  *
  * <p><b>Mock-Audit.</b> Zero mocks. The whole point of a schema test is to verify the actual
  * Postgres DDL behaves as expected — any mock would defeat the purpose.
@@ -128,12 +127,13 @@ class UserRepositorySchemaTest {
   }
 
   /**
-   * Pins the unique index on {@code external_id}: a second insert with the same value raises
-   * {@link DataIntegrityViolationException} on flush. {@code UserService}'s race-recovery path
-   * relies on this exception being thrown synchronously.
+   * Pins the unique index on {@code external_id}: a second insert with the same value raises {@link
+   * DataIntegrityViolationException} on flush. {@code UserService}'s race-recovery path relies on
+   * this exception being thrown synchronously.
    */
   @Test
-  @DisplayName("A duplicate external_id raises DataIntegrityViolationException on flush — unique index is enforced by Postgres.")
+  @DisplayName(
+      "A duplicate external_id raises DataIntegrityViolationException on flush — unique index is enforced by Postgres.")
   void externalIdUniqueConstraintIsEnforced() {
     userRepository.saveAndFlush(buildUser("sub-1", "id-1", "user-1", "U1"));
 
@@ -143,13 +143,14 @@ class UserRepositorySchemaTest {
   }
 
   /**
-   * Documents that the unique index on {@code external_id} does <em>not</em> apply to {@code
-   * NULL} values — multiple rows without a SCIM identifier must coexist. Postgres treats {@code
-   * NULL} as distinct from {@code NULL} for unique-index purposes, which is the desired
-   * behaviour here (legacy rows have no external_id yet).
+   * Documents that the unique index on {@code external_id} does <em>not</em> apply to {@code NULL}
+   * values — multiple rows without a SCIM identifier must coexist. Postgres treats {@code NULL} as
+   * distinct from {@code NULL} for unique-index purposes, which is the desired behaviour here
+   * (legacy rows have no external_id yet).
    */
   @Test
-  @DisplayName("Multiple rows with null external_id coexist — the unique index treats NULLs as distinct (Postgres default).")
+  @DisplayName(
+      "Multiple rows with null external_id coexist — the unique index treats NULLs as distinct (Postgres default).")
   void twoUsersWithNullExternalIdCoexist() {
     userRepository.saveAndFlush(buildUser("sub-x", null, "user-x", "X"));
     userRepository.saveAndFlush(buildUser("sub-y", null, "user-y", "Y"));
@@ -161,25 +162,24 @@ class UserRepositorySchemaTest {
   }
 
   @Test
-  @DisplayName("Saving a row with a null user_name fails — the column is NOT NULL at the schema level.")
+  @DisplayName(
+      "Saving a row with a null user_name fails — the column is NOT NULL at the schema level.")
   void userNameNotNullConstraintIsEnforced() {
     final UserEntity user = new UserEntity();
     user.setSub("sub-no-username");
     user.setName("No Username");
     // userName intentionally not set
-    assertThatThrownBy(() -> userRepository.saveAndFlush(user))
-        .isInstanceOf(Exception.class);
+    assertThatThrownBy(() -> userRepository.saveAndFlush(user)).isInstanceOf(Exception.class);
   }
 
   @Test
-  @DisplayName("A duplicate user_name raises DataIntegrityViolationException — the column carries a unique index.")
+  @DisplayName(
+      "A duplicate user_name raises DataIntegrityViolationException — the column carries a unique index.")
   void userNameUniqueConstraintIsEnforced() {
     userRepository.saveAndFlush(buildUser("sub-a1", "ext-a1", "shared-handle", "A1"));
 
     assertThatThrownBy(
-            () ->
-                userRepository.saveAndFlush(
-                    buildUser("sub-a2", "ext-a2", "shared-handle", "A2")))
+            () -> userRepository.saveAndFlush(buildUser("sub-a2", "ext-a2", "shared-handle", "A2")))
         .isInstanceOf(DataIntegrityViolationException.class);
   }
 
@@ -188,24 +188,24 @@ class UserRepositorySchemaTest {
    * against accidentally widening the column to allow duplicates as part of the same migration.
    */
   @Test
-  @DisplayName("A duplicate non-null sub still raises DataIntegrityViolationException — spec 012 kept the unique constraint.")
+  @DisplayName(
+      "A duplicate non-null sub still raises DataIntegrityViolationException — spec 012 kept the unique constraint.")
   void subUniqueConstraintIsUnchanged() {
     userRepository.saveAndFlush(buildUser("shared-sub", "ext-c1", "user-c1", "C1"));
 
     assertThatThrownBy(
-            () ->
-                userRepository.saveAndFlush(
-                    buildUser("shared-sub", "ext-c2", "user-c2", "C2")))
+            () -> userRepository.saveAndFlush(buildUser("shared-sub", "ext-c2", "user-c2", "C2")))
         .isInstanceOf(DataIntegrityViolationException.class);
   }
 
   /**
-   * Symmetric to the null-{@code external_id} case: SCIM-pre-provisioned rows have no
-   * {@code sub} yet, so multiple null-{@code sub} rows must coexist. Pins the desired Postgres
-   * behaviour that {@code NULL} is distinct from {@code NULL} for the unique index.
+   * Symmetric to the null-{@code external_id} case: SCIM-pre-provisioned rows have no {@code sub}
+   * yet, so multiple null-{@code sub} rows must coexist. Pins the desired Postgres behaviour that
+   * {@code NULL} is distinct from {@code NULL} for the unique index.
    */
   @Test
-  @DisplayName("Multiple rows with null sub coexist — SCIM-pre-provisioned rows have no sub yet, and the unique index treats NULLs as distinct.")
+  @DisplayName(
+      "Multiple rows with null sub coexist — SCIM-pre-provisioned rows have no sub yet, and the unique index treats NULLs as distinct.")
   void twoUsersWithNullSubCoexist() {
     // sub is now nullable — SCIM-pre-provisioned rows have no sub yet.
     userRepository.saveAndFlush(buildUser(null, "ext-no-sub-1", "user-ns1", "NS1"));
@@ -227,7 +227,8 @@ class UserRepositorySchemaTest {
   }
 
   @Test
-  @DisplayName("The active flag round-trips through false and back to true — toggling persists and reloads correctly.")
+  @DisplayName(
+      "The active flag round-trips through false and back to true — toggling persists and reloads correctly.")
   void activeCanBeFlippedToFalseAndBack() {
     final UserEntity persisted =
         userRepository.saveAndFlush(buildUser("sub-flip", "ext-flip", "user-flip", "F"));

@@ -27,8 +27,8 @@
  * <p>Opt-in, bound from {@code open-elements.slack.user-authorization.*} via {@link
  * com.openelements.spring.base.services.slack.authorization.SlackUserAuthorizationProperties}:
  * {@code enabled}, {@code client-id}, {@code client-secret}, {@code public-base-url}, {@code path}
- * ({@code /slack/oauth} by default) and {@code token-encryption-key} (Base64, 32 bytes). Without the
- * required values the application starts with a warning and the feature refuses to work.
+ * ({@code /slack/oauth} by default) and {@code token-encryption-key} (Base64, 32 bytes). Without
+ * the required values the application starts with a warning and the feature refuses to work.
  *
  * <p>In the Slack app, add the redirect URL {@code <public-base-url>/slack/oauth/callback} and the
  * <em>user</em> token scope {@code chat:write}, and keep token rotation off. Subscribing to the bot
@@ -40,10 +40,11 @@
  * conversation the user can write to. Therefore:
  *
  * <ul>
- *   <li>Only this one scope is requested, and the token is used for nothing but {@code chat.update}.
+ *   <li>Only this one scope is requested, and the token is used for nothing but {@code
+ *       chat.update}.
  *   <li>Tokens are stored encrypted with AES-256-GCM ({@link
- *       com.openelements.spring.base.services.slack.authorization.SlackTokenCipher}), bound to their
- *       workspace and user. A database dump or backup without the key is useless.
+ *       com.openelements.spring.base.services.slack.authorization.SlackTokenCipher}), bound to
+ *       their workspace and user. A database dump or backup without the key is useless.
  *   <li>The token is stored for the user Slack names when the code is exchanged, never for a user
  *       named in a request: whoever opens the link can only authorize as themselves.
  *   <li>A state cookie protects the callback against requests that were not started in the same

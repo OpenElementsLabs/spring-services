@@ -19,9 +19,9 @@ import org.springframework.core.ResolvableTypeProvider;
  * event about a {@code BookDto}?".
  *
  * <p>The captured type is also reported to Spring through {@link ResolvableTypeProvider}, so that a
- * listener declared for {@code OnObjectUpdate<BookDto>} is only invoked for book events. Without it,
- * Spring could not resolve the type parameter of an event instance and would dispatch every {@code
- * OnObjectUpdate} to that listener.
+ * listener declared for {@code OnObjectUpdate<BookDto>} is only invoked for book events. Without
+ * it, Spring could not resolve the type parameter of an event instance and would dispatch every
+ * {@code OnObjectUpdate} to that listener.
  *
  * <p>Application code should normally not extend this class directly — use one of the concrete
  * subtypes {@link OnObjectCreate}, {@link OnObjectUpdate} or {@link OnObjectDelete} so that

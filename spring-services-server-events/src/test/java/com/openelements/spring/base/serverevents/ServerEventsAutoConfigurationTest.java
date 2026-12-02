@@ -81,9 +81,7 @@ class ServerEventsAutoConfigurationTest {
         .withPropertyValues("openelements.server-events.enabled=true")
         .run(
             context ->
-                assertThat(context)
-                    .hasNotFailed()
-                    .doesNotHaveBean(ServerEventsController.class));
+                assertThat(context).hasNotFailed().doesNotHaveBean(ServerEventsController.class));
   }
 
   @Test
@@ -92,8 +90,7 @@ class ServerEventsAutoConfigurationTest {
     enabled()
         .run(
             context ->
-                assertThat(mappedPaths(context))
-                    .contains("/api/events", "/api/events/poll"));
+                assertThat(mappedPaths(context)).contains("/api/events", "/api/events/poll"));
   }
 
   @Test
@@ -178,8 +175,7 @@ class ServerEventsAutoConfigurationTest {
         .run(
             context ->
                 assertThat(
-                        context.getBean(
-                            ServerEventsAutoConfiguration.CLOCK_BEAN_NAME, Clock.class))
+                        context.getBean(ServerEventsAutoConfiguration.CLOCK_BEAN_NAME, Clock.class))
                     .isEqualTo(ReplacedClock.FIXED));
   }
 
@@ -224,7 +220,8 @@ class ServerEventsAutoConfigurationTest {
   @Configuration(proxyBeanMethods = false)
   static class ApplicationClockAndExecutor {
 
-    static final Clock APPLICATION_CLOCK = Clock.fixed(Instant.parse("2026-11-29T10:00:00Z"), ZoneOffset.UTC);
+    static final Clock APPLICATION_CLOCK =
+        Clock.fixed(Instant.parse("2026-11-29T10:00:00Z"), ZoneOffset.UTC);
 
     @Bean
     Clock applicationClock() {
@@ -272,16 +269,12 @@ class ServerEventsAutoConfigurationTest {
 
     @Override
     public void publish(
-        final String sub,
-        final String type,
-        final @Nullable String id,
-        final JsonNode delta) {}
+        final String sub, final String type, final @Nullable String id, final JsonNode delta) {}
 
     @Override
     public void publishToAll(final String type, final @Nullable String id) {}
 
     @Override
-    public void publishToAll(
-        final String type, final @Nullable String id, final JsonNode delta) {}
+    public void publishToAll(final String type, final @Nullable String id, final JsonNode delta) {}
   }
 }

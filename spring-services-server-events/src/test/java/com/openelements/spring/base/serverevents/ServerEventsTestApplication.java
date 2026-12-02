@@ -29,10 +29,10 @@ import org.springframework.security.web.SecurityFilterChain;
  * here beyond switching it on, which is the point.
  *
  * <p>The {@link JwtDecoder} is a stand-in for the identity provider: the bearer token <em>is</em>
- * the subject, optionally followed by {@code ~<seconds>} to set the token's lifetime or
- * {@code ~none} for a token without an expiry. The separator is a character Spring's bearer-token
- * resolver accepts; most punctuation it does not, and the request would never reach the decoder. That keeps the tests free of key material while
- * still exercising the real resource-server filter.
+ * the subject, optionally followed by {@code ~<seconds>} to set the token's lifetime or {@code
+ * ~none} for a token without an expiry. The separator is a character Spring's bearer-token resolver
+ * accepts; most punctuation it does not, and the request would never reach the decoder. That keeps
+ * the tests free of key material while still exercising the real resource-server filter.
  */
 @SpringBootConfiguration
 @ImportAutoConfiguration({
@@ -87,7 +87,8 @@ class ServerEventsTestApplication {
   SecurityFilterChain defaultFilterChain(final HttpSecurity http) throws Exception {
     http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
         .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
-        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .csrf(csrf -> csrf.disable());
     return http.build();
   }
