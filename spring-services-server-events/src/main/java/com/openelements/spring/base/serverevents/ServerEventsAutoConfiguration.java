@@ -30,8 +30,8 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>Gated on {@code openelements.server-events.enabled=true} rather than on classpath presence:
  * the feature opens an HTTP path and holds one thread per connected client, so it must be a
- * deliberate decision of the application and must not appear on an upgrade of
- * {@code spring-services-all}.
+ * deliberate decision of the application and must not appear on an upgrade of {@code
+ * spring-services-all}.
  *
  * <p>Every bean is guarded by {@link ConditionalOnMissingBean}. An application replaces the fan-out
  * by declaring its own {@link EventBus} — the usual reason being a second instance — or any other
@@ -41,9 +41,9 @@ import tools.jackson.databind.ObjectMapper;
  * qualifier only, so an application that injects a {@link Clock} or an {@link Executor} by type
  * keeps getting its own bean and does not fail with two candidates once this feature is enabled.
  *
- * <p>Runs after {@link TaskExecutionAutoConfiguration}, which backs off as soon as any
- * {@link Executor} bean exists: the executor of this feature must not take the place of the
- * application's task executor.
+ * <p>Runs after {@link TaskExecutionAutoConfiguration}, which backs off as soon as any {@link
+ * Executor} bean exists: the executor of this feature must not take the place of the application's
+ * task executor.
  */
 @AutoConfiguration(
     after = {
@@ -52,7 +52,10 @@ import tools.jackson.databind.ObjectMapper;
       TaskExecutionAutoConfiguration.class
     })
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@ConditionalOnProperty(prefix = "openelements.server-events", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(
+    prefix = "openelements.server-events",
+    name = "enabled",
+    havingValue = "true")
 @EnableConfigurationProperties(ServerEventsProperties.class)
 public class ServerEventsAutoConfiguration {
 

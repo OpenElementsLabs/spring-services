@@ -112,8 +112,8 @@ public class ServerEventStream {
   /**
    * Admits a connection and queues what it missed.
    *
-   * <p>On success the connection holds either the events since its cursor or a single
-   * {@code oe:reset}, and is registered for live delivery.
+   * <p>On success the connection holds either the events since its cursor or a single {@code
+   * oe:reset}, and is registered for live delivery.
    *
    * @param connection the connection
    * @param cursor where the client left off, or {@code null} if it did not say

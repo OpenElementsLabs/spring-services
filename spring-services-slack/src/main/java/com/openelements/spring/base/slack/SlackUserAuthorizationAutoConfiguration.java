@@ -164,8 +164,7 @@ public class SlackUserAuthorizationAutoConfiguration {
   @ConditionalOnBean(HttpSecurity.class)
   @ConditionalOnMissingBean(name = "slackUserAuthorizationSecurityFilterChain")
   public SecurityFilterChain slackUserAuthorizationSecurityFilterChain(
-      final HttpSecurity http, final SlackUserAuthorizationProperties properties)
-      throws Exception {
+      final HttpSecurity http, final SlackUserAuthorizationProperties properties) throws Exception {
     http.securityMatcher(properties.authorizePath(), properties.callbackPath())
         .authorizeHttpRequests(
             auth ->

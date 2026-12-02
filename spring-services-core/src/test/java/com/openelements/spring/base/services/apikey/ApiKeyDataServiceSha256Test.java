@@ -10,8 +10,7 @@ import org.junit.jupiter.api.Test;
  *
  * <h2>What is tested</h2>
  *
- * <p>The contract of the static hashing helper used to fingerprint raw API keys before
- * persistence:
+ * <p>The contract of the static hashing helper used to fingerprint raw API keys before persistence:
  *
  * <ol>
  *   <li>The output matches the canonical SHA-256 digest for a known input ({@code "hello"}) —
@@ -21,14 +20,14 @@ import org.junit.jupiter.api.Test;
  *   <li>Different inputs map to different digests — the trivial collision-avoidance baseline.
  *   <li>The output is always a 64-character lower-case hex string — the {@code keyHash} column
  *       schema depends on this length and casing.
- *   <li>The empty string hashes to the canonical SHA-256 of the empty input — documents that
- *       the helper does no input pre-processing.
+ *   <li>The empty string hashes to the canonical SHA-256 of the empty input — documents that the
+ *       helper does no input pre-processing.
  * </ol>
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5 with AssertJ. The helper is a pure function with no collaborators; the tests
- * call it directly with string literals and compare against pre-computed expected values.
+ * <p>Pure JUnit 5 with AssertJ. The helper is a pure function with no collaborators; the tests call
+ * it directly with string literals and compare against pre-computed expected values.
  *
  * <p><b>Mock-Audit.</b> Zero mocks.
  */
@@ -51,7 +50,8 @@ class ApiKeyDataServiceSha256Test {
   }
 
   @Test
-  @DisplayName("sha256Hex is deterministic — hashing the same input twice produces identical digests.")
+  @DisplayName(
+      "sha256Hex is deterministic — hashing the same input twice produces identical digests.")
   void shouldProduceConsistentHashForSameInput() {
     // GIVEN
     final String input = "crm_abc123";
@@ -65,7 +65,8 @@ class ApiKeyDataServiceSha256Test {
   }
 
   @Test
-  @DisplayName("Different inputs map to different digests — the baseline collision-avoidance check.")
+  @DisplayName(
+      "Different inputs map to different digests — the baseline collision-avoidance check.")
   void shouldProduceDifferentHashesForDifferentInputs() {
     // WHEN
     final String hash1 = ApiKeyDataService.sha256Hex("key1");
@@ -76,7 +77,8 @@ class ApiKeyDataServiceSha256Test {
   }
 
   @Test
-  @DisplayName("sha256Hex output is always 64 lower-case hex characters — matches the keyHash column schema.")
+  @DisplayName(
+      "sha256Hex output is always 64 lower-case hex characters — matches the keyHash column schema.")
   void shouldReturn64CharHexString() {
     // WHEN
     final String hash = ApiKeyDataService.sha256Hex("test");

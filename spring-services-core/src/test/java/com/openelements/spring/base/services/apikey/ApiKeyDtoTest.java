@@ -12,14 +12,14 @@ import org.junit.jupiter.api.Test;
  * <h2>What is tested</h2>
  *
  * <p>The entity-to-DTO projection: {@code id}, {@code name}, the display-only {@code keyPrefix},
- * and {@code createdBy} are copied across one-for-one. The mapping deliberately omits the
- * {@code keyHash} field — confirming it would have been a leak from the trust boundary into a
- * DTO that is returned by REST endpoints.
+ * and {@code createdBy} are copied across one-for-one. The mapping deliberately omits the {@code
+ * keyHash} field — confirming it would have been a leak from the trust boundary into a DTO that is
+ * returned by REST endpoints.
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5 with AssertJ. The test constructs an {@link ApiKeyEntity} in memory, invokes
- * the static factory, and asserts each field on the resulting DTO.
+ * <p>Pure JUnit 5 with AssertJ. The test constructs an {@link ApiKeyEntity} in memory, invokes the
+ * static factory, and asserts each field on the resulting DTO.
  *
  * <p><b>Mock-Audit.</b> Zero mocks.
  */

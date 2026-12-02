@@ -17,14 +17,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * SCIM 2.0 Users resource endpoints (RFC 7644 §3.2–§3.6) under {@code /scim/v2/Users}, all speaking
- * {@code application/scim+json}. Delegates business rules to {@link ScimUserService}; SCIM errors are
- * rendered by {@link ScimExceptionHandler}.
+ * {@code application/scim+json}. Delegates business rules to {@link ScimUserService}; SCIM errors
+ * are rendered by {@link ScimExceptionHandler}.
  */
 @RestController
 @RequestMapping(path = "/scim/v2/Users", produces = ScimMediaType.SCIM_JSON)
 public class ScimUserController {
 
-  /** Default page size when the client does not supply {@code count} (matches the advertised max). */
+  /**
+   * Default page size when the client does not supply {@code count} (matches the advertised max).
+   */
   private static final int DEFAULT_COUNT = 200;
 
   private final ScimUserService scimUserService;

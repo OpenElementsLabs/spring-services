@@ -14,8 +14,8 @@ import org.springframework.core.io.ResourceLoader;
  * Auto-configuration that contributes the {@link ApplicationInfoService}.
  *
  * <p>Registered as a second entry in {@code
- * META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports}, so it activates
- * whenever {@code spring-services-core} is on the classpath. Unlike {@link
+ * META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports}, so it
+ * activates whenever {@code spring-services-core} is on the classpath. Unlike {@link
  * com.openelements.spring.base.SpringServicesCoreAutoConfiguration} it is <strong>not</strong>
  * guarded by {@code @ConditionalOnClass(EntityManagerFactory.class)} and is not imported by {@code
  * FullSpringServiceConfig}: application info has nothing to do with JPA and must work in an
@@ -33,11 +33,14 @@ import org.springframework.core.io.ResourceLoader;
 @EnableConfigurationProperties(ApplicationInfoProperties.class)
 public class ApplicationInfoAutoConfiguration {
 
-  /** Creates the auto-configuration; the service is contributed by {@link #applicationInfoService}. */
+  /**
+   * Creates the auto-configuration; the service is contributed by {@link #applicationInfoService}.
+   */
   public ApplicationInfoAutoConfiguration() {}
 
   /**
-   * Contributes the default {@link ApplicationInfoService}, unless the application declares its own.
+   * Contributes the default {@link ApplicationInfoService}, unless the application declares its
+   * own.
    *
    * @param buildProperties provider for the optional {@link BuildProperties} bean
    * @param gitProperties provider for the optional {@link GitProperties} bean

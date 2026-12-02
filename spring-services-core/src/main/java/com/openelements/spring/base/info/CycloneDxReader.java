@@ -164,8 +164,8 @@ class CycloneDxReader {
   }
 
   /**
-   * Returns the trimmed text value of {@code field} on {@code node}, or {@code null} if the field is
-   * absent, {@code null}, a non-scalar, or blank.
+   * Returns the trimmed text value of {@code field} on {@code node}, or {@code null} if the field
+   * is absent, {@code null}, a non-scalar, or blank.
    */
   private static @Nullable String text(final @Nullable JsonNode node, final String field) {
     if (node == null) {

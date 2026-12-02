@@ -30,15 +30,15 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * Auto-configuration for the optional ALTCHA bot protection.
  *
- * <p>Registered through this module's
- * {@code META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports}, but gated on
- * {@code openelements.altcha.enabled=true} rather than on classpath presence: the module cannot work
- * without a signing secret, and self-activation would fail the start-up of every application that
- * consumes {@code spring-services-all} without configuring one.
+ * <p>Registered through this module's {@code
+ * META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports}, but gated on
+ * {@code openelements.altcha.enabled=true} rather than on classpath presence: the module cannot
+ * work without a signing secret, and self-activation would fail the start-up of every application
+ * that consumes {@code spring-services-all} without configuring one.
  *
- * <p>Every bean is guarded by {@link ConditionalOnMissingBean}, so an application replaces a part — most
- * likely the {@link ReplayStore} when it runs several instances — by declaring its own bean. The beans
- * live on the auto-configuration itself, as in {@code StorageAutoConfiguration}, because
+ * <p>Every bean is guarded by {@link ConditionalOnMissingBean}, so an application replaces a part —
+ * most likely the {@link ReplayStore} when it runs several instances — by declaring its own bean.
+ * The beans live on the auto-configuration itself, as in {@code StorageAutoConfiguration}, because
  * {@code @ConditionalOnMissingBean} is only reliable while auto-configurations are being processed.
  *
  * <p>Runs after the auto-configurations that enable Spring Security, so that the module's filter
@@ -52,89 +52,92 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableConfigurationProperties(AltchaProperties.class)
 public class AltchaAutoConfiguration {
 
-    /** Creates the auto-configuration. */
-    public AltchaAutoConfiguration() {
+  /** Creates the auto-configuration. */
+  public AltchaAutoConfiguration() {}
+
+  /**
+   * Remembers used challenges on the heap; correct for a single instance only.
+   *
+   * @return the store
+   */
+  @Bean
+  @ConditionalOnMissingBean
+  public ReplayStore altchaReplayStore() {
+    return new InMemoryReplayStore();
+  }
+
+  /**
+   * Creates and verifies challenges.
+   *
+   * @param properties the configuration
+   * @param replayStore the store that remembers used challenges
+   * @return the verifier
+   */
+  @Bean
+  @ConditionalOnMissingBean
+  public AltchaVerifier altchaVerifier(
+      final AltchaProperties properties, final ReplayStore replayStore) {
+    return new AltchaVerifier(properties, replayStore);
+  }
+
+  /**
+   * The API for the application's endpoints.
+   *
+   * @param verifier the verifier
+   * @return the service
+   */
+  @Bean
+  @ConditionalOnMissingBean
+  public AltchaService altchaService(final AltchaVerifier verifier) {
+    return new AltchaService(verifier);
+  }
+
+  /** The web part: the challenge endpoint, its security filter chain and the error response. */
+  @Configuration(proxyBeanMethods = false)
+  @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+  static class Web {
+
+    @Bean
+    @ConditionalOnMissingBean
+    AltchaChallengeController altchaChallengeController(final AltchaService service) {
+      return new AltchaChallengeController(service);
     }
 
     /**
-     * Remembers used challenges on the heap; correct for a single instance only.
-     *
-     * @return the store
+     * The error response. The {@link ProblemFactory} is passed as a provider rather than injected:
+     * it does not exist while {@code openelements.problem-details.enabled=false}, and that is
+     * exactly the case in which this handler must answer with the module's previous body.
      */
     @Bean
     @ConditionalOnMissingBean
-    public ReplayStore altchaReplayStore() {
-        return new InMemoryReplayStore();
+    AltchaExceptionHandler altchaExceptionHandler(
+        final ObjectProvider<ProblemFactory> problemFactory) {
+      return new AltchaExceptionHandler(problemFactory);
     }
 
     /**
-     * Creates and verifies challenges.
-     *
-     * @param properties  the configuration
-     * @param replayStore the store that remembers used challenges
-     * @return the verifier
+     * Permits anonymous {@code GET} on the challenge path and nothing else on it. Ordered ahead of
+     * the default JWT chain, which has no matcher and would otherwise demand a token from the
+     * visitor of a public form. The chain matches only this one path, so it cannot open anything
+     * else.
      */
     @Bean
-    @ConditionalOnMissingBean
-    public AltchaVerifier altchaVerifier(final AltchaProperties properties, final ReplayStore replayStore) {
-        return new AltchaVerifier(properties, replayStore);
+    @Order(0)
+    @ConditionalOnClass(HttpSecurity.class)
+    @ConditionalOnBean(HttpSecurity.class)
+    @ConditionalOnMissingBean(name = "altchaSecurityFilterChain")
+    SecurityFilterChain altchaSecurityFilterChain(
+        final HttpSecurity http, final AltchaProperties properties) throws Exception {
+      http.securityMatcher(properties.challengePath())
+          .authorizeHttpRequests(
+              auth ->
+                  auth.requestMatchers(HttpMethod.GET, properties.challengePath())
+                      .permitAll()
+                      .anyRequest()
+                      .denyAll())
+          .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+          .csrf(csrf -> csrf.disable());
+      return http.build();
     }
-
-    /**
-     * The API for the application's endpoints.
-     *
-     * @param verifier the verifier
-     * @return the service
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public AltchaService altchaService(final AltchaVerifier verifier) {
-        return new AltchaService(verifier);
-    }
-
-    /** The web part: the challenge endpoint, its security filter chain and the error response. */
-    @Configuration(proxyBeanMethods = false)
-    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-    static class Web {
-
-        @Bean
-        @ConditionalOnMissingBean
-        AltchaChallengeController altchaChallengeController(final AltchaService service) {
-            return new AltchaChallengeController(service);
-        }
-
-        /**
-         * The error response. The {@link ProblemFactory} is passed as a provider rather than injected:
-         * it does not exist while {@code openelements.problem-details.enabled=false}, and that is
-         * exactly the case in which this handler must answer with the module's previous body.
-         */
-        @Bean
-        @ConditionalOnMissingBean
-        AltchaExceptionHandler altchaExceptionHandler(
-                final ObjectProvider<ProblemFactory> problemFactory) {
-            return new AltchaExceptionHandler(problemFactory);
-        }
-
-        /**
-         * Permits anonymous {@code GET} on the challenge path and nothing else on it. Ordered ahead of
-         * the default JWT chain, which has no matcher and would otherwise demand a token from the
-         * visitor of a public form. The chain matches only this one path, so it cannot open anything
-         * else.
-         */
-        @Bean
-        @Order(0)
-        @ConditionalOnClass(HttpSecurity.class)
-        @ConditionalOnBean(HttpSecurity.class)
-        @ConditionalOnMissingBean(name = "altchaSecurityFilterChain")
-        SecurityFilterChain altchaSecurityFilterChain(final HttpSecurity http, final AltchaProperties properties)
-                throws Exception {
-            http.securityMatcher(properties.challengePath())
-                    .authorizeHttpRequests(auth -> auth
-                            .requestMatchers(HttpMethod.GET, properties.challengePath()).permitAll()
-                            .anyRequest().denyAll())
-                    .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                    .csrf(csrf -> csrf.disable());
-            return http.build();
-        }
-    }
+  }
 }

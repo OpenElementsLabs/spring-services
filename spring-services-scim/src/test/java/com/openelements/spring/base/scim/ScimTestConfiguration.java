@@ -7,7 +7,9 @@ import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Test infrastructure: a PostgreSQL Testcontainer and a stub {@link JwtDecoder} for the JWT chain. */
+/**
+ * Test infrastructure: a PostgreSQL Testcontainer and a stub {@link JwtDecoder} for the JWT chain.
+ */
 @TestConfiguration(proxyBeanMethods = false)
 public class ScimTestConfiguration {
 

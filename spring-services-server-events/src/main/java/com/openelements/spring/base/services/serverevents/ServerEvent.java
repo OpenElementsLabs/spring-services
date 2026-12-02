@@ -84,7 +84,10 @@ public record ServerEvent(
    * @return the event
    */
   public static ServerEvent toUser(
-      final String sub, final String type, final @Nullable String objectId, final Instant occurredAt) {
+      final String sub,
+      final String type,
+      final @Nullable String objectId,
+      final Instant occurredAt) {
     Objects.requireNonNull(sub, "sub must not be null");
     return new ServerEvent(sub, type, objectId, null, occurredAt);
   }

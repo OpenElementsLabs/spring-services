@@ -11,9 +11,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Unit tests for the immutable {@link WebhookDataEventPayload} and {@link
- * WebhookPingEventPayload} records — the JSON shapes serialised onto outgoing webhook HTTP POST
- * bodies.
+ * Unit tests for the immutable {@link WebhookDataEventPayload} and {@link WebhookPingEventPayload}
+ * records — the JSON shapes serialised onto outgoing webhook HTTP POST bodies.
  *
  * <h2>What is tested</h2>
  *
@@ -25,11 +24,10 @@ import org.junit.jupiter.api.Test;
  *       {@code eventType}, {@code dataClass} and {@code data} unmodified.
  *   <li><b>Inferred-class form.</b> {@code of(eventType, data)} derives {@code dataClass} from
  *       {@code data.getClass()} — used by listeners that do not have a class reference handy.
- *   <li><b>Constructor null-guard.</b> The compact record constructor rejects {@code null}
- *       {@code data} and {@code null} {@code eventType} so a malformed payload never reaches the
- *       wire.
- *   <li><b>Ping payload.</b> Each {@code WebhookPingEventPayload.create()} yields a distinct
- *       {@code eventId} so retries and idempotency keys remain meaningful.
+ *   <li><b>Constructor null-guard.</b> The compact record constructor rejects {@code null} {@code
+ *       data} and {@code null} {@code eventType} so a malformed payload never reaches the wire.
+ *   <li><b>Ping payload.</b> Each {@code WebhookPingEventPayload.create()} yields a distinct {@code
+ *       eventId} so retries and idempotency keys remain meaningful.
  * </ol>
  *
  * <h2>How it is tested</h2>
@@ -48,7 +46,8 @@ class WebhookPayloadTest {
   class DataEventPayloadTest {
 
     @Test
-    @DisplayName("of(eventType, dataClass, data) populates eventId, eventType, dataClass, data and a non-null timestamp.")
+    @DisplayName(
+        "of(eventType, dataClass, data) populates eventId, eventType, dataClass, data and a non-null timestamp.")
     void shouldCreatePayloadWithCorrectFields() {
       // GIVEN
       final TestData data = new TestData(UUID.randomUUID(), "test");
@@ -66,7 +65,8 @@ class WebhookPayloadTest {
     }
 
     @Test
-    @DisplayName("of(eventType, data) without an explicit class infers dataClass from data.getClass().")
+    @DisplayName(
+        "of(eventType, data) without an explicit class infers dataClass from data.getClass().")
     void shouldCreatePayloadWithInferredType() {
       // GIVEN
       final TestData data = new TestData(UUID.randomUUID(), "inferred");
@@ -81,14 +81,16 @@ class WebhookPayloadTest {
     }
 
     @Test
-    @DisplayName("of(eventType, null) throws NullPointerException — a payload with null data must not reach the wire.")
+    @DisplayName(
+        "of(eventType, null) throws NullPointerException — a payload with null data must not reach the wire.")
     void shouldRejectNullData() {
       assertThatThrownBy(() -> WebhookDataEventPayload.of(WebhookDataEventType.CREATED, null))
           .isInstanceOf(NullPointerException.class);
     }
 
     @Test
-    @DisplayName("of(null, data) throws NullPointerException — a payload with null eventType must not reach the wire.")
+    @DisplayName(
+        "of(null, data) throws NullPointerException — a payload with null eventType must not reach the wire.")
     void shouldRejectNullEventType() {
       final TestData data = new TestData(UUID.randomUUID(), "test");
       assertThatThrownBy(() -> WebhookDataEventPayload.of(null, data))
@@ -101,7 +103,8 @@ class WebhookPayloadTest {
   class PingPayloadTest {
 
     @Test
-    @DisplayName("Each WebhookPingEventPayload.create() invocation yields a distinct eventId and a non-null timestamp.")
+    @DisplayName(
+        "Each WebhookPingEventPayload.create() invocation yields a distinct eventId and a non-null timestamp.")
     void shouldCreatePingWithUniqueIdAndTimestamp() {
       // WHEN
       final WebhookEventPayload ping1 = WebhookPingEventPayload.create();

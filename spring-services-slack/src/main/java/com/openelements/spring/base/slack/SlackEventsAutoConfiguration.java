@@ -49,8 +49,8 @@ import org.springframework.web.servlet.function.ServerResponse;
  * of the same name, the endpoint or the deduplicator by declaring a bean of the same type.
  *
  * <p>The clock and the executor are no default candidates for autowiring. They are injected here by
- * qualifier only, so an application that injects a {@link Clock} or an {@link Executor} by type keeps
- * getting its own bean and does not fail with two candidates once this feature is enabled.
+ * qualifier only, so an application that injects a {@link Clock} or an {@link Executor} by type
+ * keeps getting its own bean and does not fail with two candidates once this feature is enabled.
  *
  * <p>Runs after {@link TaskExecutionAutoConfiguration}, because that one backs off as soon as any
  * {@link Executor} bean exists; the executor of this feature must not take the place of the
@@ -65,7 +65,10 @@ import org.springframework.web.servlet.function.ServerResponse;
       TaskExecutionAutoConfiguration.class
     })
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@ConditionalOnProperty(prefix = "open-elements.slack.events", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(
+    prefix = "open-elements.slack.events",
+    name = "enabled",
+    havingValue = "true")
 @EnableConfigurationProperties(SlackEventsProperties.class)
 public class SlackEventsAutoConfiguration {
 
@@ -175,8 +178,8 @@ public class SlackEventsAutoConfiguration {
   /**
    * Permits anonymous {@code POST} on the events path and nothing else on it. Ordered ahead of the
    * default JWT chain, which has no matcher and would otherwise demand a token from Slack. The
-   * request is authenticated by its signature in the endpoint. The chain matches only this one path,
-   * so it cannot open anything else.
+   * request is authenticated by its signature in the endpoint. The chain matches only this one
+   * path, so it cannot open anything else.
    *
    * @param http the security builder
    * @param properties the configuration

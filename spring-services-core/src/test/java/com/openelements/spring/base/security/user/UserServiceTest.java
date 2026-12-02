@@ -27,33 +27,31 @@ import org.springframework.context.ApplicationEventPublisher;
  * <p>The decision logic inside {@code UserService.getCurrentUserEntity()} and {@code
  * getCurrentUser()}: the three-tier lookup chain ({@code findBySub → findByExternalId →
  * findByUserName → provision}), the drift-sync of mutable claims ({@code name}, {@code email},
- * {@code avatarUrl}), the back-fill of stable identifiers ({@code sub}, {@code externalId},
- * {@code userName}), the active-gate, and the disambiguation guard that prevents two users
- * sharing the same email-as-userName fallback from being silently merged. End-to-end
- * persistence (race recovery, real Postgres constraints) is covered by sibling integration
- * tests — see {@link UserServiceConcurrencyTest} and {@link
- * UserServiceActiveGateIntegrationTest}.
+ * {@code avatarUrl}), the back-fill of stable identifiers ({@code sub}, {@code externalId}, {@code
+ * userName}), the active-gate, and the disambiguation guard that prevents two users sharing the
+ * same email-as-userName fallback from being silently merged. End-to-end persistence (race
+ * recovery, real Postgres constraints) is covered by sibling integration tests — see {@link
+ * UserServiceConcurrencyTest} and {@link UserServiceActiveGateIntegrationTest}.
  *
  * <h2>How it is tested</h2>
  *
- * <p>Plain JUnit 5 with Mockito, no Spring context. The four collaborators of {@link
- * UserService} — {@link UserRepository}, {@link
- * org.springframework.context.ApplicationEventPublisher}, {@link
+ * <p>Plain JUnit 5 with Mockito, no Spring context. The four collaborators of {@link UserService} —
+ * {@link UserRepository}, {@link org.springframework.context.ApplicationEventPublisher}, {@link
  * com.openelements.spring.base.security.AuthService}, {@link UserProvisioner} — are mocked.
  *
- * <p><b>Why mocks here are justified.</b> {@code UserService} is a coordination layer; its job
- * is to invoke its collaborators in the right sequence with the right arguments. The interesting
+ * <p><b>Why mocks here are justified.</b> {@code UserService} is a coordination layer; its job is
+ * to invoke its collaborators in the right sequence with the right arguments. The interesting
  * behaviour lives in the orchestration, not in the collaborators. Three of the four mocks have
  * trivial substitutes only at integration level:
  *
  * <ul>
  *   <li>{@code UserRepository}: stubbing {@code findBy*(...)} return values is what lets us
- *       exhaustively test all paths of the three-tier lookup without spinning up Postgres for
- *       every permutation.
+ *       exhaustively test all paths of the three-tier lookup without spinning up Postgres for every
+ *       permutation.
  *   <li>{@code AuthService}: real {@code AuthService} reads from a {@link
  *       org.springframework.security.core.context.SecurityContextHolder} populated by the filter
- *       chain. Reconstructing that here would require Spring Security context plumbing for no
- *       added coverage — the integration test covers the contract.
+ *       chain. Reconstructing that here would require Spring Security context plumbing for no added
+ *       coverage — the integration test covers the contract.
  *   <li>{@code UserProvisioner}: real {@code UserProvisioner} requires a JPA transaction with
  *       {@code REQUIRES_NEW}. Mocking lets us assert "provision was called" without persistence
  *       side-effects.
@@ -62,9 +60,9 @@ import org.springframework.context.ApplicationEventPublisher;
  * </ul>
  *
  * <p>No mock has {@code Answer<?>}-driven behaviour beyond simple {@code thenReturn} stubs and a
- * single {@code thenAnswer(inv -> entityFrom(arg))} for the provisioner — there is no broad
- * surface where mocks would hide bugs. The race-recovery and Postgres-constraint behaviour that
- * mocks cannot legitimately exercise is verified by the Testcontainers tests.
+ * single {@code thenAnswer(inv -> entityFrom(arg))} for the provisioner — there is no broad surface
+ * where mocks would hide bugs. The race-recovery and Postgres-constraint behaviour that mocks
+ * cannot legitimately exercise is verified by the Testcontainers tests.
  */
 @DisplayName("UserService")
 class UserServiceTest {
@@ -106,8 +104,8 @@ class UserServiceTest {
   }
 
   /**
-   * Documents that {@link UserService} fail-fasts on missing collaborators — a misconfigured
-   * Spring context surfaces immediately, not on first request.
+   * Documents that {@link UserService} fail-fasts on missing collaborators — a misconfigured Spring
+   * context surfaces immediately, not on first request.
    */
   @Test
   @DisplayName(
@@ -147,7 +145,8 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("getCurrentUser() returns the existing row without saving when the JWT claims match.")
+    @DisplayName(
+        "getCurrentUser() returns the existing row without saving when the JWT claims match.")
     void shouldReturnExistingUserWithoutSaving() {
       // GIVEN
       setupAuth("auth0|existing", "Same Name", "same@example.com", null);
@@ -319,7 +318,8 @@ class UserServiceTest {
   class GetCurrentUserEntityTest {
 
     @Test
-    @DisplayName("getCurrentUserEntity() returns the managed JPA entity (not a DTO copy) for re-use in associations.")
+    @DisplayName(
+        "getCurrentUserEntity() returns the managed JPA entity (not a DTO copy) for re-use in associations.")
     void shouldReturnEntityForExistingUser() {
       // GIVEN
       setupAuth("auth0|entity-existing", "Same Name", "same@example.com", null);
@@ -361,7 +361,8 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("A drifted name claim flows through to the managed entity returned by getCurrentUserEntity().")
+    @DisplayName(
+        "A drifted name claim flows through to the managed entity returned by getCurrentUserEntity().")
     void shouldUpdateDriftedJwtClaims() {
       // GIVEN — JWT now carries a different name than the DB row
       setupAuth("auth0|entity-drift", "New Name", "same@example.com", null);
@@ -399,9 +400,10 @@ class UserServiceTest {
   class TieredLookupTest {
 
     /**
-     * Verifies the short-circuit semantics of {@link java.util.Optional#or(java.util.function.Supplier)}
-     * in the lookup chain: once {@code findBySub} matches, {@code findByExternalId} and
-     * {@code findByUserName} are never queried — confirmed by Mockito's {@code verify(never())}.
+     * Verifies the short-circuit semantics of {@link
+     * java.util.Optional#or(java.util.function.Supplier)} in the lookup chain: once {@code
+     * findBySub} matches, {@code findByExternalId} and {@code findByUserName} are never queried —
+     * confirmed by Mockito's {@code verify(never())}.
      */
     @Test
     @DisplayName(
@@ -419,9 +421,9 @@ class UserServiceTest {
     }
 
     /**
-     * Simulates the canonical SCIM-pre-provisioned row (no {@code sub}, {@code externalId} set)
-     * and verifies that the JIT login adopts the row — writes {@code sub} onto it via the
-     * back-fill path and saves once.
+     * Simulates the canonical SCIM-pre-provisioned row (no {@code sub}, {@code externalId} set) and
+     * verifies that the JIT login adopts the row — writes {@code sub} onto it via the back-fill
+     * path and saves once.
      */
     @Test
     @DisplayName(
@@ -450,9 +452,9 @@ class UserServiceTest {
 
     /**
      * Exercises the third lookup tier: row exists only under {@code userName}. Asserts that the
-     * adoption back-fills <em>both</em> {@code sub} and {@code externalId} in a single save —
-     * the lookup is documented as "last resort, addresses IdPs that use different identifiers
-     * for OIDC and SCIM."
+     * adoption back-fills <em>both</em> {@code sub} and {@code externalId} in a single save — the
+     * lookup is documented as "last resort, addresses IdPs that use different identifiers for OIDC
+     * and SCIM."
      */
     @Test
     @DisplayName(
@@ -549,8 +551,8 @@ class UserServiceTest {
 
     /**
      * Pins the back-fill-only rule for stable identifiers: even if the JWT's {@code
-     * preferred_username} differs from the persisted {@code userName}, the local value wins.
-     * Stable IdP-side identifiers must not flip mid-session.
+     * preferred_username} differs from the persisted {@code userName}, the local value wins. Stable
+     * IdP-side identifiers must not flip mid-session.
      */
     @Test
     @DisplayName(
@@ -558,8 +560,7 @@ class UserServiceTest {
     void existingUserNameIsNotOverwrittenByJwtClaim() {
       // userName is a stable identifier — once set, never overwritten by a later JWT.
       setupAuth("S", "Same Name", "same@example.com", null);
-      final UserEntity row =
-          createExistingUser("S", "Same Name", "same@example.com", null);
+      final UserEntity row = createExistingUser("S", "Same Name", "same@example.com", null);
       row.setUserName("old-username"); // explicitly different from JWT preferred_username
       when(userRepository.findBySub("S")).thenReturn(Optional.of(row));
 
@@ -585,8 +586,7 @@ class UserServiceTest {
       when(userRepository.findBySub("inactive-sub")).thenReturn(Optional.of(row));
 
       assertThatThrownBy(() -> userService.getCurrentUserEntity())
-          .isInstanceOf(
-              org.springframework.security.access.AccessDeniedException.class)
+          .isInstanceOf(org.springframework.security.access.AccessDeniedException.class)
           .hasMessageContaining("disabled");
       // No save — drift sync did not run
       verify(userRepository, never()).save(any());
@@ -595,8 +595,8 @@ class UserServiceTest {
     /**
      * Critical safety property: a deactivated SCIM-pre-provisioned row, when first hit by a JIT
      * login, must throw <em>before</em> the back-fill path runs. Otherwise the row would silently
-     * be claimed by an attacker who happens to know the {@code externalId}. Verified by
-     * asserting {@code sub} remains {@code null} after the rejection.
+     * be claimed by an attacker who happens to know the {@code externalId}. Verified by asserting
+     * {@code sub} remains {@code null} after the rejection.
      */
     @Test
     @DisplayName(
@@ -614,8 +614,7 @@ class UserServiceTest {
       when(userRepository.findByExternalId("scim-sub")).thenReturn(Optional.of(row));
 
       assertThatThrownBy(() -> userService.getCurrentUserEntity())
-          .isInstanceOf(
-              org.springframework.security.access.AccessDeniedException.class);
+          .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
       // sub MUST NOT be written onto the deactivated row
       assertThat(row.getSub()).isNull();
       verify(userRepository, never()).save(any());
@@ -625,8 +624,7 @@ class UserServiceTest {
     @DisplayName("An active user with no claim drift passes the gate and is returned unchanged.")
     void activeUserPassesThroughNormally() {
       setupAuth("active-sub", "Active", "active@example.com", null);
-      final UserEntity row =
-          createExistingUser("active-sub", "Active", "active@example.com", null);
+      final UserEntity row = createExistingUser("active-sub", "Active", "active@example.com", null);
       row.setActive(true);
       when(userRepository.findBySub("active-sub")).thenReturn(Optional.of(row));
 

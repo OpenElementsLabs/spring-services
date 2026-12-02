@@ -167,8 +167,7 @@ class ServerEventsWebTest {
               }
 
               mockMvc(context)
-                  .perform(
-                      get(POLL).param("cursor", epoch + "-0").with(jwtFor("u1")))
+                  .perform(get(POLL).param("cursor", epoch + "-0").with(jwtFor("u1")))
                   .andExpect(status().isOk())
                   .andExpect(jsonPath("$.reset").value(true))
                   .andExpect(jsonPath("$.cursor").value(epoch + "-3"));
@@ -224,9 +223,7 @@ class ServerEventsWebTest {
               final ServerEventStream stream = context.getBean(ServerEventStream.class);
               assertThat(stream.register(connection("u1", stream), null)).isTrue();
 
-              mockMvc(context)
-                  .perform(get(POLL).with(jwtFor("u1")))
-                  .andExpect(status().isOk());
+              mockMvc(context).perform(get(POLL).with(jwtFor("u1"))).andExpect(status().isOk());
             });
   }
 

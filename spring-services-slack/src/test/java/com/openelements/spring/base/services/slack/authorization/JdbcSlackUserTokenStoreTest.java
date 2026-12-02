@@ -134,8 +134,7 @@ class JdbcSlackUserTokenStoreTest {
   void otherKey(final CapturedOutput output) {
     store.save("T1", "U1", TOKEN);
     final JdbcSlackUserTokenStore otherKey =
-        new JdbcSlackUserTokenStore(
-            jdbc, new SlackTokenCipher(SlackTokenCipherTest.key(2)), clock);
+        new JdbcSlackUserTokenStore(jdbc, new SlackTokenCipher(SlackTokenCipherTest.key(2)), clock);
 
     assertThat(otherKey.find("T1", "U1")).isEmpty();
     assertThat(count()).isZero();

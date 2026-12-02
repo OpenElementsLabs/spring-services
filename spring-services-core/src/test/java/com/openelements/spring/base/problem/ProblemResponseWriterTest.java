@@ -85,7 +85,9 @@ class ProblemResponseWriterTest {
     assertThatThrownBy(() -> writer.write(new MockHttpServletResponse(), null))
         .isInstanceOf(NullPointerException.class);
     assertThatThrownBy(
-            () -> writer.write(null, ProblemDetail.forStatus(org.springframework.http.HttpStatus.NOT_FOUND)))
+            () ->
+                writer.write(
+                    null, ProblemDetail.forStatus(org.springframework.http.HttpStatus.NOT_FOUND)))
         .isInstanceOf(NullPointerException.class);
   }
 }

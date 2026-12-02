@@ -34,23 +34,25 @@ import org.springframework.context.annotation.Import;
  *   <li>{@link TagConfig} — taggable-entity support.
  *   <li>{@link WebhookConfig} — outbound webhook subscriptions and dispatching.
  *   <li>{@link AuditConfig} — Audit log of every data lifecycle event with user attribution.
- *   <li>{@link DataConfig} — generic data layer; contributes the database reachability check
- *       {@link com.openelements.spring.base.data.DbHealthService}.
+ *   <li>{@link DataConfig} — generic data layer; contributes the database reachability check {@link
+ *       com.openelements.spring.base.data.DbHealthService}.
  * </ul>
  */
 @Import({
-        SecurityConfig.class,
-        DataConfig.class,
-        ApiKeyConfig.class,
-        SettingsConfig.class,
-        TagConfig.class,
-        WebhookConfig.class,
-        AuditConfig.class,
-        CommentConfig.class,
-        TranslationConfig.class
+  SecurityConfig.class,
+  DataConfig.class,
+  ApiKeyConfig.class,
+  SettingsConfig.class,
+  TagConfig.class,
+  WebhookConfig.class,
+  AuditConfig.class,
+  CommentConfig.class,
+  TranslationConfig.class
 })
 public class FullSpringServiceConfig {
 
-  /** Creates the aggregate configuration; all feature configurations are wired via {@code @Import}. */
+  /**
+   * Creates the aggregate configuration; all feature configurations are wired via {@code @Import}.
+   */
   public FullSpringServiceConfig() {}
 }

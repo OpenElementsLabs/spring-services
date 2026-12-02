@@ -17,23 +17,23 @@ import org.junit.jupiter.api.Test;
  * <h2>What is tested</h2>
  *
  * <p>The startup contract that downgrades the {@link MeilisearchClient} from the master key to a
- * scoped key. Two paths are covered: when a {@link ScopedKeySpec} bean is present and
- * Meilisearch is reachable, the initializer mints a scoped key via {@code createScopedKey(...)}
- * and installs it via {@code useApiKey(...)}; when no spec bean is present (typical for tests
- * and lean profiles), the initializer is a no-op and the client keeps whatever key it was
- * constructed with — usually the master key.
+ * scoped key. Two paths are covered: when a {@link ScopedKeySpec} bean is present and Meilisearch
+ * is reachable, the initializer mints a scoped key via {@code createScopedKey(...)} and installs it
+ * via {@code useApiKey(...)}; when no spec bean is present (typical for tests and lean profiles),
+ * the initializer is a no-op and the client keeps whatever key it was constructed with — usually
+ * the master key.
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5 with Mockito, no Spring context. {@link MeilisearchClient} is a Mockito mock;
- * the initializer is constructed manually and {@code run(null)} is invoked directly.
+ * <p>Pure JUnit 5 with Mockito, no Spring context. {@link MeilisearchClient} is a Mockito mock; the
+ * initializer is constructed manually and {@code run(null)} is invoked directly.
  *
  * <p><b>Mock-Audit.</b> One mock — {@link MeilisearchClient}. Justified: the initializer's job is
- * exactly to call two methods on the client in the right order; the test is precisely the
- * Mockito {@code verify(...)} assertion of those two calls. A real client would force a WireMock
- * sidecar (covered separately by {@link MeilisearchClientTest}) and add no behavioural coverage
- * to this initializer's logic. The reachability gate ({@code isHealthy()}) is similarly stubbed
- * to keep the test deterministic.
+ * exactly to call two methods on the client in the right order; the test is precisely the Mockito
+ * {@code verify(...)} assertion of those two calls. A real client would force a WireMock sidecar
+ * (covered separately by {@link MeilisearchClientTest}) and add no behavioural coverage to this
+ * initializer's logic. The reachability gate ({@code isHealthy()}) is similarly stubbed to keep the
+ * test deterministic.
  */
 class MeilisearchScopedKeyInitializerTest {
 

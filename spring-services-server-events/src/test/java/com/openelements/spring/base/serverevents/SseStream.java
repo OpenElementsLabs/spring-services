@@ -67,8 +67,7 @@ final class SseStream implements AutoCloseable {
   }
 
   /** The value of a response header, or {@code null} if it was not sent. */
-  @Nullable
-  String header(final String name) {
+  @Nullable String header(final String name) {
     return response.headers().firstValue(name).orElse(null);
   }
 

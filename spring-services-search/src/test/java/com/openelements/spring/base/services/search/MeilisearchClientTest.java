@@ -36,30 +36,28 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <h2>What is tested</h2>
  *
- * <p>The HTTP contract this client speaks with Meilisearch: request methods and paths
- * ({@code GET /health}, {@code POST /indexes/{uid}/documents}, {@code DELETE
- * /indexes/{uid}/documents/{id}}, {@code POST /multi-search}, {@code POST /keys},
- * {@code GET /tasks/{id}}); the JSON shapes we send and the {@code Authorization: Bearer ...}
- * header (master key vs. scoped key via {@link MeilisearchClient#useApiKey(String)}); how
- * responses are parsed ({@code taskUid} field, {@code key} field on scoped-key creation,
- * {@code status} polling); how {@link MeilisearchClient#waitForTask(long, Duration)} returns
- * {@link TaskOutcome#SUCCEEDED} once the task reaches a terminal status and {@link
- * TaskOutcome#TIMED_OUT} when polling exceeds the budget; and how {@link
- * MeilisearchClient#isHealthy()} returns {@code false} on non-2xx without throwing.
+ * <p>The HTTP contract this client speaks with Meilisearch: request methods and paths ({@code GET
+ * /health}, {@code POST /indexes/{uid}/documents}, {@code DELETE /indexes/{uid}/documents/{id}},
+ * {@code POST /multi-search}, {@code POST /keys}, {@code GET /tasks/{id}}); the JSON shapes we send
+ * and the {@code Authorization: Bearer ...} header (master key vs. scoped key via {@link
+ * MeilisearchClient#useApiKey(String)}); how responses are parsed ({@code taskUid} field, {@code
+ * key} field on scoped-key creation, {@code status} polling); how {@link
+ * MeilisearchClient#waitForTask(long, Duration)} returns {@link TaskOutcome#SUCCEEDED} once the
+ * task reaches a terminal status and {@link TaskOutcome#TIMED_OUT} when polling exceeds the budget;
+ * and how {@link MeilisearchClient#isHealthy()} returns {@code false} on non-2xx without throwing.
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5 with a per-suite WireMock server on a dynamic port acting as a fake
- * Meilisearch. A real {@link MeilisearchClient} backed by a real {@link ObjectMapper} talks to
- * the WireMock baseUrl over real HTTP — only the server peer is faked. The
- * {@code waitForTask} timing-out test uses a 100 ms budget against a stub that always returns
- * {@code enqueued}, so the timeout outcome is exercised without sleeping the test for the full
- * production duration.
+ * <p>Pure JUnit 5 with a per-suite WireMock server on a dynamic port acting as a fake Meilisearch.
+ * A real {@link MeilisearchClient} backed by a real {@link ObjectMapper} talks to the WireMock
+ * baseUrl over real HTTP — only the server peer is faked. The {@code waitForTask} timing-out test
+ * uses a 100 ms budget against a stub that always returns {@code enqueued}, so the timeout outcome
+ * is exercised without sleeping the test for the full production duration.
  *
  * <p><b>Mock-Audit.</b> Zero Mockito mocks. WireMock is used as a fake HTTP peer — that is the
  * correct test double for a thin HTTP client like this one, because mocking {@link
- * java.net.http.HttpClient} would only re-encode what the wire-level WireMock test already
- * checks (the actual bytes on the wire). The client under test is a real instance, not a spy.
+ * java.net.http.HttpClient} would only re-encode what the wire-level WireMock test already checks
+ * (the actual bytes on the wire). The client under test is a real instance, not a spy.
  */
 class MeilisearchClientTest {
 
@@ -140,10 +138,10 @@ class MeilisearchClientTest {
   }
 
   /**
-   * Pins three wire-level details simultaneously: the POST path includes the index uid, the
-   * request carries {@code Authorization: Bearer master-key}, and the request body contains the
-   * serialised document. The returned {@code taskUid} from the response body is surfaced to the
-   * caller as a {@code long}.
+   * Pins three wire-level details simultaneously: the POST path includes the index uid, the request
+   * carries {@code Authorization: Bearer master-key}, and the request body contains the serialised
+   * document. The returned {@code taskUid} from the response body is surfaced to the caller as a
+   * {@code long}.
    */
   @Test
   @DisplayName(
@@ -169,8 +167,8 @@ class MeilisearchClientTest {
 
   /**
    * Confirms the runtime key downgrade: after {@code useApiKey("scoped-key")} the Authorization
-   * header on subsequent requests carries the scoped key, not the master key that was passed to
-   * the constructor.
+   * header on subsequent requests carries the scoped key, not the master key that was passed to the
+   * constructor.
    */
   @Test
   @DisplayName(
@@ -244,9 +242,9 @@ class MeilisearchClientTest {
   }
 
   /**
-   * Two-step WireMock scenario: first poll returns {@code enqueued}, second poll returns
-   * {@code succeeded}. Verifies that the client keeps polling until a terminal status arrives
-   * within the budget and returns {@link TaskOutcome#SUCCEEDED}.
+   * Two-step WireMock scenario: first poll returns {@code enqueued}, second poll returns {@code
+   * succeeded}. Verifies that the client keeps polling until a terminal status arrives within the
+   * budget and returns {@link TaskOutcome#SUCCEEDED}.
    */
   @Test
   @DisplayName(

@@ -9,8 +9,8 @@ import org.springframework.util.unit.DataSize;
  * Configuration of the server-events transport, bound from {@code openelements.server-events.*}.
  *
  * <p>The feature is off until {@link #enabled()} is set. It opens an HTTP path and holds one thread
- * per connected client, so it must be a deliberate decision of the application rather than something
- * that appears on an upgrade of {@code spring-services-all}.
+ * per connected client, so it must be a deliberate decision of the application rather than
+ * something that appears on an upgrade of {@code spring-services-all}.
  *
  * @param enabled whether the transport is active at all
  * @param path the path of the stream; the polling fallback is served at {@code path + "/poll"}
@@ -21,7 +21,8 @@ import org.springframework.util.unit.DataSize;
  *     dictates it so the interval is not configured twice
  * @param maxPayload the largest serialized delta a publisher may attach. Kept at 4 KB even though
  *     nothing shipped here has that limit: it is the budget a Postgres {@code NOTIFY}-based event
- *     bus has to live inside, and allowing more now would make that implementation a breaking change
+ *     bus has to live inside, and allowing more now would make that implementation a breaking
+ *     change
  * @param maxDuration the longest a stream may stay open when its token carries no {@code exp}; a
  *     token with an expiry closes the stream earlier
  * @param maxConnectionsPerUser how many concurrent streams one subject may hold. The default of 4
@@ -64,20 +65,22 @@ public record ServerEventsProperties(
 
   private static void requirePositive(final Duration value, final String name) {
     if (value.isZero() || value.isNegative()) {
-      throw new IllegalArgumentException("openelements.server-events." + name + " must be positive");
+      throw new IllegalArgumentException(
+          "openelements.server-events." + name + " must be positive");
     }
   }
 
   private static void requireAtLeastOne(final int value, final String name) {
     if (value < 1) {
-      throw new IllegalArgumentException("openelements.server-events." + name + " must be at least 1");
+      throw new IllegalArgumentException(
+          "openelements.server-events." + name + " must be at least 1");
     }
   }
 
   /**
    * Bounds of the in-memory replay buffer. Whichever bound binds first wins, so on a busy instance
-   * the effective window is shorter than {@link #maxAge()} — the cure is a larger
-   * {@link #maxEvents()}.
+   * the effective window is shorter than {@link #maxAge()} — the cure is a larger {@link
+   * #maxEvents()}.
    *
    * @param maxEvents how many events are retained across all recipients
    * @param maxAge how long an event is retained

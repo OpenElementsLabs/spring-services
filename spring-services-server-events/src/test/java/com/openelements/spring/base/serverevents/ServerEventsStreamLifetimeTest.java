@@ -30,10 +30,13 @@ class ServerEventsStreamLifetimeTest {
   @DisplayName("ends a stream at max-duration when the token carries no expiry")
   void endsAStreamAtMaxDurationWithoutAnExpiry() throws Exception {
     final String tokenWithoutExpiry =
-        "u1" + ServerEventsTestApplication.LIFETIME_SEPARATOR + ServerEventsTestApplication.NO_EXPIRY;
+        "u1"
+            + ServerEventsTestApplication.LIFETIME_SEPARATOR
+            + ServerEventsTestApplication.NO_EXPIRY;
 
     try (SseStream events =
-        SseStream.open(URI.create("http://localhost:" + port + "/api/events"), tokenWithoutExpiry, null)
+        SseStream.open(
+                URI.create("http://localhost:" + port + "/api/events"), tokenWithoutExpiry, null)
             .afterHandshake()) {
       events.next();
 

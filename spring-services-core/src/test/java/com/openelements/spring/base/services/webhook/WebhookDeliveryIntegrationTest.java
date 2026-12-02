@@ -37,21 +37,20 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  *
  * <h2>What is tested</h2>
  *
- * <p>That a data event is delivered on the webhook executor, not on the thread that saved the
- * data: {@code save(...)} returns while the receiver is still holding the call, and the call's
- * status is recorded on the webhook row once the receiver answers. Also that the dedicated
- * executor does not replace Spring Boot's {@code applicationTaskExecutor}.
+ * <p>That a data event is delivered on the webhook executor, not on the thread that saved the data:
+ * {@code save(...)} returns while the receiver is still holding the call, and the call's status is
+ * recorded on the webhook row once the receiver answers. Also that the dedicated executor does not
+ * replace Spring Boot's {@code applicationTaskExecutor}.
  *
  * <h2>How it is tested</h2>
  *
- * <p>The webhook row is written through the repository, so that creating it does not itself
- * trigger a webhook call.
+ * <p>The webhook row is written through the repository, so that creating it does not itself trigger
+ * a webhook call.
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * starts a real Postgres via Testcontainers. The receiver is a JDK {@link HttpServer} whose
- * handler blocks until the test releases it, so the test does not depend on timing: if the call
- * ran on the saving thread, {@code save(...)} would block until the bounded timeout fails the
- * test.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} starts
+ * a real Postgres via Testcontainers. The receiver is a JDK {@link HttpServer} whose handler blocks
+ * until the test releases it, so the test does not depend on timing: if the call ran on the saving
+ * thread, {@code save(...)} would block until the bounded timeout fails the test.
  *
  * <p><b>Mock-Audit.</b> {@code AuthService} is the single {@code @MockitoBean}, for the audit
  * listener that also reacts to the tag events. Data services, repositories, the webhook sender and
@@ -111,7 +110,8 @@ class WebhookDeliveryIntegrationTest {
   }
 
   @Test
-  @DisplayName("save(...) returns while the webhook receiver still holds the call; the status is recorded once it answers.")
+  @DisplayName(
+      "save(...) returns while the webhook receiver still holds the call; the status is recorded once it answers.")
   void shouldDeliverWithoutBlockingTheSave() throws InterruptedException {
     // GIVEN
     final WebhookEntity webhook = new WebhookEntity();
@@ -136,7 +136,8 @@ class WebhookDeliveryIntegrationTest {
   }
 
   @Test
-  @DisplayName("The webhook executor sits next to Spring Boot's applicationTaskExecutor instead of replacing it.")
+  @DisplayName(
+      "The webhook executor sits next to Spring Boot's applicationTaskExecutor instead of replacing it.")
   void shouldKeepTheApplicationTaskExecutor() {
     assertThat(applicationContext.containsBean(WebhookConfig.EXECUTOR_BEAN_NAME)).isTrue();
     assertThat(applicationContext.containsBean("applicationTaskExecutor")).isTrue();

@@ -17,10 +17,10 @@ import org.springframework.core.ResolvableType;
  * <h2>What is tested</h2>
  *
  * <p>The events are tiny value carriers. The contract: each event preserves its source object
- * (returnable via {@code getSource()} and {@code getData()}), derives the event's DTO type from
- * the source's runtime class, exposes the source's id via {@code entityId()}, and rejects null
- * sources at construction time. The {@code ExplicitTypeTest} nested class is a regression guard
- * for the type-derivation behaviour, redundant on the happy path but reads as documentation.
+ * (returnable via {@code getSource()} and {@code getData()}), derives the event's DTO type from the
+ * source's runtime class, exposes the source's id via {@code entityId()}, and rejects null sources
+ * at construction time. The {@code ExplicitTypeTest} nested class is a regression guard for the
+ * type-derivation behaviour, redundant on the happy path but reads as documentation.
  *
  * <h2>How it is tested</h2>
  *
@@ -121,7 +121,8 @@ class GenericDataEventTest {
     }
 
     @Test
-    @DisplayName("A previous state equal to the current state is accepted — no-op filtering is not the event's job.")
+    @DisplayName(
+        "A previous state equal to the current state is accepted — no-op filtering is not the event's job.")
     void shouldAcceptEqualPreviousState() {
       // GIVEN
       final UUID id = UUID.randomUUID();
@@ -220,7 +221,8 @@ class GenericDataEventTest {
   class ExplicitTypeTest {
 
     @Test
-    @DisplayName("getType() returns the concrete source class — documents the type-derivation contract.")
+    @DisplayName(
+        "getType() returns the concrete source class — documents the type-derivation contract.")
     void shouldUseExplicitTypeWhenProvided() {
       // GIVEN
       final TestData data = new TestData(UUID.randomUUID(), "typed");

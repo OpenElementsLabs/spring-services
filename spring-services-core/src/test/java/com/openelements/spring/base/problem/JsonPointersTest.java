@@ -33,9 +33,9 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <ul>
  *   <li>{@code @JsonProperty} renames a field;
- *   <li>a configured {@link tools.jackson.databind.PropertyNamingStrategies} renames every
- *       field — the normal case for a snake_case API, and the one where a naive pointer is wrong for
- *       every single error;
+ *   <li>a configured {@link tools.jackson.databind.PropertyNamingStrategies} renames every field —
+ *       the normal case for a snake_case API, and the one where a naive pointer is wrong for every
+ *       single error;
  *   <li>list indexes and map keys become pointer segments;
  *   <li>a map key containing {@code /} or {@code ~} has to be escaped per RFC 6901 §3, or the
  *       pointer silently addresses a different location;
@@ -115,9 +115,7 @@ class JsonPointersTest {
   @DisplayName("A configured naming strategy renames every segment.")
   void namingStrategyRenamesEverySegment() {
     final ObjectMapper snakeCase =
-        JsonMapper.builder()
-            .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
-            .build();
+        JsonMapper.builder().propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE).build();
     final Snake snake = new Snake("");
 
     assertThat(pointersFor(snake, new JsonPointers(snakeCase))).containsExactly("/postal_code");
@@ -128,7 +126,9 @@ class JsonPointersTest {
   void listIndexBecomesASegment() {
     final Order order =
         new Order(
-            new Address("Main Street", "12345"), List.of(new Item("much too long a name")), Map.of());
+            new Address("Main Street", "12345"),
+            List.of(new Item("much too long a name")),
+            Map.of());
 
     assertThat(pointersFor(order)).containsExactly("/items/0/name");
   }

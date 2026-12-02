@@ -20,9 +20,9 @@ import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -35,9 +35,9 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * Problem details through the library's <em>real</em> security filter chains.
@@ -72,7 +72,10 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @SpringBootTest(classes = StarterTestApp.class)
 @AutoConfigureMockMvc
-@Import({PostgresTestConfiguration.class, ProblemDetailsChainIntegrationTest.TestSecurityBeans.class})
+@Import({
+  PostgresTestConfiguration.class,
+  ProblemDetailsChainIntegrationTest.TestSecurityBeans.class
+})
 @Testcontainers
 @ActiveProfiles("testcontainers")
 class ProblemDetailsChainIntegrationTest {
@@ -125,8 +128,8 @@ class ProblemDetailsChainIntegrationTest {
   }
 
   /**
-   * The external chain denies every write method declaratively. Before this feature the response was
-   * Spring Security's empty {@code 403}; now it carries a problem written by {@code
+   * The external chain denies every write method declaratively. Before this feature the response
+   * was Spring Security's empty {@code 403}; now it carries a problem written by {@code
    * ProblemAccessDeniedHandler}.
    */
   @Test
@@ -153,14 +156,15 @@ class ProblemDetailsChainIntegrationTest {
         .andExpect(content().contentType(PROBLEM_JSON))
         .andExpect(jsonPath("$.type").value(BASE + "forbidden"))
         .andExpect(jsonPath("$.status").value(403));
-    }
+  }
 
   /**
    * The deactivation gate is the one {@code 403} that originates in the library's own service layer
    * rather than in a Spring Security rule: {@code UserService.getCurrentUserEntity()} throws {@code
-   * AccessDeniedException} for a row with {@code active = false}. It reaches the client only because
-   * the exception is left to propagate to {@code ExceptionTranslationFilter} instead of being mapped
-   * in an {@code @ExceptionHandler} — so this is also the end-to-end proof of that decision.
+   * AccessDeniedException} for a row with {@code active = false}. It reaches the client only
+   * because the exception is left to propagate to {@code ExceptionTranslationFilter} instead of
+   * being mapped in an {@code @ExceptionHandler} — so this is also the end-to-end proof of that
+   * decision.
    */
   @Test
   @DisplayName("[chain] A deactivated account is a 403 problem naming the reason")
@@ -202,8 +206,8 @@ class ProblemDetailsChainIntegrationTest {
 
   /**
    * The trace filter is registered with an order below {@code
-   * SecurityFilterProperties.DEFAULT_FILTER_ORDER} so that it has already run when an entry point writes a
-   * {@code 401}. Nothing but a request through the real chain can prove that.
+   * SecurityFilterProperties.DEFAULT_FILTER_ORDER} so that it has already run when an entry point
+   * writes a {@code 401}. Nothing but a request through the real chain can prove that.
    */
   @Test
   @DisplayName("[chain] A 401 carries the trace ID of the incoming traceparent")
@@ -227,10 +231,10 @@ class ProblemDetailsChainIntegrationTest {
   }
 
   /**
-   * Creates a real API key through {@link ApiKeyDataService#create(ApiKeyCreateDto)} so the external
-   * chain exercises the production hash-and-lookup path. {@code create(...)} resolves the current
-   * user from a JWT, so a JWT authentication is bound to the context for the duration of the call
-   * and cleared afterwards.
+   * Creates a real API key through {@link ApiKeyDataService#create(ApiKeyCreateDto)} so the
+   * external chain exercises the production hash-and-lookup path. {@code create(...)} resolves the
+   * current user from a JWT, so a JWT authentication is bound to the context for the duration of
+   * the call and cleared afterwards.
    */
   private String createApiKey() {
     final Jwt jwt =

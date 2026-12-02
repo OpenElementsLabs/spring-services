@@ -16,12 +16,12 @@ import org.springframework.mock.web.MockHttpServletRequest;
  *
  * <ol>
  *   <li><b>Stability.</b> Repeated reads of the same request yield the same ID, whether the filter
- *       stored one or the fallback had to resolve it. Without this, the ID logged with a {@code 500}
- *       and the ID in the response body could differ, which is precisely what the feature exists to
- *       prevent.
- *   <li><b>Fallback semantics.</b> With no attribute present the context applies the default rules —
- *       honour a valid {@code traceparent}, generate otherwise — and <em>stores</em> the result, so
- *       the first read fixes the value for the rest of the request.
+ *       stored one or the fallback had to resolve it. Without this, the ID logged with a {@code
+ *       500} and the ID in the response body could differ, which is precisely what the feature
+ *       exists to prevent.
+ *   <li><b>Fallback semantics.</b> With no attribute present the context applies the default rules
+ *       — honour a valid {@code traceparent}, generate otherwise — and <em>stores</em> the result,
+ *       so the first read fixes the value for the rest of the request.
  * </ol>
  *
  * <h2>How it is tested</h2>
@@ -54,7 +54,8 @@ class TraceContextTest {
   }
 
   @Test
-  @DisplayName("Without the attribute and without a traceparent, the generated ID is stable across reads.")
+  @DisplayName(
+      "Without the attribute and without a traceparent, the generated ID is stable across reads.")
   void fallbackGeneratesStableId() {
     final MockHttpServletRequest request = new MockHttpServletRequest();
 

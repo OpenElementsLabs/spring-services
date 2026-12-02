@@ -61,8 +61,8 @@ public class MeilisearchClient {
   /**
    * Returns true if Meilisearch reports {@code status == "available"}.
    *
-   * @return {@code true} if the {@code /health} endpoint reports the instance as available,
-   *     {@code false} if it is unhealthy or unreachable
+   * @return {@code true} if the {@code /health} endpoint reports the instance as available, {@code
+   *     false} if it is unhealthy or unreachable
    */
   public boolean isHealthy() {
     try {

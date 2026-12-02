@@ -7,8 +7,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Builds events, checks what a publisher is allowed to attach, and hands the result to the
- * {@link EventBus}.
+ * Builds events, checks what a publisher is allowed to attach, and hands the result to the {@link
+ * EventBus}.
  *
  * <p>An oversized delta is an {@link IllegalArgumentException}, not an HTTP error: it is a defect
  * in the application's own code, found where that code runs, long before any client is involved.
@@ -40,7 +40,8 @@ public class DefaultServerEventPublisher implements ServerEventPublisher {
     this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
     this.clock = Objects.requireNonNull(clock, "clock must not be null");
     if (maxPayloadBytes < 1) {
-      throw new IllegalArgumentException("maxPayloadBytes must be at least 1 but was " + maxPayloadBytes);
+      throw new IllegalArgumentException(
+          "maxPayloadBytes must be at least 1 but was " + maxPayloadBytes);
     }
     this.maxPayloadBytes = maxPayloadBytes;
   }

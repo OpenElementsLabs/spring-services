@@ -22,9 +22,7 @@ final class ProblemTestBodies {
 
   /** The body root of the validation endpoint. */
   record Order(
-      @Valid Address address,
-      @Valid List<Item> items,
-      Map<String, @NotBlank String> labels) {}
+      @Valid Address address, @Valid List<Item> items, Map<String, @NotBlank String> labels) {}
 
   /** Nested object with one field renamed by {@code @JsonProperty}. */
   record Address(

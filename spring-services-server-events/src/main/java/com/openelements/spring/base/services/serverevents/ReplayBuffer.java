@@ -19,8 +19,8 @@ import java.util.Objects;
  * instance the effective window is shorter than the configured age — raise the event count to widen
  * it again.
  *
- * <p>Every method is synchronised on the buffer. Operations are O(1) amortised except
- * {@link #replaySince(long, String)}, which walks the retained events once.
+ * <p>Every method is synchronised on the buffer. Operations are O(1) amortised except {@link
+ * #replaySince(long, String)}, which walks the retained events once.
  */
 public class ReplayBuffer {
 

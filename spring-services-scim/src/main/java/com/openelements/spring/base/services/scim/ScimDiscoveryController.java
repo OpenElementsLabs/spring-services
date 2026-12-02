@@ -74,27 +74,38 @@ public class ScimDiscoveryController {
   public List<Map<String, Object>> schemas() {
     return List.of(
         Map.of(
-            "id", ScimSchemas.USER,
-            "name", "User",
-            "description", "SCIM core User",
+            "id",
+            ScimSchemas.USER,
+            "name",
+            "User",
+            "description",
+            "SCIM core User",
             "attributes",
-                List.of(
-                    attribute("userName", "string", true),
-                    attribute("externalId", "string", false),
-                    attribute("displayName", "string", false),
-                    attribute("active", "boolean", false))));
+            List.of(
+                attribute("userName", "string", true),
+                attribute("externalId", "string", false),
+                attribute("displayName", "string", false),
+                attribute("active", "boolean", false))));
   }
 
   private static Map<String, Object> attribute(
       final String name, final String type, final boolean required) {
     return Map.of(
-        "name", name,
-        "type", type,
-        "multiValued", false,
-        "required", required,
-        "caseExact", false,
-        "mutability", "readWrite",
-        "returned", "default",
-        "uniqueness", "userName".equals(name) ? "server" : "none");
+        "name",
+        name,
+        "type",
+        type,
+        "multiValued",
+        false,
+        "required",
+        required,
+        "caseExact",
+        false,
+        "mutability",
+        "readWrite",
+        "returned",
+        "default",
+        "uniqueness",
+        "userName".equals(name) ? "server" : "none");
   }
 }

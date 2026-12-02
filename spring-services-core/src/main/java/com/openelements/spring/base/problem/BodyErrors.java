@@ -26,8 +26,8 @@ import org.springframework.validation.ObjectError;
  * ConstraintViolation} around, which it does for every Bean Validation failure. That is the path
  * that honours {@code @JsonProperty} and the configured naming strategy. A failure reported by a
  * plain Spring {@link org.springframework.validation.Validator} has no constraint violation to
- * unwrap, so its field expression is converted structurally instead — the best available answer, and
- * still a valid pointer.
+ * unwrap, so its field expression is converted structurally instead — the best available answer,
+ * and still a valid pointer.
  *
  * <p><strong>Rejected values are never included.</strong> {@link FieldError#getRejectedValue()} is
  * not read anywhere in this class: the value the client sent is frequently the personal data the
@@ -124,9 +124,10 @@ final class BodyErrors {
    * @return the target's class, or {@link Object} when the target is not available
    */
   private static Class<?> rootType(final Errors errors) {
-    final Object target = errors instanceof org.springframework.validation.BindingResult result
-        ? result.getTarget()
-        : null;
+    final Object target =
+        errors instanceof org.springframework.validation.BindingResult result
+            ? result.getTarget()
+            : null;
     return target != null ? target.getClass() : Object.class;
   }
 

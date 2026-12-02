@@ -22,9 +22,9 @@ import org.springframework.web.servlet.function.ServerRequest;
 import org.springframework.web.servlet.function.ServerResponse;
 
 /**
- * The endpoint without HTTP stack, for the one path {@code SlackEventsWebTest} cannot reach: MockMvc
- * always sends a {@code Content-Length}, so an oversized body is rejected before it is read. A
- * chunked request has no such header, and the limit must hold while reading.
+ * The endpoint without HTTP stack, for the one path {@code SlackEventsWebTest} cannot reach:
+ * MockMvc always sends a {@code Content-Length}, so an oversized body is rejected before it is
+ * read. A chunked request has no such header, and the limit must hold while reading.
  */
 @DisplayName("SlackEventsEndpoint")
 class SlackEventsEndpointTest {
@@ -51,7 +51,8 @@ class SlackEventsEndpointTest {
   }
 
   @Test
-  @DisplayName("tokens_revoked removes the user tokens of the listed users only and publishes nothing")
+  @DisplayName(
+      "tokens_revoked removes the user tokens of the listed users only and publishes nothing")
   void tokensRevokedRemovesListedUserTokens() throws Exception {
     userTokens.save("T061EG9R6", "U2147483697", "xoxp-revoked");
     userTokens.save("T061EG9R6", "U2147483698", "xoxp-kept");
@@ -70,7 +71,8 @@ class SlackEventsEndpointTest {
   @Test
   @DisplayName("tokens_revoked is acknowledged without a user token store")
   void tokensRevokedWithoutStore() throws Exception {
-    final ServerResponse response = endpoint.handle(request(SlackFixtures.load("tokens-revoked.json")));
+    final ServerResponse response =
+        endpoint.handle(request(SlackFixtures.load("tokens-revoked.json")));
 
     assertThat(response.statusCode()).isEqualTo(HttpStatus.OK);
     assertThat(published).isEmpty();

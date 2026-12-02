@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Test;
  *       NullPointerException} — surfaces misconfiguration immediately.
  * </ul>
  *
- * <p>End-to-end persistence behaviour (id-type mismatch fix, real Postgres unique constraint on
- * the business key) is covered by the sibling {@link SettingsDataServiceIntegrationTest}.
+ * <p>End-to-end persistence behaviour (id-type mismatch fix, real Postgres unique constraint on the
+ * business key) is covered by the sibling {@link SettingsDataServiceIntegrationTest}.
  *
  * <h2>How it is tested</h2>
  *
@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
  * <p><b>Mock-Audit.</b> One mock: {@code mock(SettingsRepository.class)}. {@link
  * SettingsRepository} is a Spring Data JPA interface — there is no in-memory implementation to
  * substitute. Stubbing {@code findByKey(...)} return values is what lets the upsert branch
- * (existing row vs new row) be exercised independently of any database. The {@code thenAnswer(i
- * -> i.getArgument(0))} on {@code saveAndFlush} only echoes the argument back; it does not hide
+ * (existing row vs new row) be exercised independently of any database. The {@code thenAnswer(i ->
+ * i.getArgument(0))} on {@code saveAndFlush} only echoes the argument back; it does not hide
  * behaviour. Real-database behaviour is covered by {@link SettingsDataServiceIntegrationTest}
  * against a Testcontainers Postgres.
  */
@@ -72,7 +72,8 @@ class SettingsDataServiceTest {
     }
 
     @Test
-    @DisplayName("get(key) returns Optional.empty() when no row matches — no exception, no default.")
+    @DisplayName(
+        "get(key) returns Optional.empty() when no row matches — no exception, no default.")
     void shouldReturnEmptyWhenKeyDoesNotExist() {
       // GIVEN
       when(settingsRepository.findByKey("nonexistent")).thenReturn(Optional.empty());
@@ -85,7 +86,8 @@ class SettingsDataServiceTest {
     }
 
     @Test
-    @DisplayName("get(null) throws NullPointerException — caller bug surfaces before any repository call.")
+    @DisplayName(
+        "get(null) throws NullPointerException — caller bug surfaces before any repository call.")
     void shouldRejectNullKey() {
       assertThatThrownBy(() -> settingsDataService.get(null))
           .isInstanceOf(NullPointerException.class);
@@ -97,7 +99,8 @@ class SettingsDataServiceTest {
   class SetTest {
 
     @Test
-    @DisplayName("set(key, value) for an unknown key inserts a new SettingsEntity with both fields populated.")
+    @DisplayName(
+        "set(key, value) for an unknown key inserts a new SettingsEntity with both fields populated.")
     void shouldCreateNewSettingWhenKeyDoesNotExist() {
       // GIVEN
       when(settingsRepository.findByKey("new.key")).thenReturn(Optional.empty());
@@ -121,7 +124,8 @@ class SettingsDataServiceTest {
      * {@code saveAndFlush} — no second row is created, no key field is touched.
      */
     @Test
-    @DisplayName("set(key, value) on an existing key mutates the loaded entity in place and re-flushes.")
+    @DisplayName(
+        "set(key, value) on an existing key mutates the loaded entity in place and re-flushes.")
     void shouldUpdateExistingSettingValue() {
       // GIVEN
       final SettingsEntity existing = new SettingsEntity();
@@ -159,7 +163,8 @@ class SettingsDataServiceTest {
   class DeleteTest {
 
     @Test
-    @DisplayName("delete(key) routes to SettingsRepository.deleteByKey — never deleteById (UUID/String mismatch).")
+    @DisplayName(
+        "delete(key) routes to SettingsRepository.deleteByKey — never deleteById (UUID/String mismatch).")
     void shouldDeleteByKey() {
       // WHEN
       settingsDataService.delete("to.delete");
@@ -177,7 +182,8 @@ class SettingsDataServiceTest {
   }
 
   @Test
-  @DisplayName("SettingsDataService constructor rejects a null repository with NullPointerException.")
+  @DisplayName(
+      "SettingsDataService constructor rejects a null repository with NullPointerException.")
   void shouldRejectNullRepository() {
     assertThatThrownBy(() -> new SettingsDataService(null))
         .isInstanceOf(NullPointerException.class);

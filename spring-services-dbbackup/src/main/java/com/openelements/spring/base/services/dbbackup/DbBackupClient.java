@@ -81,9 +81,9 @@ public class DbBackupClient {
 
   /**
    * Triggers a new backup via {@code POST /api/v1/backups}. The sidecar allows at most one backup
-   * to run at a time; if a backup is already in flight the returned
-   * {@link BackupTriggerResult#alreadyRunning()} is {@code true} and {@link
-   * BackupTriggerResult#job()} refers to the still-running job.
+   * to run at a time; if a backup is already in flight the returned {@link
+   * BackupTriggerResult#alreadyRunning()} is {@code true} and {@link BackupTriggerResult#job()}
+   * refers to the still-running job.
    *
    * @return the result describing the enqueued or already-running backup job
    */

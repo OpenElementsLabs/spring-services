@@ -35,30 +35,30 @@ import org.springframework.security.oauth2.jwt.Jwt;
  * <p>Three concerns are verified:
  *
  * <ol>
- *   <li><b>Accessors against the SecurityContext.</b> {@code getAuthentication()} returns the
- *       bound {@link org.springframework.security.core.Authentication} or fails fast with
- *       {@link IllegalStateException} when none is present; {@code getPrincipalObject()} and
- *       {@code getPrincipalJwt()} narrow to the expected principal type or reject mismatches.
- *   <li><b>JWT claim extraction into {@link UserInformation}.</b> The {@code preferred_username
- *       → email → sub} fallback chain for {@code userName}, the {@code picture}-to-{@code
- *       avatarUrl} mapping with blank-claim normalisation to {@code null}, and the
- *       {@code externalId == sub} identity that downstream code relies on.
- *   <li><b>Non-JWT principals.</b> {@code getUserInformation()} returns
- *       {@link java.util.Optional#empty()} for {@link ApiKeyEntity} and {@link String} principals
- *       rather than throwing — this lets {@code UserService} treat API-key requests as
- *       "no JWT bound" without special-casing.
+ *   <li><b>Accessors against the SecurityContext.</b> {@code getAuthentication()} returns the bound
+ *       {@link org.springframework.security.core.Authentication} or fails fast with {@link
+ *       IllegalStateException} when none is present; {@code getPrincipalObject()} and {@code
+ *       getPrincipalJwt()} narrow to the expected principal type or reject mismatches.
+ *   <li><b>JWT claim extraction into {@link UserInformation}.</b> The {@code preferred_username →
+ *       email → sub} fallback chain for {@code userName}, the {@code picture}-to-{@code avatarUrl}
+ *       mapping with blank-claim normalisation to {@code null}, and the {@code externalId == sub}
+ *       identity that downstream code relies on.
+ *   <li><b>Non-JWT principals.</b> {@code getUserInformation()} returns {@link
+ *       java.util.Optional#empty()} for {@link ApiKeyEntity} and {@link String} principals rather
+ *       than throwing — this lets {@code UserService} treat API-key requests as "no JWT bound"
+ *       without special-casing.
  * </ol>
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5 unit tests. A real {@link AuthService} is constructed; the
- * {@link SecurityContextHolder} is populated per-test with a {@link TestingAuthenticationToken}
- * carrying the principal under test, then cleared in {@code @AfterEach} so context state does
- * not leak between tests.
+ * <p>Pure JUnit 5 unit tests. A real {@link AuthService} is constructed; the {@link
+ * SecurityContextHolder} is populated per-test with a {@link TestingAuthenticationToken} carrying
+ * the principal under test, then cleared in {@code @AfterEach} so context state does not leak
+ * between tests.
  *
  * <p><b>Mock-Audit.</b> Zero mocks. Real {@link Jwt} instances are built via {@code
- * Jwt.withTokenValue(...)} and a real {@link TestingAuthenticationToken} carries them through
- * the real {@link SecurityContextHolder} — the production code path is exercised verbatim.
+ * Jwt.withTokenValue(...)} and a real {@link TestingAuthenticationToken} carries them through the
+ * real {@link SecurityContextHolder} — the production code path is exercised verbatim.
  */
 @DisplayName("AuthService")
 class AuthServiceTest {
@@ -75,7 +75,8 @@ class AuthServiceTest {
   class GetAuthenticationTest {
 
     @Test
-    @DisplayName("getAuthentication() returns the Authentication bound to the SecurityContextHolder.")
+    @DisplayName(
+        "getAuthentication() returns the Authentication bound to the SecurityContextHolder.")
     void shouldReturnAuthenticationWhenPresent() {
       // GIVEN
       final TestingAuthenticationToken auth = new TestingAuthenticationToken("user", "pass");
@@ -86,7 +87,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("getAuthentication() fails fast with IllegalStateException when no Authentication is bound.")
+    @DisplayName(
+        "getAuthentication() fails fast with IllegalStateException when no Authentication is bound.")
     void shouldThrowWhenNoAuthentication() {
       // GIVEN
       SecurityContextHolder.clearContext();
@@ -145,7 +147,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("getPrincipalJwt() throws IllegalStateException when the principal is not a JWT — caller must not assume JWT semantics.")
+    @DisplayName(
+        "getPrincipalJwt() throws IllegalStateException when the principal is not a JWT — caller must not assume JWT semantics.")
     void shouldThrowWhenPrincipalIsNotJwt() {
       // GIVEN
       final TestingAuthenticationToken auth =
@@ -164,7 +167,8 @@ class AuthServiceTest {
   class GetUserInformationTest {
 
     @Test
-    @DisplayName("All standard OIDC claims (sub, name, email, picture, preferred_username) flow into UserInformation fields.")
+    @DisplayName(
+        "All standard OIDC claims (sub, name, email, picture, preferred_username) flow into UserInformation fields.")
     void shouldExtractUserInformationFromJwt() {
       // GIVEN
       final Jwt jwt =
@@ -219,11 +223,12 @@ class AuthServiceTest {
 
     /**
      * Documents tier three of the {@code userName} fallback chain: service-account tokens
-     * frequently carry neither {@code preferred_username} nor {@code email}, so the final
-     * fallback is the JWT subject itself — guaranteeing a non-blank handle for every principal.
+     * frequently carry neither {@code preferred_username} nor {@code email}, so the final fallback
+     * is the JWT subject itself — guaranteeing a non-blank handle for every principal.
      */
     @Test
-    @DisplayName("Missing preferred_username and email fall back to sub — tier three, the last resort.")
+    @DisplayName(
+        "Missing preferred_username and email fall back to sub — tier three, the last resort.")
     void userNameFallsBackToSubWhenPreferredUsernameAndEmailMissing() {
       final Jwt jwt =
           Jwt.withTokenValue("token")
@@ -242,12 +247,13 @@ class AuthServiceTest {
     }
 
     /**
-     * A whitespace-only {@code preferred_username} is treated as missing — otherwise a single
-     * space would be persisted as the canonical handle. Normalising blanks to "absent" forces
-     * the fallback to the next tier.
+     * A whitespace-only {@code preferred_username} is treated as missing — otherwise a single space
+     * would be persisted as the canonical handle. Normalising blanks to "absent" forces the
+     * fallback to the next tier.
      */
     @Test
-    @DisplayName("A blank (whitespace-only) preferred_username is treated as missing and falls back to email.")
+    @DisplayName(
+        "A blank (whitespace-only) preferred_username is treated as missing and falls back to email.")
     void userNameFallsBackToEmailWhenPreferredUsernameIsBlank() {
       final Jwt jwt =
           Jwt.withTokenValue("token")
@@ -267,12 +273,13 @@ class AuthServiceTest {
     }
 
     /**
-     * Pins the {@code externalId == sub == id} invariant. {@code UserService} relies on this to
-     * use the JWT subject as the SCIM-side external identifier when issuing the second-tier
-     * lookup; a divergence would break SCIM-pre-provisioned row adoption.
+     * Pins the {@code externalId == sub == id} invariant. {@code UserService} relies on this to use
+     * the JWT subject as the SCIM-side external identifier when issuing the second-tier lookup; a
+     * divergence would break SCIM-pre-provisioned row adoption.
      */
     @Test
-    @DisplayName("externalId mirrors the JWT subject — same value flows into both UserInformation.id and externalId.")
+    @DisplayName(
+        "externalId mirrors the JWT subject — same value flows into both UserInformation.id and externalId.")
     void externalIdMirrorsSubject() {
       final Jwt jwt =
           Jwt.withTokenValue("token")
@@ -314,12 +321,13 @@ class AuthServiceTest {
     }
 
     /**
-     * Symmetric to the blank-{@code preferred_username} normalisation: a whitespace-only
-     * {@code picture} claim is treated as absent, so {@code avatarUrl} is {@code null} rather
-     * than a string of spaces — saves a JPA drift-sync flap on next login.
+     * Symmetric to the blank-{@code preferred_username} normalisation: a whitespace-only {@code
+     * picture} claim is treated as absent, so {@code avatarUrl} is {@code null} rather than a
+     * string of spaces — saves a JPA drift-sync flap on next login.
      */
     @Test
-    @DisplayName("A blank (whitespace-only) picture claim normalises to a null avatarUrl, not a string of spaces.")
+    @DisplayName(
+        "A blank (whitespace-only) picture claim normalises to a null avatarUrl, not a string of spaces.")
     void shouldReturnNullAvatarUrlWhenAvatarClaimIsBlank() {
       // GIVEN
       final Jwt jwt =
@@ -341,7 +349,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("A blank JWT subject throws IllegalStateException — sub is the one claim that must never be empty.")
+    @DisplayName(
+        "A blank JWT subject throws IllegalStateException — sub is the one claim that must never be empty.")
     void shouldThrowWhenSubjectIsBlank() {
       // GIVEN
       final Jwt jwt =
@@ -361,12 +370,13 @@ class AuthServiceTest {
     }
 
     /**
-     * Key contract: API-key principals carry no JWT claims, so {@code getUserInformation()}
-     * returns {@code Optional.empty()} rather than throwing. This lets {@code UserService}
-     * treat API-key requests as "no JWT bound" without special-casing the principal type.
+     * Key contract: API-key principals carry no JWT claims, so {@code getUserInformation()} returns
+     * {@code Optional.empty()} rather than throwing. This lets {@code UserService} treat API-key
+     * requests as "no JWT bound" without special-casing the principal type.
      */
     @Test
-    @DisplayName("getUserInformation() returns Optional.empty() when the principal is an ApiKeyEntity — no JWT claims to extract.")
+    @DisplayName(
+        "getUserInformation() returns Optional.empty() when the principal is an ApiKeyEntity — no JWT claims to extract.")
     void shouldReturnEmptyForApiKeyPrincipal() {
       // GIVEN
       final ApiKeyEntity entity = new ApiKeyEntity();
@@ -387,7 +397,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("getUserInformation() returns Optional.empty() when the principal is a bare String (e.g. anonymous, test stubs).")
+    @DisplayName(
+        "getUserInformation() returns Optional.empty() when the principal is a bare String (e.g. anonymous, test stubs).")
     void shouldReturnEmptyForStringPrincipal() {
       // GIVEN
       final TestingAuthenticationToken auth =
@@ -407,7 +418,8 @@ class AuthServiceTest {
   class GetPrincipalTest {
 
     @Test
-    @DisplayName("getPrincipal() returns an AuthenticatedPrincipal whose name is the JWT subject when the principal is a Jwt.")
+    @DisplayName(
+        "getPrincipal() returns an AuthenticatedPrincipal whose name is the JWT subject when the principal is a Jwt.")
     void shouldReturnAuthenticatedPrincipalForJwt() {
       // GIVEN
       final Jwt jwt =
@@ -428,7 +440,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("getPrincipal() wraps a String principal into an AuthenticatedPrincipal whose name is the string itself.")
+    @DisplayName(
+        "getPrincipal() wraps a String principal into an AuthenticatedPrincipal whose name is the string itself.")
     void shouldReturnAuthenticatedPrincipalForStringPrincipal() {
       // GIVEN
       final TestingAuthenticationToken auth = new TestingAuthenticationToken("string-user", "pass");
@@ -442,7 +455,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("getPrincipal() passes through an existing AuthenticatedPrincipal without re-wrapping.")
+    @DisplayName(
+        "getPrincipal() passes through an existing AuthenticatedPrincipal without re-wrapping.")
     void shouldReturnAuthenticatedPrincipalDirectly() {
       // GIVEN
       final AuthenticatedPrincipal directPrincipal = () -> "direct-name";
@@ -543,9 +557,7 @@ class AuthServiceTest {
       SecurityContextHolder.getContext()
           .setAuthentication(
               new AnonymousAuthenticationToken(
-                  "key",
-                  "anonymousUser",
-                  List.of(new SimpleGrantedAuthority("ROLE_ANONYMOUS"))));
+                  "key", "anonymousUser", List.of(new SimpleGrantedAuthority("ROLE_ANONYMOUS"))));
 
       final Set<String> roles = authService.getRoles();
 
@@ -555,7 +567,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("An authenticated caller with no authorities yields an empty set — distinct from anonymous.")
+    @DisplayName(
+        "An authenticated caller with no authorities yields an empty set — distinct from anonymous.")
     void authenticatedCallerWithNoAuthoritiesYieldsEmptySet() {
       bindAuthorities(List.of());
 
@@ -689,7 +702,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("The returned set is unmodifiable and repeated calls are unaffected by mutation attempts.")
+    @DisplayName(
+        "The returned set is unmodifiable and repeated calls are unaffected by mutation attempts.")
     void returnedSetIsUnmodifiable() {
       bindAuthorityStrings("ROLE_EMPLOYEE");
 
@@ -702,7 +716,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Asking whether the caller holds the null role fails fast with NullPointerException.")
+    @DisplayName(
+        "Asking whether the caller holds the null role fails fast with NullPointerException.")
     void containsNullFailsFast() {
       bindAuthorityStrings("ROLE_EMPLOYEE");
 
@@ -712,7 +727,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Two calls within the same request return equal sets that can be held as a snapshot.")
+    @DisplayName(
+        "Two calls within the same request return equal sets that can be held as a snapshot.")
     void twoCallsReturnEqualSets() {
       bindAuthorityStrings("ROLE_IT-ADMIN", "ROLE_EMPLOYEE");
 

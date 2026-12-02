@@ -17,11 +17,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
@@ -29,25 +29,25 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  *
  * <h2>What is tested</h2>
  *
- * <p>The full lifecycle of a tag through the service layer: create with auto-generated id,
- * update existing rows, delete, single-row fetch by id, list-all, and paginated listing. Each
- * mutation roundtrips through Hibernate so the JPA-mapping, the DTO-to-entity mapper and the
- * generated SQL are exercised together. Negative cases (update / delete with an unknown {@code
- * UUID}) are pinned to {@link IllegalArgumentException} — the contract surface that REST
- * controllers translate to HTTP 404.
+ * <p>The full lifecycle of a tag through the service layer: create with auto-generated id, update
+ * existing rows, delete, single-row fetch by id, list-all, and paginated listing. Each mutation
+ * roundtrips through Hibernate so the JPA-mapping, the DTO-to-entity mapper and the generated SQL
+ * are exercised together. Negative cases (update / delete with an unknown {@code UUID}) are pinned
+ * to {@link IllegalArgumentException} — the contract surface that REST controllers translate to
+ * HTTP 404.
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * spins up a real Postgres via Testcontainers. {@link TagDataService} and {@link TagRepository}
- * are real beans; the per-test {@code @BeforeEach} truncates the {@code tag} table to keep
- * scenarios independent.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} spins
+ * up a real Postgres via Testcontainers. {@link TagDataService} and {@link TagRepository} are real
+ * beans; the per-test {@code @BeforeEach} truncates the {@code tag} table to keep scenarios
+ * independent.
  *
  * <p><b>Mock-Audit.</b> One {@code @MockitoBean} of {@link AuthService}. The service inherits from
- * {@code AbstractDbBackedDataService}, whose audit hooks consult {@code AuthService} for the
- * acting principal — outside a real HTTP request there is no JWT to resolve, so the bean is
- * mocked to default-stub behaviour. No other collaborator is mocked: every assertion is made
- * against rows actually persisted to Postgres.
+ * {@code AbstractDbBackedDataService}, whose audit hooks consult {@code AuthService} for the acting
+ * principal — outside a real HTTP request there is no JWT to resolve, so the bean is mocked to
+ * default-stub behaviour. No other collaborator is mocked: every assertion is made against rows
+ * actually persisted to Postgres.
  */
 @SpringBootTest(classes = TestApplication.class)
 @Import(PostgresTestConfiguration.class)
@@ -72,7 +72,8 @@ class TagDataServiceIntegrationTest {
   class SaveCreateTest {
 
     @Test
-    @DisplayName("save(...) with a null id persists a new tag and returns a DTO with a generated UUID.")
+    @DisplayName(
+        "save(...) with a null id persists a new tag and returns a DTO with a generated UUID.")
     void shouldCreateNewTag() {
       // GIVEN
       final TagDto dto = new TagDto(null, "Important", "High priority items", "#FF0000");
@@ -123,7 +124,8 @@ class TagDataServiceIntegrationTest {
   class SaveUpdateTest {
 
     @Test
-    @DisplayName("save(...) with a known id updates the existing row in place — id is preserved, fields are overwritten.")
+    @DisplayName(
+        "save(...) with a known id updates the existing row in place — id is preserved, fields are overwritten.")
     void shouldUpdateExistingTag() {
       // GIVEN
       final TagDto saved = tagDataService.save(new TagDto(null, "Original", "Desc", "#000000"));
@@ -140,7 +142,8 @@ class TagDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("save(...) with an unknown id raises IllegalArgumentException — no row is silently inserted with the caller-supplied UUID.")
+    @DisplayName(
+        "save(...) with an unknown id raises IllegalArgumentException — no row is silently inserted with the caller-supplied UUID.")
     void shouldThrowForNonExistentId() {
       final TagDto dto = new TagDto(UUID.randomUUID(), "Ghost", "Desc", "#000000");
       assertThatThrownBy(() -> tagDataService.save(dto))
@@ -166,7 +169,8 @@ class TagDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("delete(...) with an unknown id raises IllegalArgumentException — a stale REST DELETE never silently no-ops.")
+    @DisplayName(
+        "delete(...) with an unknown id raises IllegalArgumentException — a stale REST DELETE never silently no-ops.")
     void shouldThrowWhenDeletingNonExistentTag() {
       final TagDto dto = new TagDto(UUID.randomUUID(), "Ghost", "Desc", "#000000");
       assertThatThrownBy(() -> tagDataService.delete(dto))
@@ -179,7 +183,8 @@ class TagDataServiceIntegrationTest {
   class FindAllPaginatedTest {
 
     @Test
-    @DisplayName("findAll(PageRequest.of(0, 20)) over 25 rows returns 20 items, totalElements=25, totalPages=2.")
+    @DisplayName(
+        "findAll(PageRequest.of(0, 20)) over 25 rows returns 20 items, totalElements=25, totalPages=2.")
     void shouldReturnPaginatedResults() {
       // GIVEN
       for (int i = 0; i < 25; i++) {
@@ -226,7 +231,8 @@ class TagDataServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("findById(unknownId) returns Optional.empty() — no exception, the caller gets a clean miss.")
+    @DisplayName(
+        "findById(unknownId) returns Optional.empty() — no exception, the caller gets a clean miss.")
     void shouldReturnEmptyForNonExistentId() {
       // WHEN
       final Optional<TagDto> found = tagDataService.findById(UUID.randomUUID());

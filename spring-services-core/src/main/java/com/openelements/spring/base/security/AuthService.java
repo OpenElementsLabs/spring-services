@@ -90,8 +90,8 @@ public class AuthService {
    * request carries only an anonymous token, or none at all). The two are equal peers — neither is
    * deprecated.
    *
-   * @return an {@link Optional} holding the current authentication, or empty if none is bound to the
-   *     security context
+   * @return an {@link Optional} holding the current authentication, or empty if none is bound to
+   *     the security context
    */
   @NonNull
   public Optional<Authentication> findAuthentication() {
@@ -105,22 +105,22 @@ public class AuthService {
    * <p>Every authority whose value starts with {@link Roles#AUTHORITY_PREFIX} contributes its
    * prefix-free remainder to the result — so an authority {@code ROLE_IT-ADMIN} becomes the role
    * name {@code IT-ADMIN}, directly comparable against the {@link Roles} constants (e.g. {@code
-   * authService.getRoles().contains(Roles.ROLE_IT_ADMIN)}). Authorities that do not carry the prefix
-   * — most notably the {@code SCOPE_*} authorities derived from the JWT {@code scope} claim — are
-   * excluded, as is a bare or whitespace-only {@code ROLE_} authority. Comparison is
+   * authService.getRoles().contains(Roles.ROLE_IT_ADMIN)}). Authorities that do not carry the
+   * prefix — most notably the {@code SCOPE_*} authorities derived from the JWT {@code scope} claim
+   * — are excluded, as is a bare or whitespace-only {@code ROLE_} authority. Comparison is
    * case-sensitive, matching Spring Security's own {@code hasRole(...)} evaluation.
    *
-   * <p><b>Unlike every other accessor on this class, this method never throws</b> because of missing
-   * authentication state: an absent security context, a {@code null} authority collection, or {@code
-   * null} entries within it all yield an empty set rather than an exception. It never returns more
-   * roles than the caller actually holds.
+   * <p><b>Unlike every other accessor on this class, this method never throws</b> because of
+   * missing authentication state: an absent security context, a {@code null} authority collection,
+   * or {@code null} entries within it all yield an empty set rather than an exception. It never
+   * returns more roles than the caller actually holds.
    *
-   * <p><b>Which names, not how they authenticated.</b> The returned set answers <em>which role names
-   * the caller carries</em>; it must never be used to infer <em>how</em> the caller authenticated. A
-   * JWT whose {@code roles} claim contains {@code API_KEY} or {@code ANONYMOUS} produces exactly that
-   * role name, indistinguishable from what {@code ApiKeyAuthenticationFilter} or the anonymous filter
-   * produce. The authentication mechanism is answered by the {@link Authentication} type, not by a
-   * role name.
+   * <p><b>Which names, not how they authenticated.</b> The returned set answers <em>which role
+   * names the caller carries</em>; it must never be used to infer <em>how</em> the caller
+   * authenticated. A JWT whose {@code roles} claim contains {@code API_KEY} or {@code ANONYMOUS}
+   * produces exactly that role name, indistinguishable from what {@code ApiKeyAuthenticationFilter}
+   * or the anonymous filter produce. The authentication mechanism is answered by the {@link
+   * Authentication} type, not by a role name.
    *
    * <p>The result is an <b>immutable snapshot</b> of the current request's roles: mutation attempts
    * throw {@link UnsupportedOperationException}, and {@code contains(null)} throws {@link
@@ -128,8 +128,8 @@ public class AuthService {
    * security-context state that should degrade closed). Hold it for the duration of the request
    * rather than calling this method once per role check.
    *
-   * @return an immutable set of prefix-free role names, empty if the caller holds none; never {@code
-   *     null}
+   * @return an immutable set of prefix-free role names, empty if the caller holds none; never
+   *     {@code null}
    */
   @NonNull
   public Set<String> getRoles() {
@@ -139,8 +139,7 @@ public class AuthService {
         .orElseGet(Set::of);
   }
 
-  private static Set<String> toRoleNames(
-      final Collection<? extends GrantedAuthority> authorities) {
+  private static Set<String> toRoleNames(final Collection<? extends GrantedAuthority> authorities) {
     if (authorities == null) {
       return Set.of();
     }

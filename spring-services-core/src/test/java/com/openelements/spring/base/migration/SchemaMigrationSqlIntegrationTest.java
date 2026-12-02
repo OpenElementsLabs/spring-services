@@ -20,11 +20,11 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * {@code public}-schema tables into {@code oe_spring_services} with data, indexes, and foreign keys
  * intact.
  *
- * <p>The test deliberately does <strong>not</strong> use the JPA entities (which now hard-map to the
- * dedicated schema). It hand-creates the seven library tables in {@code public} — the pre-upgrade
- * layout — seeds rows including an {@code audit_log → users} foreign key, then executes the exact
- * {@code CREATE SCHEMA} + {@code ALTER TABLE … SET SCHEMA} statements from the upgrade doc and
- * asserts the result.
+ * <p>The test deliberately does <strong>not</strong> use the JPA entities (which now hard-map to
+ * the dedicated schema). It hand-creates the seven library tables in {@code public} — the
+ * pre-upgrade layout — seeds rows including an {@code audit_log → users} foreign key, then executes
+ * the exact {@code CREATE SCHEMA} + {@code ALTER TABLE … SET SCHEMA} statements from the upgrade
+ * doc and asserts the result.
  */
 @Testcontainers
 class SchemaMigrationSqlIntegrationTest {
@@ -34,8 +34,7 @@ class SchemaMigrationSqlIntegrationTest {
   };
 
   @Container
-  private static final PostgreSQLContainer POSTGRES =
-      new PostgreSQLContainer("postgres:16-alpine");
+  private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
   private JdbcTemplate jdbc;
 
@@ -74,8 +73,7 @@ class SchemaMigrationSqlIntegrationTest {
     assertThat(count(DbSchema.NAME + ".users")).isEqualTo(1);
     assertThat(count(DbSchema.NAME + ".audit_log")).isEqualTo(1);
     assertThat(
-            jdbc.queryForObject(
-                "SELECT user_id FROM " + DbSchema.NAME + ".audit_log", UUID.class))
+            jdbc.queryForObject("SELECT user_id FROM " + DbSchema.NAME + ".audit_log", UUID.class))
         .isEqualTo(userId);
   }
 

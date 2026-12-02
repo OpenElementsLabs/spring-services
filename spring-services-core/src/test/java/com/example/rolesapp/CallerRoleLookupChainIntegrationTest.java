@@ -18,9 +18,9 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -32,9 +32,9 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * Filter-chain acceptance gate for {@link AuthService#getRoles()} (spec 017).
@@ -62,7 +62,10 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @SpringBootTest(classes = StarterTestApp.class)
 @AutoConfigureMockMvc
-@Import({PostgresTestConfiguration.class, CallerRoleLookupChainIntegrationTest.TestSecurityBeans.class})
+@Import({
+  PostgresTestConfiguration.class,
+  CallerRoleLookupChainIntegrationTest.TestSecurityBeans.class
+})
 @Testcontainers
 @ActiveProfiles("testcontainers")
 class CallerRoleLookupChainIntegrationTest {
@@ -87,7 +90,8 @@ class CallerRoleLookupChainIntegrationTest {
   @DisplayName("[chain] A JWT roles claim arrives prefix-mapped and stripped, without SCOPE_*")
   void jwtRolesArrivePrefixMappedAndStripped() throws Exception {
     mockMvc
-        .perform(get("/api/protected/roles").header(HttpHeaders.AUTHORIZATION, bearer(TOKEN_WITH_ROLES)))
+        .perform(
+            get("/api/protected/roles").header(HttpHeaders.AUTHORIZATION, bearer(TOKEN_WITH_ROLES)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$", containsInAnyOrder("IT-ADMIN", "EMPLOYEE")));
   }
@@ -97,7 +101,8 @@ class CallerRoleLookupChainIntegrationTest {
   void jwtWithoutRolesArrivesEmpty() throws Exception {
     mockMvc
         .perform(
-            get("/api/protected/roles").header(HttpHeaders.AUTHORIZATION, bearer(TOKEN_WITHOUT_ROLES)))
+            get("/api/protected/roles")
+                .header(HttpHeaders.AUTHORIZATION, bearer(TOKEN_WITHOUT_ROLES)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$", emptyIterable()));
   }
@@ -120,7 +125,8 @@ class CallerRoleLookupChainIntegrationTest {
    * the body's shape moved.
    */
   @Test
-  @DisplayName("[chain] An unauthenticated request to a protected path is rejected with 401 + WWW-Authenticate: Bearer")
+  @DisplayName(
+      "[chain] An unauthenticated request to a protected path is rejected with 401 + WWW-Authenticate: Bearer")
   void unauthenticatedProtectedRequestIsRejectedWith401() throws Exception {
     mockMvc
         .perform(get("/api/protected/roles"))
@@ -138,10 +144,11 @@ class CallerRoleLookupChainIntegrationTest {
   }
 
   /**
-   * Creates a real API key through {@link ApiKeyDataService#create(ApiKeyCreateDto)} so the external
-   * chain exercises the production hash-and-lookup path. {@code create(...)} resolves the current
-   * user from a JWT, so a JWT authentication is bound to the context for the duration of the call and
-   * cleared afterwards — this happens on the test thread, independent of the MockMvc filter chain.
+   * Creates a real API key through {@link ApiKeyDataService#create(ApiKeyCreateDto)} so the
+   * external chain exercises the production hash-and-lookup path. {@code create(...)} resolves the
+   * current user from a JWT, so a JWT authentication is bound to the context for the duration of
+   * the call and cleared afterwards — this happens on the test thread, independent of the MockMvc
+   * filter chain.
    */
   private String createApiKey() {
     final Jwt jwt =
@@ -162,10 +169,11 @@ class CallerRoleLookupChainIntegrationTest {
   }
 
   /**
-   * Test-scoped beans: a {@code @Primary} {@link JwtDecoder} that decodes the two fixture tokens into
-   * hand-built {@link Jwt}s (the profile's stub decoder throws on use), and a controller reporting
-   * {@code getRoles()} on one endpoint per production chain. Declared as a {@code @TestConfiguration}
-   * so the application's component scan never picks it up; it is only active when {@code @Import}ed.
+   * Test-scoped beans: a {@code @Primary} {@link JwtDecoder} that decodes the two fixture tokens
+   * into hand-built {@link Jwt}s (the profile's stub decoder throws on use), and a controller
+   * reporting {@code getRoles()} on one endpoint per production chain. Declared as a
+   * {@code @TestConfiguration} so the application's component scan never picks it up; it is only
+   * active when {@code @Import}ed.
    */
   @TestConfiguration(proxyBeanMethods = false)
   static class TestSecurityBeans {

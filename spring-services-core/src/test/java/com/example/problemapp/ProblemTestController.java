@@ -147,7 +147,9 @@ public class ProblemTestController {
     return "ok";
   }
 
-  /** Calls a {@code @Validated} service with an argument it builds itself — a server-side defect. */
+  /**
+   * Calls a {@code @Validated} service with an argument it builds itself — a server-side defect.
+   */
   @GetMapping("/api/test/service-violation")
   String serviceViolation() {
     service.process(5000);

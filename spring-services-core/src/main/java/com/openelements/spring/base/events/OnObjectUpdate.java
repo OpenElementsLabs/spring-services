@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  *   <li>{@link com.openelements.spring.base.data.AbstractDbBackedDataService} captures it for every
  *       update and publishes the event only if something actually changed.
- *   <li>Publishers that cannot know the previous state — for example because the data comes from
- *       an external system — use the one-argument constructor. {@link #isPreviousKnown()} is then
+ *   <li>Publishers that cannot know the previous state — for example because the data comes from an
+ *       external system — use the one-argument constructor. {@link #isPreviousKnown()} is then
  *       {@code false}.
  * </ul>
  *
