@@ -53,6 +53,7 @@
         <module>spring-services-all</module>
         <module>spring-services-bom</module>
         <module>spring-services-matrix</module>
+        <module>spring-services-pdf</module>
     </modules>
 
     <!-- Third-party versions that java-parent does not manage (module-internal concern; not pushed
@@ -74,6 +75,9 @@
              dialect an OpenAPI 3.1 components/schemas section is written in.
              3.x is built against Jackson 3 (tools.jackson.databind), like Spring Boot 4. -->
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
+        <freemaker.version>2.3.35</freemaker.version>
+        <jsoup.version>1.24.1</jsoup.version>
+        <openhtmltopdf.version>1.2.4</openhtmltopdf.version>
     </properties>
 
     <build>
