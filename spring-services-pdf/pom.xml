@@ -10,10 +10,9 @@
 
     <artifactId>spring-services-pdf</artifactId>
 
-    <name>spring-services-pdf</name>
-    <description>Optional Matrix messaging feature module for spring-services</description>
+    <name>Spring Services PDF</name>
+    <description>Optional PDF generation module for spring-services</description>
     <url>https://github.com/OpenElementsLabs/spring-services</url>
-
 
     <dependencies>
         <dependency>
@@ -28,18 +27,18 @@
             <version>${freemaker.version}</version>
         </dependency>
 
-        <!-- Source: https://mvnrepository.com/artifact/org.jsoup/jsoup -->
-        <dependency>
-            <groupId>org.jsoup</groupId>
-            <artifactId>jsoup</artifactId>
-            <version>${jsoup.version}</version>
-        </dependency>
-
-        <!-- Source: https://mvnrepository.com/artifact/io.github.openhtmltopdf/openhtmltopdf-pdfbox -->
         <dependency>
             <groupId>io.github.openhtmltopdf</groupId>
             <artifactId>openhtmltopdf-pdfbox</artifactId>
             <version>${openhtmltopdf.version}</version>
         </dependency>
+
+        <!-- Test dependencies -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 </project>
