@@ -2,7 +2,6 @@ package com.openelements.spring.base.service.pdf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,8 +26,8 @@ public class PdfConfigTest {
               .hasSingleBean(PdfProperties.class);
 
           final PdfProperties props = context.getBean(PdfProperties.class);
-          assertThat(props.locale()).isNotNull().isEqualTo(Locale.of("en"));
-          assertThat(props.templatePath()).isNotNull().isEqualTo("classpath:templates/pdf/");
+          assertThat(props.defaultLocale()).isNotNull().isEqualTo(Locale.of("en"));
+          assertThat(props.templateLocation()).isNotNull().isEqualTo("classpath:templates/pdf/");
           assertThat(props.conformance()).isNotNull().isEqualTo(PdfConformance.PDF_A_3A);
           assertThat(props.fonts()).isNotNull().isEmpty();
         });
@@ -38,8 +37,8 @@ public class PdfConfigTest {
   void startWithConfiguration() {
     contextRunner
         .withPropertyValues(
-            "openelements.pdf.locale=de_DE",
-            "openelements.pdf.template-path=file:templates/",
+            "openelements.pdf.default-locale=de_DE",
+            "openelements.pdf.template-location=file:templates/",
             "openelements.pdf.conformance=pdf-a-2b",
             "openelements.pdf.fonts[0].family=Acme Sans",
             "openelements.pdf.fonts[0].path=classpath:AcmeSans-Regular.ttf",
@@ -53,8 +52,8 @@ public class PdfConfigTest {
                   .hasSingleBean(PdfProperties.class);
 
               final PdfProperties props = context.getBean(PdfProperties.class);
-              assertThat(props.locale()).isNotNull().isEqualTo(Locale.of("de", "DE"));
-              assertThat(props.templatePath()).isNotNull().isEqualTo("file:templates");
+              assertThat(props.defaultLocale()).isNotNull().isEqualTo(Locale.of("de", "DE"));
+              assertThat(props.templateLocation()).isNotNull().isEqualTo("file:templates");
               assertThat(props.conformance()).isNotNull().isEqualTo(PdfConformance.PDF_A_2B);
               assertThat(props.fonts()).isNotNull().hasSize(1);
 
@@ -64,7 +63,7 @@ public class PdfConfigTest {
                   .isNotNull()
                   .isEqualTo(new ClassPathResource("AcmeSans-Regular.ttf"));
               assertThat(font.weight()).isEqualTo(400);
-              assertThat(font.style()).isEqualTo(BaseRendererBuilder.FontStyle.NORMAL);
+              assertThat(font.style()).isEqualTo(FontDefinition.FontStyle.NORMAL);
             });
   }
 }
