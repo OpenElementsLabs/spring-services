@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${title}</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 40px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .content {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>${title}</h1>
+    <div class="content">
+        <p>Hello ${customer.name}!</p>
+        <p>Your invoice number is ${invoiceNumber}.</p>
+    </div>
+</body>
+</html>
