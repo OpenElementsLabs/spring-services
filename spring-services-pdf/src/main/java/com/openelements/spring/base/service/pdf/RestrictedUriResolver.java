@@ -1,23 +1,22 @@
 package com.openelements.spring.base.service.pdf;
 
-
 import com.openhtmltopdf.extend.FSUriResolver;
-
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Resolves resources referenced by a template ({@code <img src>}, {@code <link href>}, CSS {@code
  * url()}) and refuses everything that could reach the network.
  *
- * <p>Allowed: {@code classpath:}, {@code data:}, and {@code file:} below a configured root. Anything
- * else, notably {@code http(s):}, resolves to {@code null}, which openhtmltopdf treats as "not
- * loadable". That is the SSRF guard: a template or user-supplied value cannot make the server fetch
- * an arbitrary URL.
+ * <p>Only Allowed: {@code classpath:}, {@code data:}, and {@code file:} below a configured root.
+ * Anything else, notably {@code http(s):}, resolves to {@code null}, which openhtmltopdf treats as
+ * "not loadable".
  */
 final class RestrictedUriResolver implements FSUriResolver {
-
+  private static final Logger LOG = LoggerFactory.getLogger(RestrictedUriResolver.class);
   private final Path fileRoot;
 
   /**
@@ -46,7 +45,7 @@ final class RestrictedUriResolver implements FSUriResolver {
       final Path target = Path.of(java.net.URI.create(uri)).toAbsolutePath().normalize();
       return target.startsWith(fileRoot) ? target.toUri().toString() : null;
     }
-    System.err.println("[pdf-poc] Blocked resource URI: " + uri);
+    LOG.warn("[Blocked resource URI: {}", uri);
     return null;
   }
 }

@@ -27,14 +27,38 @@ public class PdfService {
     Objects.requireNonNull(template, "template must not be null");
     Objects.requireNonNull(model, "model must not be null");
 
+    final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+    render(template, model, outputStream);
+    return outputStream.toByteArray();
+  }
+
+  public void render(
+      final @NonNull String template,
+      final @NonNull Map<String, Object> model,
+      final @NonNull ByteArrayOutputStream outputStream) {
+    Objects.requireNonNull(template, "template must not be null");
+    Objects.requireNonNull(model, "model must not be null");
+    Objects.requireNonNull(outputStream, "outputStream must not be null");
+
     for (TemplateModelContributor contributor : contributors) {
       contributor.contribute(model);
     }
 
     final String html = templateEngine.process(template, model, Locale.ENGLISH);
-
-    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     renderer.render(html, outputStream);
+  }
+
+  public byte[] renderHtml(final @NonNull String html) {
+    Objects.requireNonNull(html, "html must not be null");
+    final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+    renderHtml(html, outputStream);
     return outputStream.toByteArray();
+  }
+
+  public void renderHtml(
+      final @NonNull String html, final @NonNull ByteArrayOutputStream outputStream) {
+    Objects.requireNonNull(html, "html must not be null");
+    Objects.requireNonNull(outputStream, "outputStream must not be null");
+    renderer.render(html, outputStream);
   }
 }

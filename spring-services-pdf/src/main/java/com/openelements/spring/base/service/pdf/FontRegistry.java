@@ -25,17 +25,17 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public final class FontRegistry {
-  private static final String FONTS_PATH = "META-INF/spring-services/pdf/fonts/";
+  private static final String BUNDLE_PATH = "META-INF/spring-services/pdf/fonts/";
   private static final List<FontDefinition> DEFAULT_BUNDLE =
       List.of(
           new FontDefinition(
               "DejaVu Sans",
-              new ClassPathResource(FONTS_PATH + "DejaVuSans.ttf"),
+              new ClassPathResource(BUNDLE_PATH + "DejaVuSans.ttf"),
               400,
               FontDefinition.FontStyle.NORMAL),
           new FontDefinition(
               "DejaVu Sans",
-              new ClassPathResource(FONTS_PATH + "DejaVuSans-Bold.ttf"),
+              new ClassPathResource(BUNDLE_PATH + "DejaVuSans-Bold.ttf"),
               700,
               FontDefinition.FontStyle.NORMAL));
 

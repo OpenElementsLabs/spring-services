@@ -16,7 +16,8 @@ import org.springframework.stereotype.Component;
 public class FreeMakerTemplateEngine {
   private final Configuration configuration;
 
-  private FreeMakerTemplateEngine(PdfProperties props, ResourceLoader resourceLoader) {
+  FreeMakerTemplateEngine(
+      final @NonNull PdfProperties props, final @NonNull ResourceLoader resourceLoader) {
     this.configuration = createConfiguration(props, resourceLoader);
   }
 
