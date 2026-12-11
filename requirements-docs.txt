@@ -1,0 +1,2 @@
+# Pinned toolchain for the documentation site (see docs/contributing/documentation.md)
+zensical==0.1.3
