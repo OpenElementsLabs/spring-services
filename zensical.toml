@@ -1,0 +1,105 @@
+[project]
+site_name = "Open Elements Spring Services"
+site_description = "Reusable Spring Boot building blocks for backend applications"
+site_url = "https://openelementslabs.github.io/spring-services/"
+repo_url = "https://github.com/OpenElementsLabs/spring-services"
+repo_name = "OpenElementsLabs/spring-services"
+edit_uri = "edit/main/docs/"
+copyright = "Copyright &copy; Open Elements GmbH — Apache License 2.0"
+docs_dir = "docs"
+site_dir = "site"
+
+# docs/ also holds internal development material (specs, ideas, backlog) that is not part of the
+# published user documentation.
+exclude_docs = """
+/specs/
+/ideas/
+/TODO.md
+"""
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    "getting-started/installation.md",
+    "getting-started/quick-start.md",
+    "getting-started/configuration.md",
+  ] },
+  { "Core" = [
+    "core/security.md",
+    "core/api-keys.md",
+    "core/users.md",
+    "core/problem-details.md",
+    "core/data-layer.md",
+    "core/tags.md",
+    "core/settings.md",
+    "core/comments.md",
+    "core/audit-log.md",
+    "core/webhooks.md",
+    "core/translation.md",
+    "core/application-info.md",
+    "core/database.md",
+  ] },
+  { "Modules" = [
+    "modules/slack.md",
+    "modules/email.md",
+    "modules/mcp.md",
+    "modules/search.md",
+    "modules/db-backup.md",
+    "modules/scim.md",
+    "modules/tenant.md",
+    "modules/storage.md",
+    "modules/altcha.md",
+  ] },
+  # Individual guides are linked from releases/index.md, so a new release only touches that page.
+  { "Upgrade guides" = "releases/index.md" },
+  { "Contributing" = [
+    "contributing/building.md",
+    "contributing/project-layout.md",
+    "contributing/release-process.md",
+    "contributing/documentation.md",
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+toc.toc_depth = 3
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.snippets = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
