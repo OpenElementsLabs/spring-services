@@ -5,6 +5,9 @@ local user mirror, tags, key/value settings, outbound webhooks, and row-level mu
 library bundles each feature as an independent Spring `@Configuration`, so applications can opt
 into the full stack with a single import or pick the parts they need.
 
+**Documentation:** <https://openelementslabs.github.io/spring-services/> (sources in [`docs/`](docs),
+built with [Zensical](https://zensical.org)).
+
 ## Requirements
 
 - Java 25
@@ -786,7 +789,7 @@ Example:
 This will:
 
 1. Set the project version to `1.0.0`
-2. Build, test, and assemble the publication artifacts locally with `mvn -Ppublication clean verify`
+2. Build, test, and assemble the publication artifacts locally with `./mvnw -Pfull-build clean verify`
    (the same profile the release uses, so a broken Javadoc `@link`, a missing source jar, or an SBOM
    failure is caught here — before any tag is pushed)
 3. Generate the release/upgrade documentation under `docs/` via Claude Code — best-effort: if the
