@@ -1,71 +1,160 @@
 # Configuration overview
 
 All library properties in one place. Each feature page explains its properties in context; this
-page is for looking one up quickly. Durations use Spring Boot's format (`PT10M`, `30s`).
+page is for looking one up quickly.
+
+Durations use Spring Boot's format, for example `30s`, `5m` or `PT10M`. Data sizes use `4KB`.
 
 !!! warning "Secrets"
     Never commit secrets. Set tokens, keys and passwords through environment variables or a secret
     manager, for example `openelements.scim.token=${SCIM_TOKEN}`.
 
-!!! note "Two prefixes"
-    Most properties use the prefix `openelements.`. The Slack and email modules use
-    `open-elements.` (with a hyphen). Check the prefix if a property seems to have no effect.
+!!! note "Check the prefix"
+    Most properties start with `openelements.*`. The Slack and Email modules use `open-elements.`
+    (with a hyphen) instead. For them Spring Boot's ignores dashes, so `openelements.slack.token` and `open-elements.slack.token` set the same
+    property.
+
+## Required Spring Boot properties
+
+Every application needs these standard Spring Boot properties, even with only
+`spring-services-core`. Without them it fails at startup. See [Quick start](quick-start.md).
+
+| Property | Configures |
+| --- | --- |
+| `spring.datasource.*` | The database the library stores its data in |
+| `spring.security.oauth2.resourceserver.jwt.*` | JWT validation, for example `issuer-uri` or `jwk-set-uri` |
 
 ## Core
 
-| Property | Default | Description | Page |
-| --- | --- | --- | --- |
-| `openelements.problem-details.enabled` | `true` | Render errors as RFC 9457 problem details | [Problem details](../core/problem-details.md) |
-| `openelements.problem-details.type-base` | `https://open-elements.com/problems/spring-services/` | Base URI for problem `type` values | [Problem details](../core/problem-details.md) |
-| `openelements.problem-details.include-instance` | `true` | Include the request path as `instance` | [Problem details](../core/problem-details.md) |
-| `openelements.info.sbom.enabled` | `true` | Read the CycloneDX SBOM at startup | [Application info](../core/application-info.md) |
-| `openelements.info.sbom.location` | empty (autodetect) | Location of the SBOM | [Application info](../core/application-info.md) |
-| `audit.retention-days` | `1460` | How long audit log entries are kept | [Audit log](../core/audit-log.md) |
-| `translation.api-url` | empty | Endpoint of the translation API | [Translation](../core/translation.md) |
-| `translation.api-key` | empty | API key for the translation API (secret) | [Translation](../core/translation.md) |
-| `translation.model` | empty | Model used for translation | [Translation](../core/translation.md) |
+### Problem details
 
-The core also relies on standard Spring Boot properties, most importantly `spring.datasource.*`
-and `spring.security.oauth2.resourceserver.jwt.*`. See [Security](../core/security.md).
+See [Problem details](../core/problem-details.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `openelements.problem-details.enabled` | `true` | Return errors as RFC 9457 problem details |
+| `openelements.problem-details.type-base` | `https://open-elements.com/problems/spring-services/` | Base URI for problem `type` values. Must be absolute and end with `/` |
+| `openelements.problem-details.include-instance` | `true` | Include the request path as `instance`. The query string is never included |
+
+### Application info
+
+See [Application info](../core/application-info.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `openelements.info.sbom.enabled` | `true` | Read the CycloneDX SBOM at startup |
+| `openelements.info.sbom.location` | empty (autodetect) | Resource location of the SBOM, for example `classpath:sbom.json` |
+
+### Audit log
+
+See [Audit log](../core/audit-log.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `audit.retention-days` | `1460` (about 4 years) | How many days audit log entries are kept |
+
+### Translation
+
+See [Translation](../core/translation.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `translation.api-url` | empty | Endpoint of the translation API |
+| `translation.api-key` | empty | API key for the translation API *(secret)* |
+| `translation.model` | empty | Model used for translation |
 
 ## Modules
 
-| Property | Default | Description | Page |
-| --- | --- | --- | --- |
-| `open-elements.slack.token` | none | Slack bot token (secret) | [Slack](../modules/slack.md) |
-| `open-elements.email.from` | none | Sender address | [Email](../modules/email.md) |
-| `open-elements.email.from-name` | none | Sender display name | [Email](../modules/email.md) |
-| `openelements.mcp.enabled` | `false` | Start the MCP server | [MCP](../modules/mcp.md) |
-| `openelements.mcp.server-name` | `MCP Server` | Name reported to MCP clients | [MCP](../modules/mcp.md) |
-| `openelements.mcp.server-version` | `0.0.0` | Version reported to MCP clients | [MCP](../modules/mcp.md) |
-| `openelements.mcp.default-page-size` | `20` | Default page size of list tools | [MCP](../modules/mcp.md) |
-| `openelements.mcp.max-page-size` | `50` | Largest page size a client may request | [MCP](../modules/mcp.md) |
-| `openelements.mcp.auth.api-key.enabled` | `true` | Accept API keys on the MCP endpoint | [MCP](../modules/mcp.md) |
-| `openelements.mcp.auth.oidc.enabled` | `false` | Reserved; currently has no effect | [MCP](../modules/mcp.md) |
-| `openelements.meilisearch.enabled` | `false` | Enable full-text search | [Search](../modules/search.md) |
-| `openelements.meilisearch.host` | none | Meilisearch URL, required when enabled | [Search](../modules/search.md) |
-| `openelements.meilisearch.master-key` | none | Meilisearch master key (secret) | [Search](../modules/search.md) |
-| `openelements.meilisearch.index-prefix` | empty | Prefix for all index names | [Search](../modules/search.md) |
-| `openelements.meilisearch.request-timeout` | `5s` | Bound but currently not applied to requests | [Search](../modules/search.md) |
-| `openelements.db-backup.enabled` | `false` | Enable the DB-backup client | [DB backup](../modules/db-backup.md) |
-| `openelements.db-backup.base-url` | none | Sidecar URL, required when enabled | [DB backup](../modules/db-backup.md) |
-| `openelements.db-backup.api-token` | none | Sidecar API token (secret) | [DB backup](../modules/db-backup.md) |
-| `openelements.db-backup.request-timeout` | `30s` | Bound but currently not applied to requests | [DB backup](../modules/db-backup.md) |
-| `openelements.scim.token` | none | Bearer token for SCIM clients (secret); setting it enables SCIM | [SCIM](../modules/scim.md) |
-| `openelements.storage.type` | none | `s3`, `file` or `memory`; setting it enables the object store | [Object storage](../modules/storage.md) |
-| `openelements.storage.s3.endpoint` | none | S3 endpoint, required for `s3` | [Object storage](../modules/storage.md) |
-| `openelements.storage.s3.region` | `us-east-1` | S3 region | [Object storage](../modules/storage.md) |
-| `openelements.storage.s3.bucket` | none | Bucket, required for `s3` | [Object storage](../modules/storage.md) |
-| `openelements.storage.s3.access-key` | none | Access key, required for `s3` (secret) | [Object storage](../modules/storage.md) |
-| `openelements.storage.s3.secret-key` | none | Secret key, required for `s3` (secret) | [Object storage](../modules/storage.md) |
-| `openelements.storage.file.root` | none | Root directory, required for `file` | [Object storage](../modules/storage.md) |
-| `openelements.altcha.enabled` | `false` | Enable bot protection | [Bot protection](../modules/altcha.md) |
-| `openelements.altcha.hmac-key` | none | Signing key, at least 32 characters, required when enabled (secret) | [Bot protection](../modules/altcha.md) |
-| `openelements.altcha.challenge-path` | `/api/altcha/challenge` | Path that serves challenges | [Bot protection](../modules/altcha.md) |
-| `openelements.altcha.expires` | `PT10M` | How long a challenge stays valid | [Bot protection](../modules/altcha.md) |
-| `openelements.altcha.cost` | `5000` | PBKDF2 iterations per attempt | [Bot protection](../modules/altcha.md) |
-| `openelements.altcha.key-prefix-length` | `2` | Key prefix length of the challenge | [Bot protection](../modules/altcha.md) |
+### Slack
 
-The email module also needs Spring Boot's mail properties (`spring.mail.host` and so on).
+See [Slack](../modules/slack.md).
 
-The tenant module has no properties of its own.
+| Property | Default | Description |
+| --- | --- | --- |
+| `open-elements.slack.token` | none | Slack bot token *(secret)* |
+
+### Email
+
+See [Email](../modules/email.md). Also needs Spring Boot's `spring.mail.*` properties; without
+`spring.mail.host`, sending fails.
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `open-elements.email.from` | none | Sender address |
+| `open-elements.email.from-name` | none | Sender display name |
+
+### MCP
+
+See [MCP](../modules/mcp.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `openelements.mcp.enabled` | `false` | Start the MCP server |
+| `openelements.mcp.server-name` | `MCP Server` | Name reported to MCP clients |
+| `openelements.mcp.server-version` | `0.0.0` | Version reported to MCP clients |
+| `openelements.mcp.default-page-size` | `20` | Page size of list tools when the client sends none |
+| `openelements.mcp.max-page-size` | `50` | Largest page size a client may request |
+| `openelements.mcp.auth.api-key.enabled` | `true` | Accept API keys on the MCP endpoint |
+| `openelements.mcp.auth.oidc.enabled` | `false` | Reserved; currently has no effect |
+
+### Search
+
+See [Search](../modules/search.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `openelements.meilisearch.enabled` | `false` | Turn on full-text search |
+| `openelements.meilisearch.host` | **required** when enabled | Meilisearch URL |
+| `openelements.meilisearch.master-key` | none | Meilisearch master key *(secret)* |
+| `openelements.meilisearch.index-prefix` | empty | Prefix added to every index name |
+| `openelements.meilisearch.request-timeout` | `5s` | Bound, but not yet applied to requests |
+
+### DB backup
+
+See [DB backup](../modules/db-backup.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `openelements.db-backup.enabled` | `false` | Turn on the DB backup client |
+| `openelements.db-backup.base-url` | **required** when enabled | URL of the backup sidecar |
+| `openelements.db-backup.api-token` | none | Sidecar API token *(secret)*. Needed for authenticated calls |
+| `openelements.db-backup.request-timeout` | `30s` | Bound, but not yet applied to requests |
+
+### SCIM
+
+See [SCIM](../modules/scim.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `openelements.scim.token` | none | Bearer token for SCIM clients *(secret)*. Setting it turns SCIM on |
+
+### Object storage
+
+See [Object storage](../modules/storage.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `openelements.storage.type` | none | `s3`, `file` or `memory`. Setting it turns the object store on |
+| `openelements.storage.s3.endpoint` | **required** for `s3` | S3 endpoint URL |
+| `openelements.storage.s3.region` | `us-east-1` | Region used to sign requests |
+| `openelements.storage.s3.bucket` | **required** for `s3` | Bucket that holds all objects |
+| `openelements.storage.s3.access-key` | **required** for `s3` | Access key *(secret)* |
+| `openelements.storage.s3.secret-key` | **required** for `s3` | Secret key *(secret)* |
+| `openelements.storage.file.root` | **required** for `file` | Root directory; created if missing |
+
+### Altcha (Bot protection)
+
+See [Bot protection](../modules/altcha.md).
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `openelements.altcha.enabled` | `false` | Turn on bot protection |
+| `openelements.altcha.hmac-key` | **required** when enabled | Signing key, at least 32 characters *(secret)* |
+| `openelements.altcha.challenge-path` | `/api/altcha/challenge` | Path that serves challenges |
+| `openelements.altcha.expires` | `PT10M` | How long a challenge stays valid |
+| `openelements.altcha.cost` | `5000` | PBKDF2 iterations per attempt |
+| `openelements.altcha.key-prefix-length` | `2` | Length of the required key prefix, in hex characters |
+
+### Tenant
+
+No properties. See [Multi-tenancy](../modules/tenant.md).

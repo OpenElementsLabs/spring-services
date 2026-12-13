@@ -10,8 +10,8 @@ Add `spring-services-all`, or `spring-services-core` plus the modules you need, 
 
 ## 2. Keep your application class as it is
 
-No `@Import`, `@EntityScan` or `@EnableJpaRepositories` is needed. The library registers its own
-package next to yours, so both your entities and repositories and the library's are found:
+You don't need `@Import`, `@EntityScan` or `@EnableJpaRepositories`. The library registers its own
+package to the ones Spring Boot scans, so your entities and repositories and the library's are found:
 
 ```java
 @SpringBootApplication
@@ -39,15 +39,39 @@ migrations**: the tables are created and changed by your own Flyway or Liquibase
 Incoming requests are authenticated as an OAuth2 resource server. Point Spring Security at your
 identity provider:
 
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/myapp
-spring.datasource.username=myapp
-spring.datasource.password=${DB_PASSWORD}
+=== "application.properties"
+    ```properties
+    spring.datasource.url=jdbc:postgresql://localhost:5432/myapp
+    spring.datasource.username=myapp
+    spring.datasource.password=${DB_PASSWORD}
 
-spring.security.oauth2.resourceserver.jwt.issuer-uri=https://auth.example.org/application/o/myapp/
-```
+    spring.security.oauth2.resourceserver.jwt.issuer-uri=https://auth.example.org/application/o/myapp/
+    ```
 
-See [Security](../core/security.md) for the filter chains and how roles are mapped.
+=== "application.yaml"
+    ```yaml
+    spring:
+        datasource:
+            url: jdbc:postgresql://localhost:5432/myapp 
+            username: myapp
+            password: ${DB_PASSWORD}
+        security:
+            oauth2:
+                resourceserver:
+                    jwt:
+                        issuer-uri: https://auth.example.org/application/o/myapp/
+    ```
+
+!!! warning "All endpoints require authentication by default"
+    Once the library is active, every request needs a valid JWT, including requests to your own
+    controllers. The exceptions are:
+
+    - `/api/health/**` and the Swagger UI / OpenAPI paths, which are public.
+    - `/api/external/**`, which accepts API keys instead of JWTs and allows read-only
+      requests (`GET`, `HEAD`, `OPTIONS`) only.
+
+
+See [Security](../core/security.md) for the filter chains and how JWT roles are mapped.
 
 ## 4. Use the services
 

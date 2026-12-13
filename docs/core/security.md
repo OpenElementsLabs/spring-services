@@ -14,7 +14,7 @@ authenticate against an external endpoint.
 | Order | Chain | Paths | Authentication | Allowed methods |
 | --- | --- | --- | --- | --- |
 | 1 | External API chain | `/api/external/**` | `X-API-Key` header only | `GET`, `HEAD`, `OPTIONS` |
-| 2 | Default chain | everything else | `Authorization: Bearer <jwt>` only | all |
+| 2 | Default chain | Everything else | `Authorization: Bearer <jwt>` only | All |
 
 On the default chain the following paths are open without authentication:
 
@@ -29,9 +29,15 @@ Every other request on the default chain must carry a valid JWT. On the external
 Both chains are stateless REST chains: CSRF protection is disabled. `@EnableMethodSecurity` is
 active, so `@PreAuthorize` and the `@Requires*` annotations below work on your beans.
 
-Optional modules register additional chains with `@Order(0)` for their own paths (for example
-`/scim/v2/**` in [SCIM](../modules/scim.md)). They take precedence over the two core chains only for
-the paths they match.
+Some optional modules register their own chain with `@Order(0)`, which takes precedence over the
+core chains for the paths it matches:
+
+| Module | Paths |
+| --- | --- |
+| [SCIM](../modules/scim.md) | `/scim/v2/**` |
+| [MCP](../modules/mcp.md) | the MCP endpoint |
+| [Altcha](../modules/altcha.md) | the challenge path (default `/api/altcha/challenge`) |
+
 
 API-key authentication is described in [API keys](api-keys.md). The rest of this page covers the JWT
 chain and the helpers around it.
@@ -44,13 +50,26 @@ The default chain uses Spring Security's OAuth2 resource server. The library doe
 key settings; your application must tell Spring Boot how to validate tokens, using the standard
 Spring Boot properties:
 
-```properties
-# Either: discover keys and validate the "iss" claim via OpenID Connect discovery
-spring.security.oauth2.resourceserver.jwt.issuer-uri=https://idp.example.com/application/o/my-app/
+=== "application.properties"
+    ```properties
+    # Either: discover keys and validate the "iss" claim via OpenID Connect discovery
+    spring.security.oauth2.resourceserver.jwt.issuer-uri=https://idp.example.com/application/o/my-app/
 
-# Or: point directly at the JWK set
-spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://idp.example.com/application/o/my-app/jwks/
-```
+    # Or: point directly at the JWK set
+    spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://idp.example.com/application/o/my-app/jwks/
+    ```
+=== "application.yaml"
+    ```yaml
+    # Either: discover keys and validate the "iss" claim via OpenID Connect discovery
+    spring:
+      security:
+        oauth2:
+          resourceserver:
+            jwt:
+              issuer-uri: https://idp.example.com/application/o/my-app/
+              # Or: point directly at the JWK set
+              jwk-set-uri: https://idp.example.com/application/o/my-app/jwks/
+    ```
 
 Alternatively, declare your own `JwtDecoder` bean. Without one of these, the application context
 fails to start because the default chain has no way to decode tokens.
@@ -59,7 +78,7 @@ fails to start because the default chain has no way to decode tokens.
 
 | Property | Default | Description |
 | --- | --- | --- |
-| `openelements.problem-details.enabled` | `true` | Renders `401` and `403` responses as RFC 9457 problem details. When `false`, a `401` is a plain JSON body and a `403` has an empty body. |
+| `openelements.problem-details.enabled` | `true` | Returns `401` and `403` responses as RFC 9457 problem details. When `false`, a `401` has a plain JSON body and a `403` has an empty body. |
 
 ## Roles
 
