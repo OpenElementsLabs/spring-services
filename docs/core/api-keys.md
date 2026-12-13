@@ -17,10 +17,11 @@ The header is evaluated only on the external API chain, which matches `/api/exte
 [Security](security.md#how-it-works)). On that chain:
 
 1. If the header is absent, the request continues unauthenticated and is rejected with `401`.
-2. If the header is present, the key is hashed with SHA-256 and looked up in the database.
-   - Unknown key: `401` with `WWW-Authenticate: ApiKey realm="external"`; the request stops.
-   - Known key: the request is authenticated with the single authority `ROLE_API_KEY`
-     (`Roles.ROLE_API_KEY`), and the matching `ApiKeyEntity` becomes the principal.
+2. If the header is present, even if empty, the key is hashed with SHA-256 and looked up in the
+   database.
+    - Unknown key: `401` with `WWW-Authenticate: ApiKey realm="external"`; the request stops.
+    - Known key: the request is authenticated with the single authority `ROLE_API_KEY`
+      (`Roles.ROLE_API_KEY`), and the matching `ApiKeyEntity` becomes the principal.
 3. The chain then allows only `GET`, `HEAD` and `OPTIONS`. Any other method is rejected with `403`,
    even with a valid key.
 
@@ -28,8 +29,9 @@ On every other path the `X-API-Key` header is ignored, and a JWT sent to `/api/e
 ignored as well. A request authenticated by API key can therefore never reach a JWT endpoint, and
 API keys can never write data through the external chain.
 
-The optional `spring-services-mcp` module also accepts the same API keys on its own `/mcp`
-endpoint, through a separate filter chain with its own rules.
+The optional [MCP](../modules/mcp.md) module also accepts the same API keys on `/mcp`, through a
+separate filter chain with its own rules. Set `openelements.mcp.auth.api-key.enabled=false` to turn
+that off.
 
 ### Key format and storage
 
