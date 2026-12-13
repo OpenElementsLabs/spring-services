@@ -2,3 +2,6 @@
 target
 .env
 .claude/settings.local.json
+
+# Zensical documentation build output
+site
