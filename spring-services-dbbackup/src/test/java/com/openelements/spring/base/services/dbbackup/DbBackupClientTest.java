@@ -142,6 +142,33 @@ class DbBackupClientTest {
     assertThat(info.backup().lastSuccessfulBackupAgeSeconds()).isEqualTo(3600L);
   }
 
+  @Test
+  @DisplayName(
+      "getInfo() maps a null lastSuccessfulBackupAgeSeconds to null — no successful backup has run yet.")
+  void getInfoMapsNullBackupAgeToNull() {
+    final String body =
+        """
+        {
+          "version": "1.2.3",
+          "pgDumpVersion": "17.2",
+          "retention": { "days": 7 },
+          "backupInterval": { "iso8601": "PT24H", "seconds": 86400 },
+          "backup": { "lastSuccessfulBackupAgeSeconds": null }
+        }
+        """;
+    wireMockServer.stubFor(
+        get(urlEqualTo("/info"))
+            .willReturn(
+                aResponse()
+                    .withStatus(200)
+                    .withHeader("Content-Type", "application/json")
+                    .withBody(body)));
+
+    final BackupServiceInfo info = client.getInfo();
+
+    assertThat(info.backup().lastSuccessfulBackupAgeSeconds()).isNull();
+  }
+
   /**
    * Verifies two things at once: HTTP {@code 202} maps to {@code alreadyRunning=false} with the
    * parsed queued {@link BackupJob}, and the request carried the configured bearer token — silently

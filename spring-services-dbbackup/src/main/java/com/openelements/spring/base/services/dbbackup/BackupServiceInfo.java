@@ -1,6 +1,7 @@
 package com.openelements.spring.base.services.dbbackup;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Service-level metadata returned by the sidecar's {@code GET /info} probe.
@@ -39,8 +40,9 @@ public record BackupServiceInfo(
   /**
    * Runtime status of the most recent backup.
    *
-   * @param lastSuccessfulBackupAgeSeconds age in seconds of the last successful backup
+   * @param lastSuccessfulBackupAgeSeconds age in seconds of the last successful backup, or {@code
+   *     null} if no backup has succeeded yet
    */
   @JsonIgnoreProperties(ignoreUnknown = true)
-  public record Backup(long lastSuccessfulBackupAgeSeconds) {}
+  public record Backup(@Nullable Long lastSuccessfulBackupAgeSeconds) {}
 }
