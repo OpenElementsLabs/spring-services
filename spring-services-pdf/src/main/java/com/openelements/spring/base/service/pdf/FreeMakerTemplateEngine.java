@@ -1,5 +1,6 @@
 package com.openelements.spring.base.service.pdf;
 
+import freemarker.cache.MultiTemplateLoader;
 import freemarker.cache.TemplateLoader;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
@@ -11,9 +12,18 @@ import java.util.Objects;
 import org.jspecify.annotations.NonNull;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
+import org.springframework.ui.freemarker.SpringTemplateLoader;
 
+/**
+ * Renders PDF templates written in FreeMarker into an XHTML string.
+ *
+ * <p>Templates are looked up by name, without file extension, in the locations configured in {@code
+ * openelements.pdf.template-locations}. The locations are searched in the configured order and the
+ * first match wins, so an application can override individual templates (for example from the file
+ * system) and fall back to others on the classpath.
+ */
 @Component
-public class FreeMakerTemplateEngine {
+final class FreeMakerTemplateEngine {
   private final Configuration configuration;
 
   FreeMakerTemplateEngine(
@@ -21,6 +31,16 @@ public class FreeMakerTemplateEngine {
     this.configuration = createConfiguration(props, resourceLoader);
   }
 
+  /**
+   * Renders a template with the given model.
+   *
+   * @param template name of the template relative to a template location, without extension, for
+   *     example {@code letters/confirmation} for {@code letters/confirmation.ftlx}
+   * @param model the values available in the template
+   * @param locale locale used for number, date and message formatting
+   * @return the rendered XHTML
+   * @throws PdfException if the template cannot be found, parsed or rendered
+   */
   public String process(
       @NonNull final String template,
       @NonNull final Map<String, Object> model,
@@ -40,12 +60,16 @@ public class FreeMakerTemplateEngine {
     }
   }
 
+  /** Creates the FreeMarker configuration. */
   private Configuration createConfiguration(
       @NonNull final PdfProperties props, @NonNull final ResourceLoader resourceLoader) {
-    final TemplateLoader templateLoader =
-        new SpringResourceTemplateLoader(resourceLoader, props.templateLocation());
+    final TemplateLoader[] templateLoaders =
+        props.templateLocations().stream()
+            .map(l -> new SpringTemplateLoader(resourceLoader, l))
+            .toArray(TemplateLoader[]::new);
+
     final Configuration configuration = new Configuration(Configuration.VERSION_2_3_34);
-    configuration.setTemplateLoader(templateLoader);
+    configuration.setTemplateLoader(new MultiTemplateLoader(templateLoaders));
     configuration.setDefaultEncoding("UTF-8");
     configuration.setLocalizedLookup(false);
     configuration.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);

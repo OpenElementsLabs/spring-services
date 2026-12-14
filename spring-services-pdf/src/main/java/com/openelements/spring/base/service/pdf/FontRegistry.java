@@ -16,7 +16,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 /**
- * Register font available to the PDF renderer and registers them with each new {@link
+ * Holds register font available to the PDF renderer and registers them with each new {@link
  * PdfRendererBuilder}.
  *
  * <p>Contains the bundled DejaVu Sans fonts, followed by the fonts configured in {@code
@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * makes the application fail to start.
  */
 @Component
-public final class FontRegistry {
+final class FontRegistry {
   private static final String BUNDLE_PATH = "META-INF/spring-services/pdf/fonts/";
   private static final List<FontDefinition> DEFAULT_BUNDLE =
       List.of(
@@ -41,7 +41,7 @@ public final class FontRegistry {
 
   private final Map<FontDefinition, byte[]> fonts;
 
-  public FontRegistry(final @NonNull PdfProperties props) {
+  FontRegistry(final @NonNull PdfProperties props) {
     final List<FontDefinition> defs = new ArrayList<>(DEFAULT_BUNDLE);
     defs.addAll(props.fonts());
 
@@ -71,7 +71,7 @@ public final class FontRegistry {
     final Resource res = def.path();
     if (!res.exists() || !res.isReadable()) {
       throw new IllegalStateException(
-          "Unable to load Font '" + def.family() + "' : " + res.getDescription());
+          "Cannot read PDF font '" + def.family() + "': " + res.getDescription());
     }
 
     try (InputStream in = res.getInputStream()) {

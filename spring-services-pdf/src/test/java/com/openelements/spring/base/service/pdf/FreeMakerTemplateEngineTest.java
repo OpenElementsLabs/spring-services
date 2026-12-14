@@ -17,7 +17,11 @@ public class FreeMakerTemplateEngineTest {
   void setUp() {
     final PdfProperties props =
         new PdfProperties(
-            Locale.ENGLISH, PdfConformance.PDF_A_3A, "classpath:templates/pdf", List.of());
+            Locale.ENGLISH,
+            PdfConformance.PDF_A_3A,
+            false,
+            List.of("classpath:templates/pdf"),
+            List.of());
     templateEngine = new FreeMakerTemplateEngine(props, new DefaultResourceLoader());
   }
 

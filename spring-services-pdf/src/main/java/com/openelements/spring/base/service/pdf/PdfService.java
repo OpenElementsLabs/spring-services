@@ -14,7 +14,7 @@ public class PdfService {
   private final PdfRenderer renderer;
   private final List<TemplateModelContributor> contributors;
 
-  public PdfService(
+  PdfService(
       final @NonNull FreeMakerTemplateEngine templateEngine,
       final @NonNull PdfRenderer renderer,
       final @NonNull List<TemplateModelContributor> contributors) {
@@ -40,10 +40,7 @@ public class PdfService {
     Objects.requireNonNull(model, "model must not be null");
     Objects.requireNonNull(outputStream, "outputStream must not be null");
 
-    for (TemplateModelContributor contributor : contributors) {
-      contributor.contribute(model);
-    }
-
+    contributors.forEach(contributor -> contributor.contribute(model));
     final String html = templateEngine.process(template, model, Locale.ENGLISH);
     renderer.render(html, outputStream);
   }

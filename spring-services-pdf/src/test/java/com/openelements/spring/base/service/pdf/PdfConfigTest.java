@@ -2,6 +2,7 @@ package com.openelements.spring.base.service.pdf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,8 +28,11 @@ public class PdfConfigTest {
 
           final PdfProperties props = context.getBean(PdfProperties.class);
           assertThat(props.defaultLocale()).isNotNull().isEqualTo(Locale.of("en"));
-          assertThat(props.templateLocation()).isNotNull().isEqualTo("classpath:templates/pdf/");
-          assertThat(props.conformance()).isNotNull().isEqualTo(PdfConformance.PDF_A_3A);
+          assertThat(props.templateLocations())
+              .isNotEmpty()
+              .hasSize(1)
+              .isEqualTo(List.of("classpath:templates/pdf/"));
+          assertThat(props.conformance()).isNotNull().isEqualTo(PdfConformance.PDF_A_2B);
           assertThat(props.fonts()).isNotNull().isEmpty();
         });
   }
@@ -38,8 +42,9 @@ public class PdfConfigTest {
     contextRunner
         .withPropertyValues(
             "openelements.pdf.default-locale=de_DE",
-            "openelements.pdf.template-location=file:templates/",
-            "openelements.pdf.conformance=pdf-a-2b",
+            "openelements.pdf.template-locations[0]=file:templates/",
+            "openelements.pdf.template-locations[1]=classpath:templates/",
+            "openelements.pdf.conformance=PDF_A_3A",
             "openelements.pdf.fonts[0].family=Acme Sans",
             "openelements.pdf.fonts[0].path=classpath:AcmeSans-Regular.ttf",
             "openelements.pdf.fonts[0].weight=400",
@@ -53,8 +58,12 @@ public class PdfConfigTest {
 
               final PdfProperties props = context.getBean(PdfProperties.class);
               assertThat(props.defaultLocale()).isNotNull().isEqualTo(Locale.of("de", "DE"));
-              assertThat(props.templateLocation()).isNotNull().isEqualTo("file:templates");
-              assertThat(props.conformance()).isNotNull().isEqualTo(PdfConformance.PDF_A_2B);
+              assertThat(props.templateLocations())
+                  .isNotEmpty()
+                  .hasSize(2)
+                  .isNotNull()
+                  .isEqualTo(List.of("file:templates/", "classpath:templates/"));
+              assertThat(props.conformance()).isNotNull().isEqualTo(PdfConformance.PDF_A_3A);
               assertThat(props.fonts()).isNotNull().hasSize(1);
 
               final FontDefinition font = props.fonts().getFirst();
