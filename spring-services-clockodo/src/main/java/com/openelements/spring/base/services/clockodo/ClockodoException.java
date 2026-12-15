@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class ClockodoException extends RuntimeException {
 
+  /** HTTP status Clockodo answered with, or {@code null} if there was no usable response. */
   private final @Nullable Integer statusCode;
 
   /**
