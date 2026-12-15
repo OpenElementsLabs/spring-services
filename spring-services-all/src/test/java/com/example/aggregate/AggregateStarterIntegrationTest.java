@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.openelements.spring.base.mcp.McpProperties;
 import com.openelements.spring.base.services.altcha.AltchaService;
+import com.openelements.spring.base.services.clockodo.ClockodoService;
 import com.openelements.spring.base.services.dbbackup.DbBackupClient;
 import com.openelements.spring.base.services.email.EmailService;
 import com.openelements.spring.base.services.scim.ScimUserService;
@@ -89,7 +90,7 @@ class AggregateStarterIntegrationTest {
 
   @Test
   @DisplayName(
-      "Search, DB backup, MCP, ALTCHA, SCIM and server events stay inactive without enabling properties")
+      "Search, DB backup, MCP, ALTCHA, SCIM, server events and Clockodo stay inactive without enabling properties")
   void optInFeaturesStayInactiveByDefault() {
     assertThat(context.getBeanNamesForType(MeilisearchClient.class))
         .as("search requires openelements.meilisearch.enabled=true")
@@ -108,6 +109,9 @@ class AggregateStarterIntegrationTest {
         .isEmpty();
     assertThat(context.getBeanNamesForType(ServerEventPublisher.class))
         .as("server events require openelements.server-events.enabled=true")
+        .isEmpty();
+    assertThat(context.getBeanNamesForType(ClockodoService.class))
+        .as("Clockodo requires open-elements.clockodo.enabled=true")
         .isEmpty();
   }
 }
