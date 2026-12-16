@@ -14,10 +14,10 @@
  *
  * The module is off by default. Set in {@link
  * com.openelements.spring.base.services.clockodo.ClockodoProperties} under the {@code
- * open-elements.clockodo} prefix:
+ * openelements.clockodo} prefix:
  *
  * <pre>{@code
- * open-elements:
+ * openelements:
  *   clockodo:
  *     enabled: true
  *     api-user: bot@example.com

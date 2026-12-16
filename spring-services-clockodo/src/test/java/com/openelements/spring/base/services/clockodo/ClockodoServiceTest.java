@@ -12,6 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.ServerSocket;
 import java.time.Instant;
 import java.util.List;
@@ -198,7 +199,7 @@ class ClockodoServiceTest {
 
   @Test
   @DisplayName(
-      "getEntries(since, until) sends the range in whole seconds as ISO 8601 UTC and maps the entries")
+      "getEntries(since, until) sends the range in whole seconds as ISO 8601 UTC and maps each entry type")
   void getEntriesSendsRangeAndMapsEntries() {
     wireMockServer.stubFor(
         get(urlPathEqualTo("/v2/entries"))
@@ -207,7 +208,7 @@ class ClockodoServiceTest {
             .willReturn(
                 okJson(
                     """
-                    {"paging": {"items_per_page": 1000, "current_page": 1, "count_pages": 1, "count_items": 2},
+                    {"paging": {"items_per_page": 1000, "current_page": 1, "count_pages": 1, "count_items": 3},
                      "filter": null,
                      "entries": [
                        {"id": 11, "type": 1, "customers_id": 7, "projects_id": 3, "services_id": 5,
@@ -215,7 +216,10 @@ class ClockodoServiceTest {
                         "time_until": "2026-12-01T10:30:00Z", "duration": 9000, "billable": 1},
                        {"id": 12, "type": 1, "customers_id": 7, "projects_id": null, "services_id": 5,
                         "users_id": 2, "text": null, "time_since": "2026-12-07T09:00:00Z",
-                        "time_until": null, "duration": null, "billable": -1}
+                        "time_until": null, "duration": null, "billable": -1},
+                       {"id": 15, "type": 2, "customers_id": 7, "projects_id": 3, "services_id": 5,
+                        "users_id": 2, "text": "Hosting flat fee", "time_since": "2026-12-03T16:00:00Z",
+                        "time_until": null, "lumpsum": 250.50, "billable": 1}
                      ]}
                     """)));
 
@@ -225,30 +229,38 @@ class ClockodoServiceTest {
 
     assertThat(entries)
         .containsExactly(
-            new Entry(
+            new TimeEntry(
                 11,
-                EntryType.TIME,
                 7,
                 3L,
-                5L,
+                5,
                 2,
                 "Login page",
                 Instant.parse("2026-12-01T08:00:00Z"),
                 Instant.parse("2026-12-01T10:30:00Z"),
                 9000L,
                 Billability.BILLABLE),
-            new Entry(
+            new TimeEntry(
                 12,
-                EntryType.TIME,
                 7,
                 null,
-                5L,
+                5,
                 2,
                 null,
                 Instant.parse("2026-12-07T09:00:00Z"),
                 null,
                 null,
-                Billability.NOT_AVAILABLE));
+                Billability.NOT_AVAILABLE),
+            new LumpSumValueEntry(
+                15,
+                7,
+                3L,
+                5,
+                2,
+                "Hosting flat fee",
+                Instant.parse("2026-12-03T16:00:00Z"),
+                new BigDecimal("250.50"),
+                Billability.BILLABLE));
   }
 
   @Test
@@ -276,12 +288,17 @@ class ClockodoServiceTest {
                     """)));
 
     assertThat(service.getEntry(13))
-        .hasValueSatisfying(
-            entry -> {
-              assertThat(entry.type()).isEqualTo(EntryType.LUMPSUM_SERVICE);
-              assertThat(entry.serviceId()).isNull();
-              assertThat(entry.billable()).isEqualTo(Billability.BILLED);
-            });
+        .contains(
+            new LumpSumServiceEntry(
+                13,
+                7,
+                null,
+                4,
+                2,
+                null,
+                Instant.parse("2026-12-02T12:00:00Z"),
+                new BigDecimal("2"),
+                Billability.BILLED));
   }
 
   @Test
@@ -392,7 +409,7 @@ class ClockodoServiceTest {
 
     assertThatThrownBy(() -> new ClockodoService(properties))
         .isInstanceOf(IllegalStateException.class)
-        .hasMessageContaining("open-elements.clockodo." + missing);
+        .hasMessageContaining("openelements.clockodo." + missing);
   }
 
   @Test

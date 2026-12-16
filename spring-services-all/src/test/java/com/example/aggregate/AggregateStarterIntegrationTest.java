@@ -111,7 +111,7 @@ class AggregateStarterIntegrationTest {
         .as("server events require openelements.server-events.enabled=true")
         .isEmpty();
     assertThat(context.getBeanNamesForType(ClockodoService.class))
-        .as("Clockodo requires open-elements.clockodo.enabled=true")
+        .as("Clockodo requires openelements.clockodo.enabled=true")
         .isEmpty();
   }
 }

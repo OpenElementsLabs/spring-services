@@ -14,8 +14,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
  * Activation tests for {@link ClockodoAutoConfiguration}.
  *
  * <p>The module is opt-in, so the interesting behaviour is that nothing happens without {@code
- * open-elements.clockodo.enabled=true} — in particular no start-up failure for missing credentials
- * — and that an enabled module without credentials refuses to start.
+ * openelements.clockodo.enabled=true} — in particular no start-up failure for missing credentials —
+ * and that an enabled module without credentials refuses to start.
  */
 @DisplayName("ClockodoAutoConfiguration")
 class ClockodoAutoConfigurationTest {
@@ -26,15 +26,15 @@ class ClockodoAutoConfigurationTest {
 
   private final ApplicationContextRunner enabled =
       runner.withPropertyValues(
-          "open-elements.clockodo.enabled=true",
-          "open-elements.clockodo.api-user=bot@example.com",
-          "open-elements.clockodo.api-key=secret-key",
-          "open-elements.clockodo.application-name=test-app",
-          "open-elements.clockodo.contact-email=dev@example.com");
+          "openelements.clockodo.enabled=true",
+          "openelements.clockodo.api-user=bot@example.com",
+          "openelements.clockodo.api-key=secret-key",
+          "openelements.clockodo.application-name=test-app",
+          "openelements.clockodo.contact-email=dev@example.com");
 
   @Test
   @DisplayName(
-      "Registers nothing and needs no credentials while open-elements.clockodo.enabled is unset")
+      "Registers nothing and needs no credentials while openelements.clockodo.enabled is unset")
   void inertByDefault() {
     runner.run(
         context ->
@@ -56,21 +56,21 @@ class ClockodoAutoConfigurationTest {
   }
 
   @Test
-  @DisplayName("Fails start-up when enabled without open-elements.clockodo.api-key")
+  @DisplayName("Fails start-up when enabled without openelements.clockodo.api-key")
   void doesNotStartWithoutApiKey() {
     runner
         .withPropertyValues(
-            "open-elements.clockodo.enabled=true",
-            "open-elements.clockodo.api-user=bot@example.com",
-            "open-elements.clockodo.application-name=test-app",
-            "open-elements.clockodo.contact-email=dev@example.com")
+            "openelements.clockodo.enabled=true",
+            "openelements.clockodo.api-user=bot@example.com",
+            "openelements.clockodo.application-name=test-app",
+            "openelements.clockodo.contact-email=dev@example.com")
         .run(
             context ->
                 assertThat(context)
                     .hasFailed()
                     .getFailure()
                     .rootCause()
-                    .hasMessageContaining("open-elements.clockodo.api-key"));
+                    .hasMessageContaining("openelements.clockodo.api-key"));
   }
 
   @Test

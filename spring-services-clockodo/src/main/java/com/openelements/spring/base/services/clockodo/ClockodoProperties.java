@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * Configuration of the Clockodo client, bound from the {@code open-elements.clockodo.*} namespace.
+ * Configuration of the Clockodo client, bound from the {@code openelements.clockodo.*} namespace.
  *
  * <p>Clockodo authenticates every request with the e-mail address of a Clockodo user and that
  * user's API key, and requires every integration to identify itself with an application name and a
@@ -24,7 +24,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param contactEmail e-mail address Clockodo can contact about the integration
  * @param baseUrl root of the Clockodo API, without a version segment; only changed for tests
  */
-@ConfigurationProperties(prefix = "open-elements.clockodo")
+@ConfigurationProperties(prefix = "openelements.clockodo")
 public record ClockodoProperties(
     @DefaultValue("false") boolean enabled,
     @Nullable String apiUser,
@@ -33,7 +33,7 @@ public record ClockodoProperties(
     @Nullable String contactEmail,
     @DefaultValue(ClockodoProperties.DEFAULT_BASE_URL) String baseUrl) {
 
-  /** The base URL when {@code open-elements.clockodo.base-url} is unset. */
+  /** The base URL when {@code openelements.clockodo.base-url} is unset. */
   public static final String DEFAULT_BASE_URL = "https://my.clockodo.com/api";
 
   /**

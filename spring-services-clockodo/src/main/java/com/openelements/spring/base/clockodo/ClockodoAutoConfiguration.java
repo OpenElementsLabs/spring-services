@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Bean;
  *
  * <p>Registered through this module's {@code
  * META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports}, but gated on
- * {@code open-elements.clockodo.enabled=true} rather than on classpath presence: the client cannot
+ * {@code openelements.clockodo.enabled=true} rather than on classpath presence: the client cannot
  * work without credentials, and self-activation would fail the start-up of every application that
  * consumes {@code spring-services-all} without configuring them.
  *
@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Bean;
  * {@link ClockodoService} with its own bean, for example a stub in its tests.
  */
 @AutoConfiguration
-@ConditionalOnProperty(prefix = "open-elements.clockodo", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "openelements.clockodo", name = "enabled", havingValue = "true")
 @EnableConfigurationProperties(ClockodoProperties.class)
 public class ClockodoAutoConfiguration {
 

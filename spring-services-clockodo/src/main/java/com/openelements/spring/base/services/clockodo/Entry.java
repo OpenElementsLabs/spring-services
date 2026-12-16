@@ -1,40 +1,77 @@
 package com.openelements.spring.base.services.clockodo;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An entry in Clockodo: either recorded working time or a lump sum, see {@link #type()}.
+ * An entry in Clockodo. Clockodo knows three kinds, told apart by its numeric {@code type} field,
+ * and each kind carries its own fields, so each is its own record:
  *
- * <p>Only the fields that all entry types share, plus service and duration, are mapped. Lump-sum
- * amounts are not part of this record.
+ * <ul>
+ *   <li>{@link TimeEntry} ({@code type} 1): recorded working time
+ *   <li>{@link LumpSumValueEntry} ({@code type} 2): a lump sum with a fixed amount
+ *   <li>{@link LumpSumServiceEntry} ({@code type} 3): a quantity of a lump-sum service
+ * </ul>
  *
- * @param id the Clockodo ID of the entry
- * @param type whether the entry records time or a lump sum
- * @param customerId the ID of the customer the entry is booked on
- * @param projectId the ID of the project the entry is booked on, or {@code null} if none
- * @param serviceId the ID of the {@link ServiceType}, or {@code null} for a lump-sum service entry,
- *     which references a lump-sum service instead
- * @param userId the ID of the Clockodo user the entry belongs to
- * @param text the description of the entry, or {@code null} if none is set
- * @param timeSince when the entry starts
- * @param timeUntil when the entry ends, or {@code null} while its clock is still running
- * @param durationSeconds the duration in seconds, or {@code null} while the clock is still running
- *     and for lump-sum entries
- * @param billable whether the entry is billable
+ * <p>This interface exposes the fields all three share; a {@code switch} over the records gives the
+ * rest. An entry of a type this client does not know fails as a {@link ClockodoException}.
  */
-@JsonIgnoreProperties(ignoreUnknown = true)
-public record Entry(
-    @JsonProperty("id") long id,
-    @JsonProperty("type") EntryType type,
-    @JsonProperty("customers_id") long customerId,
-    @JsonProperty("projects_id") @Nullable Long projectId,
-    @JsonProperty("services_id") @Nullable Long serviceId,
-    @JsonProperty("users_id") long userId,
-    @JsonProperty("text") @Nullable String text,
-    @JsonProperty("time_since") Instant timeSince,
-    @JsonProperty("time_until") @Nullable Instant timeUntil,
-    @JsonProperty("duration") @Nullable Long durationSeconds,
-    @JsonProperty("billable") Billability billable) {}
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
+@JsonSubTypes({
+  @JsonSubTypes.Type(value = TimeEntry.class, name = "1"),
+  @JsonSubTypes.Type(value = LumpSumValueEntry.class, name = "2"),
+  @JsonSubTypes.Type(value = LumpSumServiceEntry.class, name = "3")
+})
+public sealed interface Entry permits TimeEntry, LumpSumValueEntry, LumpSumServiceEntry {
+
+  /**
+   * Returns the Clockodo ID of the entry.
+   *
+   * @return the ID
+   */
+  long id();
+
+  /**
+   * Returns the ID of the customer the entry is booked on.
+   *
+   * @return the customer ID
+   */
+  long customerId();
+
+  /**
+   * Returns the ID of the project the entry is booked on.
+   *
+   * @return the project ID, or {@code null} if the entry has no project
+   */
+  @Nullable Long projectId();
+
+  /**
+   * Returns the ID of the Clockodo user the entry belongs to.
+   *
+   * @return the user ID
+   */
+  long userId();
+
+  /**
+   * Returns the description of the entry.
+   *
+   * @return the description, or {@code null} if none is set
+   */
+  @Nullable String text();
+
+  /**
+   * Returns when the entry starts; for a lump sum, the time it is booked on.
+   *
+   * @return the start
+   */
+  Instant timeSince();
+
+  /**
+   * Returns whether the entry is billable.
+   *
+   * @return the billability
+   */
+  Billability billable();
+}

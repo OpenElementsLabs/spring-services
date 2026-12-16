@@ -284,7 +284,7 @@ public class ClockodoService {
   private static String required(final @Nullable String value, final String property) {
     if (value == null || value.isBlank()) {
       throw new IllegalStateException(
-          "open-elements.clockodo." + property + " must be set when Clockodo is enabled");
+          "openelements.clockodo." + property + " must be set when Clockodo is enabled");
     }
     return value;
   }
