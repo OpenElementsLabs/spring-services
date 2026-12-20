@@ -41,8 +41,8 @@ import tools.jackson.databind.ObjectMapper;
  * <p>Ordered at {@link Ordered#LOWEST_PRECEDENCE}, so any application {@code @ControllerAdvice}
  * wins. An application advice that handles one of the exceptions below — {@code
  * MethodArgumentNotValidException}, say — has the <em>same</em> order by default, and which of two
- * equally ordered advices wins depends on bean registration order, which is not a contract.
- * Such an advice must therefore carry an explicit {@code @Order}.
+ * equally ordered advices wins depends on bean registration order, which is not a contract. Such an
+ * advice must therefore carry an explicit {@code @Order}.
  *
  * <h2>What it maps</h2>
  *
@@ -65,8 +65,8 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>Failures on the request <em>body</em> become {@code errors} entries with a JSON pointer.
  * Failures on query, path and header parameters are described in {@code detail} instead, because a
- * pointer addresses a location in a JSON document and a parameter has none. A request that gets both
- * wrong is a {@code validation-failed} carrying the body's {@code errors} and the parameters'
+ * pointer addresses a location in a JSON document and a parameter has none. A request that gets
+ * both wrong is a {@code validation-failed} carrying the body's {@code errors} and the parameters'
  * sentences:
  *
  * <table border="1">
@@ -80,9 +80,9 @@ import tools.jackson.databind.ObjectMapper;
  * <h2>What never reaches the client</h2>
  *
  * <p>No rejected value, no Jackson parser message and no class name. Spring's own detail for a type
- * mismatch is {@code Failed to convert 'size' with value: 'jane@example.com'}; this handler replaces
- * it. For the exceptions it does not override, Spring's detail is kept — those messages name the
- * offending header or method, not the payload.
+ * mismatch is {@code Failed to convert 'size' with value: 'jane@example.com'}; this handler
+ * replaces it. For the exceptions it does not override, Spring's detail is kept — those messages
+ * name the offending header or method, not the payload.
  */
 @RestControllerAdvice
 @Order(Ordered.LOWEST_PRECEDENCE)
@@ -113,8 +113,7 @@ public class ProblemDetailsExceptionHandler extends ResponseEntityExceptionHandl
       final HttpHeaders headers,
       final HttpStatusCode status,
       final WebRequest request) {
-    final ProblemDetail problem =
-        problem(StandardProblemType.VALIDATION_FAILED, null, request);
+    final ProblemDetail problem = problem(StandardProblemType.VALIDATION_FAILED, null, request);
     problem.setProperty(ProblemMembers.ERRORS, bodyErrors.from(ex.getBindingResult()));
     return handleExceptionInternal(ex, problem, headers, status, request);
   }
@@ -134,7 +133,8 @@ public class ProblemDetailsExceptionHandler extends ResponseEntityExceptionHandl
 
     for (final ParameterValidationResult result : ex.getParameterValidationResults()) {
       if (isRequestBody(result.getMethodParameter())
-          && result instanceof org.springframework.validation.method.ParameterErrors parameterErrors) {
+          && result
+              instanceof org.springframework.validation.method.ParameterErrors parameterErrors) {
         errors.addAll(bodyErrors.from(parameterErrors));
       } else {
         parameterSentences.addAll(sentencesFor(result));
@@ -143,7 +143,9 @@ public class ProblemDetailsExceptionHandler extends ResponseEntityExceptionHandl
 
     final String detail = ParameterMessages.join(parameterSentences);
     final ProblemType type =
-        errors.isEmpty() ? StandardProblemType.INVALID_PARAMETER : StandardProblemType.VALIDATION_FAILED;
+        errors.isEmpty()
+            ? StandardProblemType.INVALID_PARAMETER
+            : StandardProblemType.VALIDATION_FAILED;
     final ProblemDetail problem = problem(type, detail, request);
     if (!errors.isEmpty()) {
       problem.setProperty(ProblemMembers.ERRORS, List.copyOf(errors));
@@ -151,7 +153,8 @@ public class ProblemDetailsExceptionHandler extends ResponseEntityExceptionHandl
     return handleExceptionInternal(ex, problem, headers, status, request);
   }
 
-  // --- malformed and unusable input ---------------------------------------------------------------
+  // --- malformed and unusable input
+  // ---------------------------------------------------------------
 
   @Override
   protected ResponseEntity<Object> handleHttpMessageNotReadable(
@@ -239,9 +242,9 @@ public class ProblemDetailsExceptionHandler extends ResponseEntityExceptionHandl
    * Converts the body of every standard MVC exception into a problem.
    *
    * <p>The base class has already decided the status and the response headers — {@code Allow} on a
-   * {@code 405}, {@code Accept} on a {@code 415} — and those are kept. Only the body is replaced, by
-   * the problem for that status, carrying Spring's own detail when it has one. Spring's details for
-   * these exceptions name the method, the media type or the header, never the payload.
+   * {@code 405}, {@code Accept} on a {@code 415} — and those are kept. Only the body is replaced,
+   * by the problem for that status, carrying Spring's own detail when it has one. Spring's details
+   * for these exceptions name the method, the media type or the header, never the payload.
    *
    * <p>The overrides above pass their own {@link ProblemDetail} as {@code body}; it is used as is.
    *
@@ -277,7 +280,8 @@ public class ProblemDetailsExceptionHandler extends ResponseEntityExceptionHandl
    */
   private ProblemDetail asProblem(
       final Exception ex, final HttpStatusCode statusCode, final WebRequest request) {
-    final String detail = ex instanceof ErrorResponse errorResponse ? errorResponse.getBody().getDetail() : null;
+    final String detail =
+        ex instanceof ErrorResponse errorResponse ? errorResponse.getBody().getDetail() : null;
     return problem(StandardProblemType.forStatus(statusCode.value()), detail, request);
   }
 
@@ -309,7 +313,8 @@ public class ProblemDetailsExceptionHandler extends ResponseEntityExceptionHandl
             : null;
     if (servletRequest == null) {
       throw new IllegalStateException(
-          "ProblemDetailsExceptionHandler requires a servlet request but got " + request.getClass());
+          "ProblemDetailsExceptionHandler requires a servlet request but got "
+              + request.getClass());
     }
     return servletRequest;
   }

@@ -20,24 +20,24 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
  * <h2>What is tested</h2>
  *
  * <p>The mapping from a JWT's {@code roles} claim onto Spring Security {@code GrantedAuthority}
- * objects: each entry in the claim becomes a {@code ROLE_<value>} authority, the claim's absence
- * or emptiness yields no role authorities, and the default scope-to-authority conversion
- * ({@code SCOPE_<scope>}) is preserved alongside the role mapping. These properties are what
- * {@code @PreAuthorize("hasRole('ADMIN')")} and {@code hasAuthority('SCOPE_openid')} depend on,
- * so any drift here silently widens or breaks authorization.
+ * objects: each entry in the claim becomes a {@code ROLE_<value>} authority, the claim's absence or
+ * emptiness yields no role authorities, and the default scope-to-authority conversion ({@code
+ * SCOPE_<scope>}) is preserved alongside the role mapping. These properties are what
+ * {@code @PreAuthorize("hasRole('ADMIN')")} and {@code hasAuthority('SCOPE_openid')} depend on, so
+ * any drift here silently widens or breaks authorization.
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5 unit tests, no Spring context. The {@link JwtAuthenticationConverter} is
- * pulled directly off a real {@link SecurityConfig} instance and exercised against
- * hand-constructed {@link Jwt} instances built via {@code Jwt.withTokenValue(...)} — the
- * production converter is invoked verbatim.
+ * <p>Pure JUnit 5 unit tests, no Spring context. The {@link JwtAuthenticationConverter} is pulled
+ * directly off a real {@link SecurityConfig} instance and exercised against hand-constructed {@link
+ * Jwt} instances built via {@code Jwt.withTokenValue(...)} — the production converter is invoked
+ * verbatim.
  *
- * <p><b>Mock-Audit.</b> One mock: {@link ApiKeyDataService} is mocked because the
- * {@link SecurityConfig} constructor requires it but the role-mapping path under test never
- * touches it. A real {@code ApiKeyDataService} would pull in a {@code JpaRepository} and a
- * datasource for no added coverage. The mock has no stubbed methods — it serves only as a
- * non-null constructor argument.
+ * <p><b>Mock-Audit.</b> One mock: {@link ApiKeyDataService} is mocked because the {@link
+ * SecurityConfig} constructor requires it but the role-mapping path under test never touches it. A
+ * real {@code ApiKeyDataService} would pull in a {@code JpaRepository} and a datasource for no
+ * added coverage. The mock has no stubbed methods — it serves only as a non-null constructor
+ * argument.
  */
 @DisplayName("SecurityConfig JWT Role Mapping")
 class SecurityConfigRoleTest {
@@ -73,7 +73,8 @@ class SecurityConfigRoleTest {
    * roles} claim containing {@code IT-ADMIN} still yields exactly {@code ROLE_IT-ADMIN}.
    */
   @Test
-  @DisplayName("The JWT converter builds authorities from the prefix constant — IT-ADMIN yields the identical ROLE_IT-ADMIN.")
+  @DisplayName(
+      "The JWT converter builds authorities from the prefix constant — IT-ADMIN yields the identical ROLE_IT-ADMIN.")
   void rolesClaimMappedViaPrefixConstant() {
     final var auth = jwtAuthenticationConverter.convert(buildJwt(List.of("IT-ADMIN")));
     final Set<String> authorities = authorityStrings(auth.getAuthorities());
@@ -89,7 +90,8 @@ class SecurityConfigRoleTest {
   }
 
   @Test
-  @DisplayName("A JWT without a roles claim produces zero ROLE_ authorities — no default role is granted.")
+  @DisplayName(
+      "A JWT without a roles claim produces zero ROLE_ authorities — no default role is granted.")
   void missingRolesClaimNoAuthorities() {
     final var auth = jwtAuthenticationConverter.convert(buildJwt(null));
     final Set<String> authorities = authorityStrings(auth.getAuthorities());
@@ -97,7 +99,8 @@ class SecurityConfigRoleTest {
   }
 
   @Test
-  @DisplayName("An empty roles array produces zero ROLE_ authorities — empty array is treated like a missing claim.")
+  @DisplayName(
+      "An empty roles array produces zero ROLE_ authorities — empty array is treated like a missing claim.")
   void emptyRolesNoAuthorities() {
     final var auth = jwtAuthenticationConverter.convert(buildJwt(List.of()));
     final Set<String> authorities = authorityStrings(auth.getAuthorities());
@@ -105,14 +108,15 @@ class SecurityConfigRoleTest {
   }
 
   /**
-   * The custom role-mapping does not replace the default {@code scope}-based authority
-   * extraction — both run, so a JWT with {@code scope="openid profile"} and {@code roles=[ADMIN]}
-   * yields {@code SCOPE_openid}, {@code SCOPE_profile}, and {@code ROLE_ADMIN} side-by-side.
-   * Pins this so that switching to a role-only converter would break {@code hasAuthority('SCOPE_*')}
-   * checks elsewhere.
+   * The custom role-mapping does not replace the default {@code scope}-based authority extraction —
+   * both run, so a JWT with {@code scope="openid profile"} and {@code roles=[ADMIN]} yields {@code
+   * SCOPE_openid}, {@code SCOPE_profile}, and {@code ROLE_ADMIN} side-by-side. Pins this so that
+   * switching to a role-only converter would break {@code hasAuthority('SCOPE_*')} checks
+   * elsewhere.
    */
   @Test
-  @DisplayName("Scope-based authorities (SCOPE_*) and role-based authorities (ROLE_*) coexist on the same JWT.")
+  @DisplayName(
+      "Scope-based authorities (SCOPE_*) and role-based authorities (ROLE_*) coexist on the same JWT.")
   void scopeAuthoritiesPreserved() {
     final Jwt jwt =
         Jwt.withTokenValue("mock-token")

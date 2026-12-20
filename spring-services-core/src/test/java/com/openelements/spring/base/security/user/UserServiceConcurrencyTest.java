@@ -31,10 +31,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
@@ -50,42 +50,42 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  *   <li><b>Same-{@code sub} race recovery.</b> Ten simultaneous first-logins for the identical
  *       {@code sub} must produce exactly one row; the nine losing inserts must be caught and
  *       transparently recovered into a re-fetch. This exercises the {@link UserProvisioner}'s
- *       {@code REQUIRES_NEW} + {@code saveAndFlush} contract and the catch-and-refetch logic
- *       in {@code UserService}.
- *   <li><b>Different-{@code sub} non-blocking.</b> Ten simultaneous first-logins for ten
- *       distinct {@code sub} values must not serialise on a JVM monitor — confirmed by
- *       comparing wall-clock against a single-threaded baseline. Guards against re-introduction
- *       of {@code synchronized} (the pre-spec-011 anti-pattern).
- *   <li><b>Drift sync atomicity.</b> An existing user whose {@code name}, {@code email} and
- *       {@code avatarUrl} all changed at once must be flushed in a single save — Postgres-level
+ *       {@code REQUIRES_NEW} + {@code saveAndFlush} contract and the catch-and-refetch logic in
+ *       {@code UserService}.
+ *   <li><b>Different-{@code sub} non-blocking.</b> Ten simultaneous first-logins for ten distinct
+ *       {@code sub} values must not serialise on a JVM monitor — confirmed by comparing wall-clock
+ *       against a single-threaded baseline. Guards against re-introduction of {@code synchronized}
+ *       (the pre-spec-011 anti-pattern).
+ *   <li><b>Drift sync atomicity.</b> An existing user whose {@code name}, {@code email} and {@code
+ *       avatarUrl} all changed at once must be flushed in a single save — Postgres-level
  *       confirmation of the unit-test claim.
  * </ol>
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * spins up a real Postgres via Testcontainers. The integration footprint is intentional: the
- * race-recovery contract depends on Postgres's unique-index locking behaviour, which no
- * in-memory database faithfully reproduces.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} spins
+ * up a real Postgres via Testcontainers. The integration footprint is intentional: the
+ * race-recovery contract depends on Postgres's unique-index locking behaviour, which no in-memory
+ * database faithfully reproduces.
  *
  * <p><b>Mock surface and justification.</b> {@link
  * com.openelements.spring.base.security.AuthService} is the single {@code @MockitoBean} — it would
- * otherwise require a Spring Security {@code SecurityContextHolder} populated by the filter
- * chain, which the tests deliberately bypass to drive {@code getCurrentUserEntity()} directly
- * on background threads. Per-thread {@code UserInformation} dispatch is implemented with a
+ * otherwise require a Spring Security {@code SecurityContextHolder} populated by the filter chain,
+ * which the tests deliberately bypass to drive {@code getCurrentUserEntity()} directly on
+ * background threads. Per-thread {@code UserInformation} dispatch is implemented with a
  * thread-local {@link java.util.concurrent.ConcurrentHashMap} consulted from the Mockito {@code
- * thenAnswer} lambda. The repository, {@link UserService}, and {@link UserProvisioner} are
- * real beans backed by real Postgres — no mocking of the components under test.
+ * thenAnswer} lambda. The repository, {@link UserService}, and {@link UserProvisioner} are real
+ * beans backed by real Postgres — no mocking of the components under test.
  *
- * <p>The HikariCP pool is sized to 30 in {@code application-testcontainers.properties} so that
- * 10 concurrent {@code REQUIRES_NEW} provisioning attempts (2 connections per thread =
- * suspended outer + active inner) do not deadlock the pool.
+ * <p>The HikariCP pool is sized to 30 in {@code application-testcontainers.properties} so that 10
+ * concurrent {@code REQUIRES_NEW} provisioning attempts (2 connections per thread = suspended outer
+ * + active inner) do not deadlock the pool.
  *
  * <p><b>Load-independent.</b> The different-{@code sub} non-blocking test no longer compares
- * wall-clock times. It proves concurrency directly with a {@link CyclicBarrier} that can only
- * trip when every thread is inside {@code getCurrentUserEntity()} at once, so it passes or fails
- * on the actual concurrency property regardless of CI load. The only timeouts are correctness
- * guards against serialisation, not performance thresholds.
+ * wall-clock times. It proves concurrency directly with a {@link CyclicBarrier} that can only trip
+ * when every thread is inside {@code getCurrentUserEntity()} at once, so it passes or fails on the
+ * actual concurrency property regardless of CI load. The only timeouts are correctness guards
+ * against serialisation, not performance thresholds.
  */
 @SpringBootTest(classes = TestApplication.class)
 @Import(PostgresTestConfiguration.class)
@@ -115,12 +115,12 @@ class UserServiceConcurrencyTest {
   }
 
   /**
-   * Spawns 10 threads that simultaneously call {@code getCurrentUserEntity()} with the same
-   * JWT {@code sub}. All ten threads are held on a {@link java.util.concurrent.CountDownLatch}
-   * to maximise the race window. Postgres's unique index serialises the inserts; nine attempts
-   * fail with {@code DataIntegrityViolationException}; {@code UserService} catches and re-fetches.
-   * The assertion is twofold: every thread observes the same {@code UserEntity.id}, and the
-   * database holds exactly one row for the shared {@code sub}.
+   * Spawns 10 threads that simultaneously call {@code getCurrentUserEntity()} with the same JWT
+   * {@code sub}. All ten threads are held on a {@link java.util.concurrent.CountDownLatch} to
+   * maximise the race window. Postgres's unique index serialises the inserts; nine attempts fail
+   * with {@code DataIntegrityViolationException}; {@code UserService} catches and re-fetches. The
+   * assertion is twofold: every thread observes the same {@code UserEntity.id}, and the database
+   * holds exactly one row for the shared {@code sub}.
    */
   @Test
   @DisplayName(
@@ -130,8 +130,7 @@ class UserServiceConcurrencyTest {
   void concurrentFirstLoginsForSameSubProduceOneRow() throws Exception {
     final String sharedSub = "auth0|concurrent-same";
     final UserInformation info =
-        new UserInformation(
-            sharedSub, "Same User", "same@example.com", null, sharedSub, sharedSub);
+        new UserInformation(sharedSub, "Same User", "same@example.com", null, sharedSub, sharedSub);
     when(authService.getUserInformation()).thenReturn(Optional.of(info));
 
     final int threadCount = 10;
@@ -154,9 +153,7 @@ class UserServiceConcurrencyTest {
         observedIds.add(f.get(30, TimeUnit.SECONDS));
       }
 
-      assertThat(observedIds)
-          .as("all threads must observe the same UserEntity.id")
-          .hasSize(1);
+      assertThat(observedIds).as("all threads must observe the same UserEntity.id").hasSize(1);
 
       final long persistedRowsForSub =
           userRepository.findAll().stream().filter(u -> sharedSub.equals(u.getSub())).count();
@@ -181,14 +178,14 @@ class UserServiceConcurrencyTest {
    *   <li>If the method is <b>not</b> serialised (the correct state), all threads enter
    *       concurrently, all reach the barrier, it trips immediately, and each proceeds to create
    *       its own row.
-   *   <li>If the method were {@code synchronized} again, only one thread could be inside at a
-   *       time; the other nine would block on the monitor and never reach the barrier, so the
-   *       barrier would time out — surfacing as a {@link java.util.concurrent.TimeoutException}
-   *       and failing the test.
+   *   <li>If the method were {@code synchronized} again, only one thread could be inside at a time;
+   *       the other nine would block on the monitor and never reach the barrier, so the barrier
+   *       would time out — surfacing as a {@link java.util.concurrent.TimeoutException} and failing
+   *       the test.
    * </ul>
    *
-   * <p>The only timeouts involved are correctness guards against a deadlock-like serialisation,
-   * not performance ratios, so the test is immune to CI load — it passes or fails on the actual
+   * <p>The only timeouts involved are correctness guards against a deadlock-like serialisation, not
+   * performance ratios, so the test is immune to CI load — it passes or fails on the actual
    * concurrency property, deterministically.
    *
    * <p>Per-thread {@code UserInformation} is dispatched via a {@link ConcurrentHashMap} keyed by
@@ -264,8 +261,7 @@ class UserServiceConcurrencyTest {
     final String sub = "auth0|drift-tx";
     when(authService.getUserInformation())
         .thenReturn(
-            Optional.of(
-                new UserInformation(sub, "Original", "orig@example.com", null, sub, sub)));
+            Optional.of(new UserInformation(sub, "Original", "orig@example.com", null, sub, sub)));
     final UserEntity created = userService.getCurrentUserEntity();
     assertThat(created.getName()).isEqualTo("Original");
 

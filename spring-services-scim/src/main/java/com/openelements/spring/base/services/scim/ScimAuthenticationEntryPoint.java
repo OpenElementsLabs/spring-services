@@ -13,10 +13,10 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * SCIM-shaped authentication entry point: renders a {@code 401 Unauthorized} with an
- * {@code application/scim+json} {@link ScimError} envelope and a {@code WWW-Authenticate: Bearer}
- * header when a {@code /scim/v2/**} request is unauthenticated. Keeps the SCIM error surface
- * consistent with RFC 7644 rather than leaking the default Spring Security HTML/JSON body.
+ * SCIM-shaped authentication entry point: renders a {@code 401 Unauthorized} with an {@code
+ * application/scim+json} {@link ScimError} envelope and a {@code WWW-Authenticate: Bearer} header
+ * when a {@code /scim/v2/**} request is unauthenticated. Keeps the SCIM error surface consistent
+ * with RFC 7644 rather than leaking the default Spring Security HTML/JSON body.
  */
 @Component
 public class ScimAuthenticationEntryPoint implements AuthenticationEntryPoint {

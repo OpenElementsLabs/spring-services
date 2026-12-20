@@ -33,17 +33,16 @@ import org.mockito.ArgumentCaptor;
  * <p>Four concerns of the listener:
  *
  * <ol>
- *   <li><b>Action mapping.</b> Create / update / delete events produce {@link AuditAction#INSERT}
- *       / {@code UPDATE} / {@code DELETE} entries respectively, attributed to the authenticated
- *       user looked up by {@code sub}.
+ *   <li><b>Action mapping.</b> Create / update / delete events produce {@link AuditAction#INSERT} /
+ *       {@code UPDATE} / {@code DELETE} entries respectively, attributed to the authenticated user
+ *       looked up by {@code sub}.
  *   <li><b>System-user fallback.</b> Whenever the listener cannot resolve a "real" user — no
- *       authentication, non-JWT principal (API key), blank/null user name, or a JWT subject with
- *       no local row — the entry is attributed to {@link SystemUser} instead of being dropped.
- *       Audit must not have gaps.
+ *       authentication, non-JWT principal (API key), blank/null user name, or a JWT subject with no
+ *       local row — the entry is attributed to {@link SystemUser} instead of being dropped. Audit
+ *       must not have gaps.
  *   <li><b>Recursion prevention &amp; failure swallowing.</b> Events for {@link AuditLogDto} are
- *       ignored (otherwise writing an audit entry would itself trigger one), and an exception
- *       from the data service is swallowed so a downed audit DB cannot bring down the request
- *       path.
+ *       ignored (otherwise writing an audit entry would itself trigger one), and an exception from
+ *       the data service is swallowed so a downed audit DB cannot bring down the request path.
  *   <li><b>Display-name resolution via {@link NameSupplier}.</b> A correctly annotated zero-arg
  *       String-returning method supplies the human-readable name; missing, multi-arg, or
  *       wrong-return-type annotated methods fall back to the literal {@code "UNKNOWN"}.
@@ -51,23 +50,22 @@ import org.mockito.ArgumentCaptor;
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5 with Mockito and AssertJ. No Spring context. Domain payloads are tiny
- * local records ({@code TestData}, {@code NamedData}, {@code BadlyNamedData}) implementing
- * {@link WithId}.
+ * <p>Pure JUnit 5 with Mockito and AssertJ. No Spring context. Domain payloads are tiny local
+ * records ({@code TestData}, {@code NamedData}, {@code BadlyNamedData}) implementing {@link
+ * WithId}.
  *
  * <p><b>Mock-Audit.</b> Three mocks, each justified:
  *
  * <ul>
  *   <li>{@code AuditLogDataService} — the listener's job IS to delegate to it with the right
- *       arguments; the {@code verify(...)}-with-captor pattern is the entire test contract.
- *       Using a real instance would require a database and would shift coverage away from the
- *       listener decisions onto persistence concerns already covered by {@link
- *       AuditLogIntegrationTest}.
+ *       arguments; the {@code verify(...)}-with-captor pattern is the entire test contract. Using a
+ *       real instance would require a database and would shift coverage away from the listener
+ *       decisions onto persistence concerns already covered by {@link AuditLogIntegrationTest}.
  *   <li>{@code AuthService} — real {@code AuthService} reads from {@link
- *       org.springframework.security.core.context.SecurityContextHolder}; reconstructing that
- *       here would require Spring Security plumbing that adds no listener coverage.
- *   <li>{@code UserRepository} — stubbing {@code findBySub} and {@code getReferenceById} lets
- *       the tests exercise both "user resolved" and "user missing" branches without persistence.
+ *       org.springframework.security.core.context.SecurityContextHolder}; reconstructing that here
+ *       would require Spring Security plumbing that adds no listener coverage.
+ *   <li>{@code UserRepository} — stubbing {@code findBySub} and {@code getReferenceById} lets the
+ *       tests exercise both "user resolved" and "user missing" branches without persistence.
  * </ul>
  */
 @DisplayName("AuditLogEventListener")
@@ -117,7 +115,8 @@ class AuditLogEventListenerTest {
   }
 
   @Test
-  @DisplayName("OnObjectUpdate produces an UPDATE audit entry attributed to the authenticated user.")
+  @DisplayName(
+      "OnObjectUpdate produces an UPDATE audit entry attributed to the authenticated user.")
   void shouldRecordUpdateEntry() {
     final TestData data = new TestData(UUID.randomUUID(), "x");
     when(authService.getUserInformation()).thenReturn(userNamed("bob-sub", "bob"));
@@ -267,9 +266,9 @@ class AuditLogEventListenerTest {
 
   /**
    * Defensive contract: writing the audit entry must never propagate an exception back to the
-   * domain transaction that triggered the event — an audit-DB outage cannot be allowed to take
-   * down the request path. Verified by asserting the listener still completed normally and the
-   * data service was actually invoked.
+   * domain transaction that triggered the event — an audit-DB outage cannot be allowed to take down
+   * the request path. Verified by asserting the listener still completed normally and the data
+   * service was actually invoked.
    */
   @Test
   @DisplayName(
@@ -292,9 +291,8 @@ class AuditLogEventListenerTest {
   }
 
   /**
-   * Pins the recursion guard: an {@code OnObjectCreate&lt;AuditLogDto&gt;} must NOT trigger
-   * another {@code createEntry} — otherwise every audit write would loop forever and saturate
-   * the database.
+   * Pins the recursion guard: an {@code OnObjectCreate&lt;AuditLogDto&gt;} must NOT trigger another
+   * {@code createEntry} — otherwise every audit write would loop forever and saturate the database.
    */
   @Test
   @DisplayName(
@@ -327,8 +325,8 @@ class AuditLogEventListenerTest {
 
   /**
    * Successful {@link NameSupplier} resolution: the payload exposes a zero-arg {@code String}
-   * method annotated {@code @NameSupplier} returning "Hitchhiker's Guide" — the audit entry's
-   * name column is populated from it rather than the {@code "UNKNOWN"} fallback.
+   * method annotated {@code @NameSupplier} returning "Hitchhiker's Guide" — the audit entry's name
+   * column is populated from it rather than the {@code "UNKNOWN"} fallback.
    */
   @Test
   @DisplayName(
@@ -352,8 +350,8 @@ class AuditLogEventListenerTest {
 
   /**
    * Defensive case for incorrectly used {@code @NameSupplier}: a multi-arg method (cannot be
-   * invoked without arguments) and a non-String return type (would not fit the name column).
-   * The listener silently falls back to {@code "UNKNOWN"} rather than throwing.
+   * invoked without arguments) and a non-String return type (would not fit the name column). The
+   * listener silently falls back to {@code "UNKNOWN"} rather than throwing.
    */
   @Test
   @DisplayName(

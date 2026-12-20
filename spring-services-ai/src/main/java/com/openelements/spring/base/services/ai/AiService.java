@@ -22,19 +22,19 @@ import tools.jackson.core.JacksonException;
  *
  * <h2>Structured output</h2>
  *
- * <p>The {@code ask} variants that take a type derive a JSON Schema from it and parse the answer back
- * into it. {@code @JsonPropertyDescription} on a component ends up in the schema and is how the model
- * learns what a field means. How the schema reaches the API depends on {@link
- * AiProperties#nativeStructuredOutput()}: as a format instruction appended to the user prompt (default,
- * works everywhere, but the model may still answer with invalid JSON), or as {@code response_format:
- * json_schema}, which the server enforces — then without the prompt instruction. Either way an answer
- * that cannot be parsed raises {@link AiResponseFormatException}.
+ * <p>The {@code ask} variants that take a type derive a JSON Schema from it and parse the answer
+ * back into it. {@code @JsonPropertyDescription} on a component ends up in the schema and is how
+ * the model learns what a field means. How the schema reaches the API depends on {@link
+ * AiProperties#nativeStructuredOutput()}: as a format instruction appended to the user prompt
+ * (default, works everywhere, but the model may still answer with invalid JSON), or as {@code
+ * response_format: json_schema}, which the server enforces — then without the prompt instruction.
+ * Either way an answer that cannot be parsed raises {@link AiResponseFormatException}.
  *
  * <h2>Logging</h2>
  *
- * <p>Neither prompts nor answers are logged, since applications send personal data. The service logs
- * the kind of call, the model and the duration at {@code DEBUG}, and the exception type of a failure at
- * {@code WARN}.
+ * <p>Neither prompts nor answers are logged, since applications send personal data. The service
+ * logs the kind of call, the model and the duration at {@code DEBUG}, and the exception type of a
+ * failure at {@code WARN}.
  */
 public class AiService {
 
@@ -47,7 +47,8 @@ public class AiService {
   /**
    * Creates the service.
    *
-   * @param chatClient the client to send prompts with, or {@code null} if no chat model is configured
+   * @param chatClient the client to send prompts with, or {@code null} if no chat model is
+   *     configured
    * @param properties the module configuration
    */
   public AiService(final @Nullable ChatClient chatClient, final AiProperties properties) {
@@ -126,10 +127,11 @@ public class AiService {
   }
 
   /**
-   * Asks the given model for an answer in the form of a generic type, e.g. a top-level {@code List}.
+   * Asks the given model for an answer in the form of a generic type, e.g. a top-level {@code
+   * List}.
    *
-   * <p>With {@link AiProperties#nativeStructuredOutput()} OpenAI rejects a top-level array schema; wrap
-   * the list in a record there.
+   * <p>With {@link AiProperties#nativeStructuredOutput()} OpenAI rejects a top-level array schema;
+   * wrap the list in a record there.
    *
    * @param model the model, or {@code null} / blank for the configured default
    * @param system the system prompt

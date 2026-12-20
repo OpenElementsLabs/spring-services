@@ -25,12 +25,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
@@ -42,36 +42,34 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  *
  * <ol>
  *   <li><b>Event-driven entry creation.</b> Calls to {@link TagDataService#save} / {@code delete}
- *       publish domain events that {@link AuditLogEventListener} translates into persisted
- *       {@link AuditLogEntity} rows — verified by reading them back through {@link
- *       AuditLogDataService}'s finders.
- *   <li><b>SystemUser fallback (in DB).</b> Missing or non-JWT authentication causes entries to
- *       be attributed to {@link SystemUser} in the actual {@code audit_log.user_id} column.
- *   <li><b>Recursion prevention (in DB).</b> Writing an audit entry must not itself produce
- *       another audit entry — verified by inspecting the persisted table.
- *   <li><b>Query methods on real data.</b> {@code findByEntityType}, {@code findByUser},
- *       {@code findByEntityTypeAndUser} against multi-user, multi-type fixtures.
+ *       publish domain events that {@link AuditLogEventListener} translates into persisted {@link
+ *       AuditLogEntity} rows — verified by reading them back through {@link AuditLogDataService}'s
+ *       finders.
+ *   <li><b>SystemUser fallback (in DB).</b> Missing or non-JWT authentication causes entries to be
+ *       attributed to {@link SystemUser} in the actual {@code audit_log.user_id} column.
+ *   <li><b>Recursion prevention (in DB).</b> Writing an audit entry must not itself produce another
+ *       audit entry — verified by inspecting the persisted table.
+ *   <li><b>Query methods on real data.</b> {@code findByEntityType}, {@code findByUser}, {@code
+ *       findByEntityTypeAndUser} against multi-user, multi-type fixtures.
  *   <li><b>Retention cleanup.</b> {@link AuditCleanupJob#cleanupExpiredEntries()} deletes only
- *       entries older than {@code AuditProperties.retentionDays()}; the boundary is checked at
- *       91 days (deleted) vs 89 days (kept) against a 90-day window.
+ *       entries older than {@code AuditProperties.retentionDays()}; the boundary is checked at 91
+ *       days (deleted) vs 89 days (kept) against a 90-day window.
  * </ol>
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * starts a real Postgres via Testcontainers. {@link TagDataService} is used as a real publisher
- * of {@code OnObjectCreate/Update/Delete} events so the integration is end-to-end.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} starts
+ * a real Postgres via Testcontainers. {@link TagDataService} is used as a real publisher of {@code
+ * OnObjectCreate/Update/Delete} events so the integration is end-to-end.
  *
- * <p><b>Mock-Audit.</b> {@code AuthService} is the single {@code @MockitoBean} — real
- * {@code AuthService} reads from {@link
- * org.springframework.security.core.context.SecurityContextHolder} populated by the filter
- * chain, which the tests deliberately bypass to drive listener decisions directly. Every other
- * collaborator (data service, repositories, cleanup job, tag service) is a real Spring bean
- * backed by real Postgres — there is no mocking of the components under test.
+ * <p><b>Mock-Audit.</b> {@code AuthService} is the single {@code @MockitoBean} — real {@code
+ * AuthService} reads from {@link org.springframework.security.core.context.SecurityContextHolder}
+ * populated by the filter chain, which the tests deliberately bypass to drive listener decisions
+ * directly. Every other collaborator (data service, repositories, cleanup job, tag service) is a
+ * real Spring bean backed by real Postgres — there is no mocking of the components under test.
  *
  * <p>The {@code system} user row is inserted via raw JDBC in {@link #persistSystemUser()} because
- * the production data is provisioned by a Flyway migration that does not run in this test
- * profile.
+ * the production data is provisioned by a Flyway migration that does not run in this test profile.
  */
 @SpringBootTest(classes = TestApplication.class)
 @Import(PostgresTestConfiguration.class)
@@ -102,12 +100,7 @@ class AuditLogIntegrationTest {
   private static java.util.Optional<UserInformation> userInfo(final UserEntity user) {
     return java.util.Optional.of(
         new UserInformation(
-            user.getSub(),
-            user.getName(),
-            "test@example.com",
-            null,
-            user.getSub(),
-            user.getSub()));
+            user.getSub(), user.getName(), "test@example.com", null, user.getSub(), user.getSub()));
   }
 
   @BeforeEach
@@ -231,9 +224,9 @@ class AuditLogIntegrationTest {
   class RecursionPrevention {
 
     /**
-     * Persistence-level confirmation of the unit-test recursion guard: writing an audit entry
-     * must not itself fire an audit event for entity type {@code AuditLogDto}. Asserted by
-     * reading the database back after one explicit {@code createEntry} call.
+     * Persistence-level confirmation of the unit-test recursion guard: writing an audit entry must
+     * not itself fire an audit event for entity type {@code AuditLogDto}. Asserted by reading the
+     * database back after one explicit {@code createEntry} call.
      */
     @Test
     @DisplayName(
@@ -328,9 +321,9 @@ class AuditLogIntegrationTest {
   class RetentionCleanup {
 
     /**
-     * Retention boundary check against a 90-day window: an entry backdated to 91 days ago must
-     * be deleted; an entry backdated to 89 days ago must survive. Backdating uses raw SQL
-     * because {@code created_at} is mapped {@code updatable=false} on {@link
+     * Retention boundary check against a 90-day window: an entry backdated to 91 days ago must be
+     * deleted; an entry backdated to 89 days ago must survive. Backdating uses raw SQL because
+     * {@code created_at} is mapped {@code updatable=false} on {@link
      * com.openelements.spring.base.data.AbstractEntity}.
      */
     @Test

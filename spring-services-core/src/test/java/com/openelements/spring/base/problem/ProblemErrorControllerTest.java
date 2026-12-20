@@ -59,7 +59,8 @@ class ProblemErrorControllerTest {
     return request;
   }
 
-  private JsonNode render(final MockHttpServletRequest request, final MockHttpServletResponse response)
+  private JsonNode render(
+      final MockHttpServletRequest request, final MockHttpServletResponse response)
       throws Exception {
     controller.handleError(request, response);
     assertThat(response.getContentType()).isEqualTo("application/problem+json");

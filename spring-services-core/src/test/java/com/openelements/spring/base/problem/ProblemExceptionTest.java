@@ -117,8 +117,8 @@ class ProblemExceptionTest {
     final ProblemException exception = new ProblemException(TYPE, "detail", source);
     source.put("d", 4);
 
-    assertThat(exception.properties()).containsExactly(
-        Map.entry("b", 2), Map.entry("a", 1), Map.entry("c", 3));
+    assertThat(exception.properties())
+        .containsExactly(Map.entry("b", 2), Map.entry("a", 1), Map.entry("c", 3));
     assertThatThrownBy(() -> exception.properties().put("e", 5))
         .isInstanceOf(UnsupportedOperationException.class);
   }

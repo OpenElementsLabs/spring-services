@@ -7,12 +7,12 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Spring configuration for the generic data layer.
  *
- * <p>Most of this package consists of abstractions the application subclasses
- * ({@link AbstractEntity}, {@link AbstractDbBackedDataService}) and therefore needs no bean
- * registration. The only ready-to-use bean the package contributes is {@link DbHealthService}.
+ * <p>Most of this package consists of abstractions the application subclasses ({@link
+ * AbstractEntity}, {@link AbstractDbBackedDataService}) and therefore needs no bean registration.
+ * The only ready-to-use bean the package contributes is {@link DbHealthService}.
  *
- * <p>The bean is declared explicitly rather than via {@code @ComponentScan} + {@code @Service}.
- * A single bean does not justify a package scan, and an explicit {@code @Bean} method cannot be
+ * <p>The bean is declared explicitly rather than via {@code @ComponentScan} + {@code @Service}. A
+ * single bean does not justify a package scan, and an explicit {@code @Bean} method cannot be
  * registered twice when a consumer both imports this configuration and scans the library package.
  */
 @Configuration(proxyBeanMethods = false)

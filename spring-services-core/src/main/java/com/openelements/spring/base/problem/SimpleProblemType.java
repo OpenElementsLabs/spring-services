@@ -17,9 +17,9 @@ record SimpleProblemType(String slug, HttpStatus status, String title) implement
    * Builds a validated instance.
    *
    * <p>The check runs after construction rather than in a compact constructor, so it can reuse
-   * {@link ProblemType#validate(ProblemType)} — the same method application enums are told to call —
-   * instead of duplicating the rules. Nothing outside this package can construct the record without
-   * passing through here.
+   * {@link ProblemType#validate(ProblemType)} — the same method application enums are told to call
+   * — instead of duplicating the rules. Nothing outside this package can construct the record
+   * without passing through here.
    *
    * @param slug the stable identifier
    * @param status the HTTP status

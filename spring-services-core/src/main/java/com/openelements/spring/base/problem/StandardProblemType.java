@@ -19,14 +19,14 @@ import org.springframework.http.HttpStatus;
  * runtime. Clients compare the full {@code type} URI, so a slug is as binding as a REST path — and
  * Spring's constant names are not stable enough to carry one: Spring Framework 6 renamed {@code
  * PAYLOAD_TOO_LARGE} to {@code CONTENT_TOO_LARGE} and {@code UNPROCESSABLE_ENTITY} to {@code
- * UNPROCESSABLE_CONTENT}. Deriving the slug would have silently changed two published type URIs on a
- * Spring upgrade. The names here follow RFC 9110, not Spring.
+ * UNPROCESSABLE_CONTENT}. Deriving the slug would have silently changed two published type URIs on
+ * a Spring upgrade. The names here follow RFC 9110, not Spring.
  *
  * <p>Two RFC 9110 statuses are deliberately absent. {@code 418} is listed as unused by §15.5.19.
- * {@code 421 Misdirected Request} has no {@link HttpStatus} constant in Spring Framework 6 — it is a
- * connection-level status produced by a reverse proxy, not by a request handler — and this enum does
- * not invent one. Both resolve through {@link #forStatus(int)} to a synthesised {@code http-<code>}
- * type, like any other status without a name.
+ * {@code 421 Misdirected Request} has no {@link HttpStatus} constant in Spring Framework 6 — it is
+ * a connection-level status produced by a reverse proxy, not by a request handler — and this enum
+ * does not invent one. Both resolve through {@link #forStatus(int)} to a synthesised {@code
+ * http-<code>} type, like any other status without a name.
  */
 public enum StandardProblemType implements ProblemType {
 
@@ -105,8 +105,7 @@ public enum StandardProblemType implements ProblemType {
   /** {@code 502} — an upstream server returned an invalid response. */
   BAD_GATEWAY("bad-gateway", HttpStatus.BAD_GATEWAY, "Bad Gateway"),
   /** {@code 503} — the server is temporarily unable to handle the request. */
-  SERVICE_UNAVAILABLE(
-      "service-unavailable", HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable"),
+  SERVICE_UNAVAILABLE("service-unavailable", HttpStatus.SERVICE_UNAVAILABLE, "Service Unavailable"),
   /** {@code 504} — an upstream server did not respond in time. */
   GATEWAY_TIMEOUT("gateway-timeout", HttpStatus.GATEWAY_TIMEOUT, "Gateway Timeout"),
   /** {@code 505} — the HTTP version is not supported. */
@@ -115,7 +114,8 @@ public enum StandardProblemType implements ProblemType {
       HttpStatus.HTTP_VERSION_NOT_SUPPORTED,
       "HTTP Version Not Supported"),
   /** {@code 507} — the server cannot store the representation (RFC 4918). */
-  INSUFFICIENT_STORAGE("insufficient-storage", HttpStatus.INSUFFICIENT_STORAGE, "Insufficient Storage"),
+  INSUFFICIENT_STORAGE(
+      "insufficient-storage", HttpStatus.INSUFFICIENT_STORAGE, "Insufficient Storage"),
   /** {@code 508} — an infinite loop was detected (RFC 5842). */
   LOOP_DETECTED("loop-detected", HttpStatus.LOOP_DETECTED, "Loop Detected"),
   /** {@code 511} — the client must authenticate to gain network access (RFC 6585). */
@@ -124,7 +124,9 @@ public enum StandardProblemType implements ProblemType {
       HttpStatus.NETWORK_AUTHENTICATION_REQUIRED,
       "Network Authentication Required"),
 
-  /** {@code 400} — one or more fields of the request body failed validation. Carries {@code errors}. */
+  /**
+   * {@code 400} — one or more fields of the request body failed validation. Carries {@code errors}.
+   */
   VALIDATION_FAILED("validation-failed", HttpStatus.BAD_REQUEST, "Validation failed"),
   /** {@code 400} — the request body could not be parsed at all. */
   MALFORMED_REQUEST("malformed-request", HttpStatus.BAD_REQUEST, "Malformed request"),
@@ -132,8 +134,8 @@ public enum StandardProblemType implements ProblemType {
   INVALID_PARAMETER("invalid-parameter", HttpStatus.BAD_REQUEST, "Invalid parameter");
 
   /**
-   * Status code to the constant that <em>names</em> that status. The four cause-describing types are
-   * deliberately absent, so {@code forStatus(400)} is {@link #BAD_REQUEST} and never {@link
+   * Status code to the constant that <em>names</em> that status. The four cause-describing types
+   * are deliberately absent, so {@code forStatus(400)} is {@link #BAD_REQUEST} and never {@link
    * #VALIDATION_FAILED}.
    */
   private static final Map<Integer, StandardProblemType> BY_STATUS = byStatus();
@@ -166,15 +168,15 @@ public enum StandardProblemType implements ProblemType {
   /**
    * Returns the problem type that names the given HTTP status.
    *
-   * <p>{@code 400} yields {@link #BAD_REQUEST}, {@code 500} yields {@link #INTERNAL_ERROR}. A status
-   * without a constant — {@code 418}, or a code outside the registry — yields a synthesised type with
-   * the slug {@code http-<code>} and the title {@code HTTP <code>}, so a response never loses its
-   * {@code type} member just because the status is unusual.
+   * <p>{@code 400} yields {@link #BAD_REQUEST}, {@code 500} yields {@link #INTERNAL_ERROR}. A
+   * status without a constant — {@code 418}, or a code outside the registry — yields a synthesised
+   * type with the slug {@code http-<code>} and the title {@code HTTP <code>}, so a response never
+   * loses its {@code type} member just because the status is unusual.
    *
    * <p>For a code that {@link HttpStatus} itself does not know, the synthesised type reports {@link
    * HttpStatus#INTERNAL_SERVER_ERROR} from {@link #status()}. Callers that know the real code — the
-   * error controller does — set it on the {@code ProblemDetail} afterwards, so the body always agrees
-   * with the status line.
+   * error controller does — set it on the {@code ProblemDetail} afterwards, so the body always
+   * agrees with the status line.
    *
    * @param statusCode the HTTP status code of the response
    * @return the matching problem type, never {@code null}

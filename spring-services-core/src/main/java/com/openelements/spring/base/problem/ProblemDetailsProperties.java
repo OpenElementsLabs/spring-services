@@ -15,15 +15,15 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * openelements.problem-details.include-instance=true
  * }</pre>
  *
- * @param enabled whether error responses are RFC 9457 problems. Defaults to {@code true}. Setting it
- *     to {@code false} restores the behaviour from before this feature: a JSON {@code 401} with
+ * @param enabled whether error responses are RFC 9457 problems. Defaults to {@code true}. Setting
+ *     it to {@code false} restores the behaviour from before this feature: a JSON {@code 401} with
  *     {@code status}/{@code error}/{@code message}, Spring Boot's {@code BasicErrorController}, and
  *     ALTCHA's {@code {code, message}} body. The trace filter keeps running either way
  * @param typeBase the base URI every {@code type} member is built from, by appending the problem
  *     type's slug. Must be an absolute URI whose path ends with {@code /}. Applies to the library's
  *     types and the application's alike — an application that publishes its own problem
- *     documentation sets its own base and the library's types move under it. Defaults to
- *     {@code https://open-elements.com/problems/spring-services/}
+ *     documentation sets its own base and the library's types move under it. Defaults to {@code
+ *     https://open-elements.com/problems/spring-services/}
  * @param includeInstance whether the problem carries an {@code instance} member with the request
  *     path. The query string is never included, with or without this flag, because it may carry
  *     personal data. Defaults to {@code true}

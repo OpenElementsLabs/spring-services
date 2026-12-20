@@ -1,6 +1,4 @@
-/**
- * Auto-configuration of the {@code spring-services-ai} module.
- */
+/** Auto-configuration of the {@code spring-services-ai} module. */
 @NullMarked
 package com.openelements.spring.base.ai;
 

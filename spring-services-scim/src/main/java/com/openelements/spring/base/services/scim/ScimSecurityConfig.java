@@ -11,9 +11,9 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * Registers the isolated SCIM security filter chain.
  *
- * <p>Following the spec-006 discipline of strictly separated chains, this adds a third
- * {@link SecurityFilterChain} that matches {@code /scim/v2/**} and authenticates it with the static
- * SCIM token ({@link ScimTokenAuthenticationFilter}) — never JWT or API-key. It is ordered
+ * <p>Following the spec-006 discipline of strictly separated chains, this adds a third {@link
+ * SecurityFilterChain} that matches {@code /scim/v2/**} and authenticates it with the static SCIM
+ * token ({@link ScimTokenAuthenticationFilter}) — never JWT or API-key. It is ordered
  * <em>ahead</em> of the default JWT chain (which has no matcher and is the fallback), so SCIM
  * requests are claimed here and never reach the JWT resource-server chain. A leaked SCIM token
  * therefore cannot be used against {@code /api/**} and vice versa.

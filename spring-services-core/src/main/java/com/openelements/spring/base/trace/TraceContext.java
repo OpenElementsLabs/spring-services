@@ -15,7 +15,8 @@ import java.util.Objects;
  * stable for the rest of the request. That happens when the filter did not run: a standalone {@code
  * MockMvc} setup, or a servlet container that dispatches outside the filter chain. The fallback
  * applies the same rules as the default resolver, but it does <strong>not</strong> use an
- * application-supplied {@link TraceIdResolver} bean — that one is only reachable through the filter.
+ * application-supplied {@link TraceIdResolver} bean — that one is only reachable through the
+ * filter.
  *
  * <p>The MDC key is {@code traceId}; add {@code %X{traceId}} to a log pattern to see it.
  */

@@ -46,7 +46,10 @@ class AiEnvironmentPostProcessorTest {
     final MockEnvironment environment =
         process(new MockEnvironment().withProperty("spring.ai.openai.api-key", "key"));
 
-    assertThat(environment.getPropertySources().contains(AiEnvironmentPostProcessor.PROPERTY_SOURCE_NAME))
+    assertThat(
+            environment
+                .getPropertySources()
+                .contains(AiEnvironmentPostProcessor.PROPERTY_SOURCE_NAME))
         .isFalse();
   }
 
@@ -55,7 +58,8 @@ class AiEnvironmentPostProcessorTest {
   void baseUrlAloneIsConfigured() {
     final MockEnvironment environment =
         process(
-            new MockEnvironment().withProperty("spring.ai.openai.base-url", "http://localhost:11434/v1"));
+            new MockEnvironment()
+                .withProperty("spring.ai.openai.base-url", "http://localhost:11434/v1"));
 
     assertThat(environment.getProperty("spring.ai.model.chat")).isNull();
   }

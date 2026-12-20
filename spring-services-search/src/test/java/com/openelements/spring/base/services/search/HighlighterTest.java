@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
  * user-typed text are escaped (angle brackets, ampersands, single and double quotes); the
  * private-use Unicode boundary markers Meilisearch wraps around matches are converted to literal
  * {@code <em>} / {@code </em>} tags <em>after</em> escaping, so a hostile match like {@code
- * <script>} round-trips as {@code <em>&lt;script&gt;</em>}; {@code null} input degrades to an
- * empty string; ordinary text passes through unchanged.
+ * <script>} round-trips as {@code <em>&lt;script&gt;</em>}; {@code null} input degrades to an empty
+ * string; ordinary text passes through unchanged.
  *
  * <h2>How it is tested</h2>
  *
@@ -30,10 +30,10 @@ import org.junit.jupiter.api.Test;
 class HighlighterTest {
 
   /**
-   * Pins the order of operations: escaping must happen <em>before</em> the marker substitution.
-   * If a future refactor flipped the order, a hostile match like {@code <script>} embedded inside
-   * the markers would survive as raw HTML. The assertion both confirms the escaped form and
-   * explicitly rejects the substring {@code <script>}.
+   * Pins the order of operations: escaping must happen <em>before</em> the marker substitution. If
+   * a future refactor flipped the order, a hostile match like {@code <script>} embedded inside the
+   * markers would survive as raw HTML. The assertion both confirms the escaped form and explicitly
+   * rejects the substring {@code <script>}.
    */
   @Test
   @DisplayName("Plain text without highlight markers is HTML-escaped — <script> never survives.")
@@ -58,7 +58,8 @@ class HighlighterTest {
   }
 
   @Test
-  @DisplayName("safeHighlight(null) returns an empty string rather than throwing NullPointerException.")
+  @DisplayName(
+      "safeHighlight(null) returns an empty string rather than throwing NullPointerException.")
   void nullInputReturnsEmptyString() {
     assertEquals("", Highlighter.safeHighlight(null));
   }

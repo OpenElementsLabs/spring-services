@@ -40,13 +40,13 @@ import org.springframework.context.ApplicationEventPublisher;
  * pseudo-persistence, so {@code updateEntity} mutates the instance the previous state was taken
  * from, exactly like a JPA persistence context).
  *
- * <p>An anonymous {@code FakeService extends AbstractDbBackedDataService} stands in for any
- * real subclass so the test does not couple to a domain entity. The flag itself is the unit
- * under test, not the surrounding template-method machinery.
+ * <p>An anonymous {@code FakeService extends AbstractDbBackedDataService} stands in for any real
+ * subclass so the test does not couple to a domain entity. The flag itself is the unit under test,
+ * not the surrounding template-method machinery.
  *
- * <p><b>Mock-Audit.</b> Both mocks are justified: the publisher mock is the assertion target;
- * the repository mock substitutes for a JPA layer that would require Spring + Testcontainers
- * to use for real, which would dwarf the focused scope of the test.
+ * <p><b>Mock-Audit.</b> Both mocks are justified: the publisher mock is the assertion target; the
+ * repository mock substitutes for a JPA layer that would require Spring + Testcontainers to use for
+ * real, which would dwarf the focused scope of the test.
  */
 @DisplayName("AbstractDbBackedDataService publishEvents flag")
 class AbstractDbBackedDataServicePublishEventsTest {
@@ -134,8 +134,7 @@ class AbstractDbBackedDataServicePublishEventsTest {
   }
 
   @Test
-  @DisplayName(
-      "An update that changes nothing publishes no event but still returns the saved DTO.")
+  @DisplayName("An update that changes nothing publishes no event but still returns the saved DTO.")
   void shouldNotPublishOnNoOpUpdate() {
     // GIVEN
     final ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);

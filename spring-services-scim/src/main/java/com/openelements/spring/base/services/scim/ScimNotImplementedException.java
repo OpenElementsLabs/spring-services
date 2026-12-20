@@ -3,8 +3,8 @@ package com.openelements.spring.base.services.scim;
 import org.springframework.http.HttpStatus;
 
 /**
- * Thrown for SCIM operations this slice deliberately does not implement (group writes, user
- * {@code PATCH}). Maps to {@code 501 Not Implemented}.
+ * Thrown for SCIM operations this slice deliberately does not implement (group writes, user {@code
+ * PATCH}). Maps to {@code 501 Not Implemented}.
  */
 public class ScimNotImplementedException extends ScimException {
 

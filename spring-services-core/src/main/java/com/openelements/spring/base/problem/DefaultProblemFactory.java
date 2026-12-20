@@ -59,8 +59,7 @@ final class DefaultProblemFactory implements ProblemFactory {
   }
 
   @Override
-  public ProblemDetail create(
-      final ProblemException exception, final HttpServletRequest request) {
+  public ProblemDetail create(final ProblemException exception, final HttpServletRequest request) {
     Objects.requireNonNull(exception, "exception must not be null");
 
     final ProblemDetail problem =
@@ -74,8 +73,8 @@ final class DefaultProblemFactory implements ProblemFactory {
    *
    * <p>A path that cannot be parsed as a URI reference yields no {@code instance} at all. This is
    * the error renderer: it runs when something has already gone wrong, and throwing here would
-   * replace a considered {@code 404} with an unconsidered {@code 500} and lose the original failure.
-   * One optional member is the cheaper loss.
+   * replace a considered {@code 404} with an unconsidered {@code 500} and lose the original
+   * failure. One optional member is the cheaper loss.
    *
    * @param request the request being handled
    * @return the original request path on an error dispatch, the current path otherwise — never with

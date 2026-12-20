@@ -40,8 +40,8 @@ public class AiAutoConfiguration {
    * The generic AI service.
    *
    * @param chatModel Spring AI's chat model, absent if none is configured
-   * @param chatClientBuilder Spring AI's builder; its bean is always defined, but can only be created
-   *     with a chat model
+   * @param chatClientBuilder Spring AI's builder; its bean is always defined, but can only be
+   *     created with a chat model
    * @param properties the module configuration
    * @return the service
    */

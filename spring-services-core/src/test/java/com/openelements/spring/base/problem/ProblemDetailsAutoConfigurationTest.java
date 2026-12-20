@@ -6,15 +6,15 @@ import com.openelements.spring.base.trace.TraceAutoConfiguration;
 import com.openelements.spring.base.trace.TraceIdResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
+import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration;
-import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.webmvc.error.ErrorController;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,24 +36,25 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * <ul>
  *   <li><b>Spring Boot's own beans back off.</b> {@code BasicErrorController} and Boot's {@code
  *       ProblemDetailsExceptionHandler} are both {@code @ConditionalOnMissingBean}, so the library
- *       wins only because its auto-configuration is declared {@code before} Boot's. If that ordering
- *       were ever dropped the application would still start — it would just answer some errors in
- *       Boot's format and some in ours, which is the kind of split nobody notices until a client
- *       does.
- *   <li><b>The catch-all resolver sits directly after {@code ExceptionHandlerExceptionResolver}.</b>
- *       One position too early and it shadows every application {@code @ExceptionHandler}; one
- *       position too late and {@code @ResponseStatus} exceptions never reach it. The test asserts
- *       the index in the real resolver chain.
+ *       wins only because its auto-configuration is declared {@code before} Boot's. If that
+ *       ordering were ever dropped the application would still start — it would just answer some
+ *       errors in Boot's format and some in ours, which is the kind of split nobody notices until a
+ *       client does.
+ *   <li><b>The catch-all resolver sits directly after {@code
+ *       ExceptionHandlerExceptionResolver}.</b> One position too early and it shadows every
+ *       application {@code @ExceptionHandler}; one position too late and {@code @ResponseStatus}
+ *       exceptions never reach it. The test asserts the index in the real resolver chain.
  *   <li><b>{@code enabled=false} registers nothing at all</b> and gives Boot's controller back.
  *   <li><b>An application bean replaces the library's</b>, for the factory, the MVC advice and the
  *       trace resolver.
- *   <li><b>An invalid {@code type-base} fails the context</b> rather than producing broken type URIs.
+ *   <li><b>An invalid {@code type-base} fails the context</b> rather than producing broken type
+ *       URIs.
  * </ul>
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link WebApplicationContextRunner} with the real auto-configurations, including Boot's, so the
- * conditions are evaluated exactly as they are at runtime. No mocks.
+ * <p>{@link WebApplicationContextRunner} with the real auto-configurations, including Boot's, so
+ * the conditions are evaluated exactly as they are at runtime. No mocks.
  */
 @DisplayName("ProblemDetailsAutoConfiguration")
 class ProblemDetailsAutoConfigurationTest {
@@ -117,8 +118,8 @@ class ProblemDetailsAutoConfigurationTest {
    * Spring MVC decides whether a bean is a request handler from the type the bean factory reports,
    * which for a {@code @Bean} method is its declared return type. Declaring {@link ErrorController}
    * there leaves {@code /error} unmapped while every other signal looks healthy — the context
-   * starts, the bean exists, Boot's controller backs off — and every container error answers
-   * {@code 404} instead of its real status. This pins the declared type.
+   * starts, the bean exists, Boot's controller backs off — and every container error answers {@code
+   * 404} instead of its real status. This pins the declared type.
    */
   @Test
   @DisplayName("The error controller is registered under its concrete type, so /error is mapped.")
@@ -130,13 +131,13 @@ class ProblemDetailsAutoConfigurationTest {
   }
 
   @Test
-  @DisplayName("The catch-all resolver is inserted directly after ExceptionHandlerExceptionResolver.")
+  @DisplayName(
+      "The catch-all resolver is inserted directly after ExceptionHandlerExceptionResolver.")
   void catchAllResolverSitsAfterTheAdviceResolver() {
     runner.run(
         context -> {
           final List<HandlerExceptionResolver> chain = resolverChain(context);
-          final int adviceResolver =
-              indexOf(chain, ExceptionHandlerExceptionResolver.class);
+          final int adviceResolver = indexOf(chain, ExceptionHandlerExceptionResolver.class);
           final int catchAll = indexOf(chain, ProblemHandlerExceptionResolver.class);
 
           assertThat(adviceResolver).as("advice resolver must be present").isNotNegative();
@@ -251,7 +252,8 @@ class ProblemDetailsAutoConfigurationTest {
     return -1;
   }
 
-  // --- application-supplied beans -----------------------------------------------------------------
+  // --- application-supplied beans
+  // -----------------------------------------------------------------
 
   /**
    * Supplies the {@code DispatcherServletPath} that {@code ErrorMvcAutoConfiguration} needs to map

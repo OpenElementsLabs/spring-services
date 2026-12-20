@@ -37,8 +37,8 @@ import org.springframework.web.context.WebApplicationContext;
  *
  * <p>That turning the feature off is a complete rollback, not a partial one. An application that
  * cannot migrate its clients sets one property, and the library has to stop contributing error
- * handling altogether: no factory, no advice, no catch-all resolver, no error controller — and Spring
- * Boot's {@code BasicErrorController} back in its place.
+ * handling altogether: no factory, no advice, no catch-all resolver, no error controller — and
+ * Spring Boot's {@code BasicErrorController} back in its place.
  *
  * <p>A half-disabled feature is the dangerous outcome here. If, say, the catch-all resolver kept
  * running, an application would get Boot's format for some errors and RFC 9457 for others, with no
@@ -50,9 +50,9 @@ import org.springframework.web.context.WebApplicationContext;
  *
  * <h2>How it is tested</h2>
  *
- * <p>The same {@link WebApplicationContextRunner} set-up as {@link ProblemDetailsWebTest}, including
- * {@link ProblemDetailsAutoConfiguration}: the property, not the absence of the auto-configuration,
- * has to do the disabling.
+ * <p>The same {@link WebApplicationContextRunner} set-up as {@link ProblemDetailsWebTest},
+ * including {@link ProblemDetailsAutoConfiguration}: the property, not the absence of the
+ * auto-configuration, has to do the disabling.
  */
 @DisplayName("Problem details disabled")
 class ProblemDetailsDisabledWebTest {

@@ -71,11 +71,12 @@ import tools.jackson.databind.json.JsonMapper;
  * <h2>How it is tested</h2>
  *
  * <p>A {@link WebApplicationContextRunner} with the real auto-configurations, driven through {@link
- * MockMvc}. No database and no Testcontainers: nothing here needs persistence, and a web slice keeps
- * the feedback loop short enough that every scenario can have its own case.
+ * MockMvc}. No database and no Testcontainers: nothing here needs persistence, and a web slice
+ * keeps the feedback loop short enough that every scenario can have its own case.
  *
  * <p><b>Mock-Audit.</b> No mocks. The controllers, the {@code @Validated} service and the
- * application advices are real beans; the only test doubles are Spring's own MockMvc infrastructure.
+ * application advices are real beans; the only test doubles are Spring's own MockMvc
+ * infrastructure.
  */
 @DisplayName("Problem details over HTTP")
 class ProblemDetailsWebTest {
@@ -117,21 +118,20 @@ class ProblemDetailsWebTest {
   /**
    * Builds the {@link MockMvc} with the library's trace filter in front of the servlet.
    *
-   * <p>MockMvc runs only the filters it is given; a {@code FilterRegistrationBean} in the context is
-   * invisible to it. Without this the trace ID would still reach the response body — {@code
+   * <p>MockMvc runs only the filters it is given; a {@code FilterRegistrationBean} in the context
+   * is invisible to it. Without this the trace ID would still reach the response body — {@code
    * TraceContext} resolves one on first read — but the MDC would never be populated, and the
    * assertions about log correlation would pass against a set-up that does not resemble production.
    */
   private static MockMvc mockMvc(final WebApplicationContext context) {
     final jakarta.servlet.Filter traceFilter =
-        context
-            .getBean("traceContextFilterRegistration", FilterRegistrationBean.class)
-            .getFilter();
+        context.getBean("traceContextFilterRegistration", FilterRegistrationBean.class).getFilter();
     return MockMvcBuilders.webAppContextSetup(context).addFilters(traceFilter).build();
   }
 
   /** Performs a request and returns the parsed problem, asserting the content type on the way. */
-  private static JsonNode problem(final MockMvc mvc, final org.springframework.test.web.servlet.RequestBuilder request)
+  private static JsonNode problem(
+      final MockMvc mvc, final org.springframework.test.web.servlet.RequestBuilder request)
       throws Exception {
     final var result =
         mvc.perform(request).andExpect(content().contentType(PROBLEM_JSON)).andReturn();
@@ -194,7 +194,8 @@ class ProblemDetailsWebTest {
     void problemsAreJsonEvenForBrowsers() {
       run(
           mvc ->
-              mvc.perform(get("/api/test/fail").header(HttpHeaders.ACCEPT, MediaType.TEXT_HTML_VALUE))
+              mvc.perform(
+                      get("/api/test/fail").header(HttpHeaders.ACCEPT, MediaType.TEXT_HTML_VALUE))
                   .andExpect(status().isNotFound())
                   .andExpect(content().contentType(PROBLEM_JSON))
                   .andExpect(jsonPath("$.type").value(BASE + "not-found")));
@@ -263,7 +264,10 @@ class ProblemDetailsWebTest {
     @Test
     @DisplayName("Without a detail the member is absent")
     void problemWithoutDetail() {
-      run(mvc -> assertThat(problem(mvc, get("/api/test/problem-without-detail")).has("detail")).isFalse());
+      run(
+          mvc ->
+              assertThat(problem(mvc, get("/api/test/problem-without-detail")).has("detail"))
+                  .isFalse());
     }
 
     @Test
@@ -271,7 +275,10 @@ class ProblemDetailsWebTest {
     void extensionMembers() {
       run(
           mvc ->
-              assertThat(problem(mvc, get("/api/test/problem-with-extension")).path("existingId").asString())
+              assertThat(
+                      problem(mvc, get("/api/test/problem-with-extension"))
+                          .path("existingId")
+                          .asString())
                   .isEqualTo("42"));
     }
 
@@ -296,9 +303,9 @@ class ProblemDetailsWebTest {
     }
 
     /**
-     * A {@code 503} is an operational event. If it were logged at {@code DEBUG} like a client error,
-     * an outage would leave no trace in a production log — and the trace ID in the MDC is what ties
-     * the client's report to that entry.
+     * A {@code 503} is an operational event. If it were logged at {@code DEBUG} like a client
+     * error, an outage would leave no trace in a production log — and the trace ID in the MDC is
+     * what ties the client's report to that entry.
      */
     @Test
     @DisplayName("A 5xx problem is logged at ERROR with the response's traceId in the MDC")
@@ -360,9 +367,10 @@ class ProblemDetailsWebTest {
 
             final var pointers = body.path("errors").findValuesAsString("pointer");
             assertThat(pointers)
-                .contains("/address/street", "/address/postal_code", "/items/0/name", "/labels/a~1b~0c");
-            assertThat(body.path("errors")).allSatisfy(entry ->
-                assertThat(entry.path("message").asString()).isNotBlank());
+                .contains(
+                    "/address/street", "/address/postal_code", "/items/0/name", "/labels/a~1b~0c");
+            assertThat(body.path("errors"))
+                .allSatisfy(entry -> assertThat(entry.path("message").asString()).isNotBlank());
           });
     }
 
@@ -563,7 +571,8 @@ class ProblemDetailsWebTest {
           mvc -> {
             mvc.perform(delete("/api/test/only-get"))
                 .andExpect(status().isMethodNotAllowed())
-                .andExpect(header().string(HttpHeaders.ALLOW, org.hamcrest.Matchers.containsString("GET")))
+                .andExpect(
+                    header().string(HttpHeaders.ALLOW, org.hamcrest.Matchers.containsString("GET")))
                 .andExpect(content().contentType(PROBLEM_JSON))
                 .andExpect(jsonPath("$.type").value(BASE + "method-not-allowed"));
           });
@@ -575,9 +584,7 @@ class ProblemDetailsWebTest {
       run(
           mvc ->
               mvc.perform(
-                      post("/api/test/body")
-                          .contentType(MediaType.TEXT_PLAIN)
-                          .content("not json"))
+                      post("/api/test/body").contentType(MediaType.TEXT_PLAIN).content("not json"))
                   .andExpect(status().isUnsupportedMediaType())
                   .andExpect(content().contentType(PROBLEM_JSON))
                   .andExpect(jsonPath("$.type").value(BASE + "unsupported-media-type")));
@@ -744,9 +751,9 @@ class ProblemDetailsWebTest {
   }
 
   /**
-   * An advice that takes over a mapping the library's own advice also handles. Both sit at
-   * {@code LOWEST_PRECEDENCE} by default, so the application has to declare an {@code @Order} —
-   * which is exactly what the documentation tells it to do.
+   * An advice that takes over a mapping the library's own advice also handles. Both sit at {@code
+   * LOWEST_PRECEDENCE} by default, so the application has to declare an {@code @Order} — which is
+   * exactly what the documentation tells it to do.
    */
   @Configuration(proxyBeanMethods = false)
   static class OrderedValidationAdvice {

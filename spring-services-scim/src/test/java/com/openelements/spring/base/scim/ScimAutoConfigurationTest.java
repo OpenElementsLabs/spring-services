@@ -24,7 +24,6 @@ class ScimAutoConfigurationTest {
   @DisplayName("Stays inert (no SCIM beans) when openelements.scim.token is not set")
   void inertWithoutToken() {
     contextRunner.run(
-        context ->
-            assertThat(context).hasNotFailed().doesNotHaveBean(ScimUserService.class));
+        context -> assertThat(context).hasNotFailed().doesNotHaveBean(ScimUserService.class));
   }
 }

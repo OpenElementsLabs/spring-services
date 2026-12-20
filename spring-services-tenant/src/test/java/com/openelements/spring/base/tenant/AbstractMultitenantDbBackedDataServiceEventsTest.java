@@ -28,8 +28,8 @@ import org.springframework.data.domain.Pageable;
  *
  * <h2>What is tested</h2>
  *
- * <p>An insert publishes {@link OnObjectCreate}; an update publishes {@link OnObjectUpdate} with the
- * state before and after the update; an update that changes nothing publishes no event.
+ * <p>An insert publishes {@link OnObjectCreate}; an update publishes {@link OnObjectUpdate} with
+ * the state before and after the update; an update that changes nothing publishes no event.
  *
  * <h2>How it is tested</h2>
  *

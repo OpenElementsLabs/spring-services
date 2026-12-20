@@ -20,8 +20,8 @@
  * }
  * }</pre>
  *
- * <p>The format follows the GovStack API Design Guide, chapter 11, so an application can implement a
- * GovStack building block without writing an error layer of its own. SCIM keeps its RFC 7644
+ * <p>The format follows the GovStack API Design Guide, chapter 11, so an application can implement
+ * a GovStack building block without writing an error layer of its own. SCIM keeps its RFC 7644
  * envelope and is untouched by any of this.
  *
  * <h2>Clients compare {@code type}</h2>
@@ -64,12 +64,12 @@
  * <h2>What never reaches the client</h2>
  *
  * <p>The message of an unexpected exception, its class name and its stack trace; Jackson's parser
- * messages; rejected parameter and field values; and the query string, which {@code instance} always
- * omits. What connects a client's report to the log entry is the {@code traceId} — see {@link
- * com.openelements.spring.base.trace}.
+ * messages; rejected parameter and field values; and the query string, which {@code instance}
+ * always omits. What connects a client's report to the log entry is the {@code traceId} — see
+ * {@link com.openelements.spring.base.trace}.
  *
- * <p>A {@code detail} written by the application <em>is</em> sent verbatim, and so is an interpolated
- * Bean Validation message. A message template that uses {@code ${validatedValue}} will therefore echo
- * the rejected value; that is the developer's choice, not the library's.
+ * <p>A {@code detail} written by the application <em>is</em> sent verbatim, and so is an
+ * interpolated Bean Validation message. A message template that uses {@code ${validatedValue}} will
+ * therefore echo the rejected value; that is the developer's choice, not the library's.
  */
 package com.openelements.spring.base.problem;

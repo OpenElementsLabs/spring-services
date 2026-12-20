@@ -2,7 +2,7 @@
 
 ## ⚠️ Remove Jackson 2 from spring-services-ai — as soon as possible
 
-`spring-services-ai` (spec 027) uses Spring AI's OpenAI module, which calls OpenAI's Java SDK
+`spring-services-ai` (spec 029) uses Spring AI's OpenAI module, which calls OpenAI's Java SDK
 (`com.openai:openai-java-core`). The SDK is built on **Jackson 2**, so this module — and with it
 `spring-services-all` — is the only place where Jackson 2 reaches the runtime classpath, against the
 ban of spec 025. This was accepted deliberately to avoid re-implementing the OpenAI client; it must be
@@ -14,7 +14,7 @@ undone as soon as one of these is true:
   `spring-ai.version` to a Spring AI release that uses it.
 - Spring AI offers an OpenAI chat model without the SDK.
 - Spring Boot removes its Jackson 2 support (planned for 4.3) and the coexistence causes problems —
-  then switch to a `ChatModel` of our own on `RestClient` + Jackson 3 (spec 027, "Alternatives").
+  then switch to a `ChatModel` of our own on `RestClient` + Jackson 3 (spec 029, "Alternatives").
 
 **To undo:** remove the `<includes>` of the `ban-jackson-2-at-runtime` enforcer execution in
 `spring-services-ai/pom.xml` and `spring-services-all/pom.xml`, run the build, delete the "Known debt"
@@ -598,3 +598,47 @@ library implements or calls Spring APIs.
 
 **Context:** Raised by issue #58 ("Null safety") and deliberately left out of the Spring Boot 4
 upgrade spec (025) in its `/grill-me`: 2.0 is the platform upgrade only.
+
+## Rotate the encryption key of Slack user tokens (spec 027)
+
+`JdbcSlackUserTokenStore` encrypts tokens with one key (`open-elements.slack.user-authorization.token-encryption-key`).
+Changing it makes every stored token unreadable; the tokens are removed on use and every user has to
+authorize again. A key id per row and a list of old keys for decryption would allow rotating without
+that. Not needed until a consumer has to rotate.
+
+**Context:** Deferred in spec 027 (non-goal "Rotation of the encryption key").
+
+## Success page of the Slack user authorization (spec 027)
+
+The callback ends on a plain-text page ("Slack authorization complete. You can close this window.").
+An application may want its own page or a redirect back into Slack (`slack://open`); a
+`success-redirect-url` property would cover both.
+
+**Context:** Open question of spec 027.
+
+## Edit the bot's own Slack messages (spec 027)
+
+`SlackService.updateUserMessage` edits messages of users with their token. Editing the bot's own
+messages (for example "Working on it…" replaced by the result) needs only the bot token, but
+`sendMessage` does not return the `ts` of the message it posted. Return it (binary-incompatible:
+`void` → `String`, or a new method) and add `updateMessage(channelId, ts, text)`.
+
+**Context:** Non-goal of spec 027.
+
+## Conflation of pending server events
+
+Issue #70 §3 specifies conflation — "latest messages win; stale messages are dropped rather than
+queued" — for the per-connection outbound queue of `spring-services-server-events`. Spec 028 ships
+strict FIFO instead: on overflow the queue is cleared and the client gets `oe:reset`.
+
+What is unresolved is the key, and it is not a detail. Conflating by `(type, objectId)` is the
+obvious reading, but it is wrong for an event carrying a `delta`, because dropping one loses
+information the client cannot recover by refetching a single id — so a delta would have to be exempt,
+and then the queue has two kinds of entry with different rules. Worth doing only once there is a
+measured case of a slow client burning its queue on redundant signals; until then the reset recovers
+correctly and losslessly.
+
+**Context:** Deferred during `/spec-create` for spec 028 (server events transport), as a deliberate
+deviation from issue #70 recorded in that spec's *Deviations from the issue* table.
+
+**Prerequisite:** Spec 028 implemented.

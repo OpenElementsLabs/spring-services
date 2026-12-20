@@ -4,8 +4,8 @@ import java.util.UUID;
 
 /**
  * Constants identifying the reserved <em>SCIM service principal</em> — a synthetic, permanently
- * inactive {@link com.openelements.spring.base.services.user.UserEntity} row used as the audit actor
- * for every write performed over the SCIM API.
+ * inactive {@link com.openelements.spring.base.services.user.UserEntity} row used as the audit
+ * actor for every write performed over the SCIM API.
  *
  * <p>It mirrors the System user of spec 008 but is distinct from it, so that SCIM-driven audit
  * entries are unambiguously attributable to "SCIM" and told apart from internal System actions and
@@ -14,7 +14,9 @@ import java.util.UUID;
  */
 public final class ScimServicePrincipal {
 
-  /** Reserved fixed UUID of the SCIM service principal (distinct from the System user's nil UUID). */
+  /**
+   * Reserved fixed UUID of the SCIM service principal (distinct from the System user's nil UUID).
+   */
   public static final UUID ID = UUID.fromString("00000000-0000-0000-0000-0000000000cf");
 
   /** Reserved {@code userName} of the SCIM service principal. */

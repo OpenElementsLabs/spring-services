@@ -25,8 +25,7 @@ import org.springframework.boot.context.properties.source.MapConfigurationProper
  * <h2>How it is tested</h2>
  *
  * <p>Pure JUnit 5 with Spring Boot's {@link Binder} driven against an in-memory {@link
- * MapConfigurationPropertySource}. No application context is started; binding is invoked
- * directly.
+ * MapConfigurationPropertySource}. No application context is started; binding is invoked directly.
  *
  * <p><b>Mock-Audit.</b> Zero mocks. Only Spring Boot's real binder is used over a real map-backed
  * property source.
@@ -39,7 +38,8 @@ class MeilisearchPropertiesBindingTest {
   }
 
   @Test
-  @DisplayName("The current openelements.meilisearch.host property binds onto MeilisearchProperties.host().")
+  @DisplayName(
+      "The current openelements.meilisearch.host property binds onto MeilisearchProperties.host().")
   void renamedPrefixIsHonored() {
     final MeilisearchProperties props =
         bind(Map.of("openelements.meilisearch.host", "http://localhost:7700"));

@@ -78,8 +78,8 @@ class EntitySchemaConventionTest {
 
   /**
    * The convention applies to the library's <em>shipped</em> entities only. Test-fixture entities
-   * (compiled into {@code target/test-classes}) live under the same base package but are deliberately
-   * schema-less, so they are filtered out by code-source location.
+   * (compiled into {@code target/test-classes}) live under the same base package but are
+   * deliberately schema-less, so they are filtered out by code-source location.
    */
   private static boolean isProductionClass(final Class<?> type) {
     final var codeSource = type.getProtectionDomain().getCodeSource();
@@ -90,11 +90,13 @@ class EntitySchemaConventionTest {
   }
 
   @Test
-  @DisplayName("The classpath scan finds exactly the seven known library entities (no vacuous pass)")
+  @DisplayName(
+      "The classpath scan finds exactly the seven known library entities (no vacuous pass)")
   void scanFindsAllSevenEntities() {
     final List<Class<?>> entities = scanLibraryEntities();
 
-    assertThat(entities).extracting(Class::getSimpleName)
+    assertThat(entities)
+        .extracting(Class::getSimpleName)
         .containsExactlyInAnyOrderElementsOf(EXPECTED_ENTITY_SIMPLE_NAMES);
   }
 
@@ -103,9 +105,7 @@ class EntitySchemaConventionTest {
   void everyEntityIsMappedToTheDedicatedSchema() {
     for (final Class<?> entity : scanLibraryEntities()) {
       final Table table = entity.getAnnotation(Table.class);
-      assertThat(table)
-          .as("%s must carry a @Table annotation", entity.getName())
-          .isNotNull();
+      assertThat(table).as("%s must carry a @Table annotation", entity.getName()).isNotNull();
       assertThat(table.schema())
           .as("%s must map to the dedicated schema", entity.getName())
           .isEqualTo(DbSchema.NAME);
@@ -116,7 +116,8 @@ class EntitySchemaConventionTest {
   @DisplayName("No library entity maps a JPA association to a type outside the library package")
   void noLibraryEntityAssociatesToANonLibraryType() {
     for (final Class<?> entity : scanLibraryEntities()) {
-      for (Class<?> type = entity; type != null && type != Object.class;
+      for (Class<?> type = entity;
+          type != null && type != Object.class;
           type = type.getSuperclass()) {
         for (final Field field : type.getDeclaredFields()) {
           if (!isJpaAssociation(field)) {

@@ -51,8 +51,7 @@ class SlackEventMapperTest {
   @DisplayName("Carries the thread_ts of a reply in a thread")
   void mapsThreadReply() {
     assertThat(SlackEventMapper.map(fixture("thread-reply.json")))
-        .hasValueSatisfying(
-            event -> assertThat(event.threadTs()).isEqualTo("1355517523.000005"));
+        .hasValueSatisfying(event -> assertThat(event.threadTs()).isEqualTo("1355517523.000005"));
   }
 
   @Test
@@ -82,9 +81,16 @@ class SlackEventMapperTest {
   }
 
   @Test
+  @DisplayName("Drops the message_changed event of an edit, so an editing listener cannot loop")
+  void dropsEditOfMessage() {
+    assertThat(SlackEventMapper.map(fixture("message-changed.json"))).isEmpty();
+  }
+
+  @Test
   @DisplayName("Ignores event types other than message and app_mention")
   void ignoresOtherEventTypes() {
     assertThat(SlackEventMapper.map(fixture("reaction-added.json"))).isEmpty();
+    assertThat(SlackEventMapper.map(fixture("tokens-revoked.json"))).isEmpty();
   }
 
   @ParameterizedTest

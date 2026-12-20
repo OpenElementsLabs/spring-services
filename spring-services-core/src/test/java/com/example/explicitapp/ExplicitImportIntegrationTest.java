@@ -32,7 +32,8 @@ class ExplicitImportIntegrationTest {
   @Autowired private UserService userService;
 
   @Test
-  @DisplayName("Explicit @Import(FullSpringServiceConfig) wires the library with no duplicate beans")
+  @DisplayName(
+      "Explicit @Import(FullSpringServiceConfig) wires the library with no duplicate beans")
   void explicitImportWiresLibrary() {
     assertThat(userService).isNotNull();
     assertThat(userRepository).isNotNull();

@@ -44,10 +44,9 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <ul>
  *   <li>{@link #externalApiFilterChain(HttpSecurity, ApiKeyAuthenticationFilter,
- *       AuthenticationEntryPoint, AccessDeniedHandler)} ({@code @Order(1)}) — matches
- *       {@code /api/external/**} and
- *       uses API-key authentication only. Read-only access (GET/HEAD/OPTIONS) is enforced
- *       declaratively at the chain level; all other HTTP methods are denied.
+ *       AuthenticationEntryPoint, AccessDeniedHandler)} ({@code @Order(1)}) — matches {@code
+ *       /api/external/**} and uses API-key authentication only. Read-only access (GET/HEAD/OPTIONS)
+ *       is enforced declaratively at the chain level; all other HTTP methods are denied.
  *   <li>{@link #defaultFilterChain(HttpSecurity, AuthenticationEntryPoint, AccessDeniedHandler)}
  *       ({@code @Order(2)}) — matches everything else and uses OAuth2/JWT authentication only. The
  *       {@code X-API-Key} header is silently ignored on this chain.
@@ -63,13 +62,13 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <h2>Error responses</h2>
  *
- * <p>While {@code openelements.problem-details.enabled} is on (the default), both chains answer with
- * RFC 9457 problems: {@code ProblemAuthenticationEntryPoint} for a {@code 401} and
- * {@code ProblemAccessDeniedHandler} for a {@code 403}. Setting the property to {@code false}
- * restores exactly what this library produced before — {@link JsonAuthenticationEntryPoint} on the
- * {@code 401}, Spring Security's empty body on the {@code 403} — so the switch is a complete
- * rollback rather than a partial one. The bean <em>names</em> stay the same in both cases, because
- * other modules inject them by qualifier.
+ * <p>While {@code openelements.problem-details.enabled} is on (the default), both chains answer
+ * with RFC 9457 problems: {@code ProblemAuthenticationEntryPoint} for a {@code 401} and {@code
+ * ProblemAccessDeniedHandler} for a {@code 403}. Setting the property to {@code false} restores
+ * exactly what this library produced before — {@link JsonAuthenticationEntryPoint} on the {@code
+ * 401}, Spring Security's empty body on the {@code 403} — so the switch is a complete rollback
+ * rather than a partial one. The bean <em>names</em> stay the same in both cases, because other
+ * modules inject them by qualifier.
  */
 @Configuration(proxyBeanMethods = false)
 @ComponentScan(basePackageClasses = SecurityConfig.class)
@@ -98,8 +97,8 @@ public class SecurityConfig {
 
   /**
    * Entry point for the JWT chain — issues a {@code WWW-Authenticate: Bearer} header alongside an
-   * RFC 9457 {@code 401} problem. Used by Spring Security's
-   * {@code oauth2ResourceServer.authenticationEntryPoint(...)} hook on the default chain.
+   * RFC 9457 {@code 401} problem. Used by Spring Security's {@code
+   * oauth2ResourceServer.authenticationEntryPoint(...)} hook on the default chain.
    *
    * @param problemFactory builds the problem body
    * @param responseWriter writes it onto the raw response
@@ -119,8 +118,8 @@ public class SecurityConfig {
   /**
    * Entry point for the external API-key chain — issues a {@code WWW-Authenticate: ApiKey} header
    * alongside an RFC 9457 {@code 401} problem. Invoked by {@link ApiKeyAuthenticationFilter} on an
-   * invalid API key, and by Spring Security's
-   * {@code exceptionHandling.authenticationEntryPoint(...)} hook on the external chain.
+   * invalid API key, and by Spring Security's {@code
+   * exceptionHandling.authenticationEntryPoint(...)} hook on the external chain.
    *
    * @param problemFactory builds the problem body
    * @param responseWriter writes it onto the raw response
@@ -143,8 +142,8 @@ public class SecurityConfig {
    *
    * @param problemFactory builds the problem body
    * @param responseWriter writes it onto the raw response
-   * @return the access-denied handler; the bean simply does not exist while problem details are off,
-   *     in which case Spring Security's default empty-body behaviour returns
+   * @return the access-denied handler; the bean simply does not exist while problem details are
+   *     off, in which case Spring Security's default empty-body behaviour returns
    */
   @Bean
   @ConditionalOnProperty(
@@ -174,8 +173,8 @@ public class SecurityConfig {
   }
 
   /**
-   * Entry point for the external API-key chain while
-   * {@code openelements.problem-details.enabled=false}.
+   * Entry point for the external API-key chain while {@code
+   * openelements.problem-details.enabled=false}.
    *
    * @param objectMapper the application's Jackson mapper
    * @return the entry point bean
@@ -324,16 +323,16 @@ public class SecurityConfig {
       throws Exception {
     http.authorizeHttpRequests(
             auth -> {
-                if (accessDeniedHandler != null) {
-                  auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
-                }
-                auth.requestMatchers("/api/health/**")
-                    .permitAll()
-                    .requestMatchers(
-                        "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated();
+              if (accessDeniedHandler != null) {
+                auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+              }
+              auth.requestMatchers("/api/health/**")
+                  .permitAll()
+                  .requestMatchers(
+                      "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**")
+                  .permitAll()
+                  .anyRequest()
+                  .authenticated();
             })
         .oauth2ResourceServer(
             oauth2 ->
@@ -341,7 +340,8 @@ public class SecurityConfig {
                     .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                     .authenticationEntryPoint(jwtAuthenticationEntryPoint))
         // The entry point stays registered through oauth2ResourceServer, as before this feature;
-        // only the access-denied handler is added here, so enabled=false leaves the chain untouched.
+        // only the access-denied handler is added here, so enabled=false leaves the chain
+        // untouched.
         .exceptionHandling(
             e -> {
               if (accessDeniedHandler != null) {

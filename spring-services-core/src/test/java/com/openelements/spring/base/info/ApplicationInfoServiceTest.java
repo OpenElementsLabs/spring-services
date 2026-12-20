@@ -148,8 +148,7 @@ class ApplicationInfoServiceTest {
     @Test
     @DisplayName("Git info falls back to build.commit when git.properties is absent.")
     void fallsBackToBuildCommit() {
-      final BuildProperties build =
-          buildProperties(Map.of("commit", "a1b2c3d4e5f6a7b8c9d0"));
+      final BuildProperties build = buildProperties(Map.of("commit", "a1b2c3d4e5f6a7b8c9d0"));
 
       final GitInfo info =
           service(build, null, new DefaultResourceLoader(), sbomAt(NO_SBOM_LOCATION))
@@ -269,7 +268,8 @@ class ApplicationInfoServiceTest {
     }
 
     @Test
-    @DisplayName("A valid build.commit.time is parsed into commitTime on the build.commit fallback.")
+    @DisplayName(
+        "A valid build.commit.time is parsed into commitTime on the build.commit fallback.")
     void buildCommitTimeIsParsed() {
       final BuildProperties build =
           buildProperties(
@@ -285,7 +285,8 @@ class ApplicationInfoServiceTest {
     }
 
     @Test
-    @DisplayName("An unparseable build.commit.time degrades to a null commitTime, not an exception.")
+    @DisplayName(
+        "An unparseable build.commit.time degrades to a null commitTime, not an exception.")
     void unparseableBuildCommitTimeIsNull() {
       final BuildProperties build =
           buildProperties(Map.of("commit", "a1b2c3d4e5f6a7b8c9d0", "commit.time", "not-a-date"));
@@ -410,8 +411,7 @@ class ApplicationInfoServiceTest {
     @Test
     @DisplayName("Repeated calls return the same cached instances; the resource is read once.")
     void cachesResults() {
-      final CountingResourceLoader loader =
-          new CountingResourceLoader(new DefaultResourceLoader());
+      final CountingResourceLoader loader = new CountingResourceLoader(new DefaultResourceLoader());
       final ApplicationInfoService service =
           service(null, null, loader, sbomAt("classpath:sbom/valid.cdx.json"));
 
@@ -504,7 +504,9 @@ class ApplicationInfoServiceTest {
     }
   }
 
-  /** {@link ResourceLoader} that fails if used — proves a disabled SBOM never touches the loader. */
+  /**
+   * {@link ResourceLoader} that fails if used — proves a disabled SBOM never touches the loader.
+   */
   private static final class ThrowingResourceLoader implements ResourceLoader {
 
     @Override

@@ -10,9 +10,9 @@ import org.springframework.web.server.ResponseStatusException;
  * Translates texts with an OpenAI-compatible chat API through {@link AiService}.
  *
  * <p>The feature is available as soon as {@link AiService#isAvailable()} is; the model is {@code
- * translation.model} ({@code TRANSLATION_MODEL}) if set, otherwise the default model of the AI module.
- * The frontend is expected to call {@link #isConfigured()} via the {@code /api/translate/settings}
- * endpoint to decide whether to expose translate buttons.
+ * translation.model} ({@code TRANSLATION_MODEL}) if set, otherwise the default model of the AI
+ * module. The frontend is expected to call {@link #isConfigured()} via the {@code
+ * /api/translate/settings} endpoint to decide whether to expose translate buttons.
  *
  * <p>Failures are thrown as {@link ResponseStatusException}, i.e. shaped for the application's
  * translation endpoint: {@code 503} while nothing is configured, {@code 502} if the call fails.

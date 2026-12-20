@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
  *
  * <h2>What is tested</h2>
  *
- * <p>The {@link ApplicationInfo#empty()} factory returns an all-{@code null} instance (the value the
- * service uses when the build produced no metadata), and — as a compile-time-plus-reflection
+ * <p>The {@link ApplicationInfo#empty()} factory returns an all-{@code null} instance (the value
+ * the service uses when the build produced no metadata), and — as a compile-time-plus-reflection
  * guarantee — the record exposes no build-timestamp component, per design decision D3: a build time
  * would be a fixed reproducible-build constant, not an answer to "when was this deployed?".
  *
@@ -38,7 +38,9 @@ class ApplicationInfoTest {
   @Test
   @DisplayName("The record exposes no build-timestamp component.")
   void noBuildTimestampComponent() {
-    assertThat(Arrays.stream(ApplicationInfo.class.getRecordComponents()).map(RecordComponent::getName))
+    assertThat(
+            Arrays.stream(ApplicationInfo.class.getRecordComponents())
+                .map(RecordComponent::getName))
         .doesNotContain("buildTime", "time", "timestamp", "buildTimestamp");
   }
 

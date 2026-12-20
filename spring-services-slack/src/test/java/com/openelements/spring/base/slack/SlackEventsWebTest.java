@@ -226,7 +226,8 @@ class SlackEventsWebTest {
     @DisplayName("Rejects an unsigned body that is no JSON with 401, not with a parse error")
     void verifiesBeforeParsing() {
       assertRejected(
-          request(EVENTS, "{not json".getBytes(StandardCharsets.UTF_8), Long.toString(NOW), "v0=00"));
+          request(
+              EVENTS, "{not json".getBytes(StandardCharsets.UTF_8), Long.toString(NOW), "v0=00"));
     }
 
     @Test

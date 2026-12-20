@@ -28,9 +28,9 @@ import org.springframework.http.ProblemDetail;
  *
  * <p>Members come out in the order RFC 9457 lists them — {@code type}, {@code title}, {@code
  * status}, {@code detail}, {@code instance} — followed by the extensions in insertion order, so two
- * responses for the same problem are byte-identical. {@code detail} and {@code instance} are omitted
- * rather than written as {@code null}: RFC 9457 §3.1 makes them optional, and {@code "detail": null}
- * says nothing a client can act on.
+ * responses for the same problem are byte-identical. {@code detail} and {@code instance} are
+ * omitted rather than written as {@code null}: RFC 9457 §3.1 makes them optional, and {@code
+ * "detail": null} says nothing a client can act on.
  */
 final class ProblemBody {
 

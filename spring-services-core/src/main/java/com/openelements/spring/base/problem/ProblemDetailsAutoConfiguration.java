@@ -28,10 +28,10 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>Boot contributes two beans this feature replaces, and both back off only for a bean that
  * already exists: {@code BasicErrorController} ({@code @ConditionalOnMissingBean(ErrorController)})
- * and its own {@code ProblemDetailsExceptionHandler} ({@code
- * @ConditionalOnMissingBean(ResponseEntityExceptionHandler)}). Declaring {@code before} both
- * auto-configurations is what makes the library's beans win; without it the outcome would depend on
- * auto-configuration ordering, which is unspecified.
+ * and its own {@code ProblemDetailsExceptionHandler}
+ * ({@code @ConditionalOnMissingBean(ResponseEntityExceptionHandler)}). Declaring {@code before}
+ * both auto-configurations is what makes the library's beans win; without it the outcome would
+ * depend on auto-configuration ordering, which is unspecified.
  *
  * <h2>What an application can replace</h2>
  *
@@ -107,8 +107,8 @@ public class ProblemDetailsAutoConfiguration {
    * decides whether a bean is a request handler by looking for {@code @Controller} on the type the
    * bean factory reports, which for a {@code @Bean} method is its <em>declared</em> return type.
    * Declaring the interface would leave {@code /error} unmapped: the context would start, the bean
-   * would exist, {@code BasicErrorController} would still back off — and every container error would
-   * answer {@code 404} instead of its real status.
+   * would exist, {@code BasicErrorController} would still back off — and every container error
+   * would answer {@code 404} instead of its real status.
    *
    * <p>The method is package-private because its return type is: the class is an implementation
    * detail, and nothing outside this package has reason to inject it.
@@ -125,11 +125,12 @@ public class ProblemDetailsAutoConfiguration {
   }
 
   /**
-   * Inserts the catch-all resolver directly after Spring's {@link ExceptionHandlerExceptionResolver}.
+   * Inserts the catch-all resolver directly after Spring's {@link
+   * ExceptionHandlerExceptionResolver}.
    *
-   * <p>The position is the contract: after the advice resolver, so no application {@code
-   * @ExceptionHandler} can be shadowed, and before {@code ResponseStatusExceptionResolver} and
-   * {@code DefaultHandlerExceptionResolver}, so {@code @ResponseStatus} and {@code
+   * <p>The position is the contract: after the advice resolver, so no application
+   * {@code @ExceptionHandler} can be shadowed, and before {@code ResponseStatusExceptionResolver}
+   * and {@code DefaultHandlerExceptionResolver}, so {@code @ResponseStatus} and {@code
    * ResponseStatusException} are rendered as problems rather than as Spring's own error page.
    *
    * @param problemFactory builds the problems
@@ -157,8 +158,7 @@ public class ProblemDetailsAutoConfiguration {
    * @return the index to insert at; the end of the chain if the advice resolver is absent, which
    *     only happens when an application has replaced the whole chain
    */
-  private static int afterExceptionHandlerResolver(
-      final List<HandlerExceptionResolver> resolvers) {
+  private static int afterExceptionHandlerResolver(final List<HandlerExceptionResolver> resolvers) {
     for (int i = 0; i < resolvers.size(); i++) {
       if (resolvers.get(i) instanceof ExceptionHandlerExceptionResolver) {
         return i + 1;

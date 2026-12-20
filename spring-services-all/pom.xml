@@ -29,6 +29,11 @@
         </dependency>
         <dependency>
             <groupId>com.open-elements</groupId>
+            <artifactId>spring-services-matrix</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.open-elements</groupId>
             <artifactId>spring-services-search</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -72,6 +77,11 @@
             <artifactId>spring-services-ai</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.open-elements</groupId>
+            <artifactId>spring-services-server-events</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Test dependencies: the aggregate test boots the full classpath against Postgres. -->
         <dependency>
@@ -108,7 +118,7 @@
 
     <build>
         <plugins>
-            <!-- Inherits the one exception to the Jackson 2 ban from spring-services-ai (spec 027):
+            <!-- Inherits the one exception to the Jackson 2 ban from spring-services-ai (spec 029):
                  OpenAI's Java SDK, reached through Spring AI, is built on Jackson 2. Remove these
                  includes together with the one in spring-services-ai; see docs/TODO.md. -->
             <plugin>

@@ -22,7 +22,7 @@
             <artifactId>spring-services-core</artifactId>
             <version>${project.version}</version>
         </dependency>
-        <!-- KNOWN DEBT (spec 027, docs/TODO.md): brings Jackson 2 to the runtime classpath through
+        <!-- KNOWN DEBT (spec 029, docs/TODO.md): brings Jackson 2 to the runtime classpath through
              OpenAI's Java SDK (com.openai:openai-java-core). Must be replaced as soon as either the SDK
              moves to Jackson 3 (openai/openai-java#847) or Spring AI stops depending on it. -->
         <dependency>
@@ -47,7 +47,7 @@
 
     <build>
         <plugins>
-            <!-- The ONLY exception to the Jackson 2 ban of spec 025, decided in spec 027: Spring AI's
+            <!-- The ONLY exception to the Jackson 2 ban of spec 025, decided in spec 029: Spring AI's
                  OpenAI module calls OpenAI's Java SDK, which is built on Jackson 2. Remove these
                  includes together with the debt above; see docs/TODO.md. -->
             <plugin>

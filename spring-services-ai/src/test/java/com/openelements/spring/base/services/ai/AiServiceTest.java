@@ -31,7 +31,9 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.ParameterizedTypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Wire-level tests for {@link AiService} against an OpenAI-compatible server simulated by WireMock. */
+/**
+ * Wire-level tests for {@link AiService} against an OpenAI-compatible server simulated by WireMock.
+ */
 @DisplayName("AiService")
 @ExtendWith(OutputCaptureExtension.class)
 class AiServiceTest {
@@ -65,22 +67,28 @@ class AiServiceTest {
         JsonMapper.shared()
             .writeValueAsString(
                 java.util.Map.of(
-                    "id", "chatcmpl-1",
-                    "object", "chat.completion",
-                    "created", 1,
-                    "model", "default-model",
+                    "id",
+                    "chatcmpl-1",
+                    "object",
+                    "chat.completion",
+                    "created",
+                    1,
+                    "model",
+                    "default-model",
                     "choices",
-                        List.of(
-                            java.util.Map.of(
-                                "index", 0,
-                                "finish_reason", "stop",
-                                "message",
-                                    content == null
-                                        ? java.util.Map.of("role", "assistant")
-                                        : java.util.Map.of("role", "assistant", "content", content))),
-                    "usage",
+                    List.of(
                         java.util.Map.of(
-                            "prompt_tokens", 1, "completion_tokens", 1, "total_tokens", 2)));
+                            "index",
+                            0,
+                            "finish_reason",
+                            "stop",
+                            "message",
+                            content == null
+                                ? java.util.Map.of("role", "assistant")
+                                : java.util.Map.of("role", "assistant", "content", content))),
+                    "usage",
+                    java.util.Map.of(
+                        "prompt_tokens", 1, "completion_tokens", 1, "total_tokens", 2)));
     SERVER.stubFor(
         post(urlEqualTo(COMPLETIONS))
             .willReturn(aResponse().withHeader("Content-Type", "application/json").withBody(body)));
@@ -97,7 +105,8 @@ class AiServiceTest {
   void asksTheDefaultModel() {
     answer("Hallo Welt");
 
-    withService(service -> assertThat(service.ask("Be brief.", "Hello world")).isEqualTo("Hallo Welt"));
+    withService(
+        service -> assertThat(service.ask("Be brief.", "Hello world")).isEqualTo("Hallo Welt"));
 
     SERVER.verify(
         postRequestedFor(urlEqualTo(COMPLETIONS))
@@ -145,7 +154,8 @@ class AiServiceTest {
 
     SERVER.verify(
         postRequestedFor(urlEqualTo(COMPLETIONS))
-            .withRequestBody(matchingJsonPath("$.messages[1].content", containing("Decisions taken")))
+            .withRequestBody(
+                matchingJsonPath("$.messages[1].content", containing("Decisions taken")))
             .withRequestBody(notContaining("response_format")));
   }
 

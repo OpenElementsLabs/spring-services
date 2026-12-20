@@ -36,18 +36,18 @@ import org.springframework.web.context.WebApplicationContext;
  *
  * <h2>What is tested</h2>
  *
- * <p>That {@code /mcp} answers an unauthenticated request with the same RFC 9457 problem as the rest
- * of the platform (spec 024). The MCP chain injects the shared {@code apiKeyAuthenticationEntryPoint}
- * bean by qualifier, so this is really a test that the wiring still resolves to the problem entry
- * point after spec 024 changed that bean's type from {@code JsonAuthenticationEntryPoint} to
- * {@code AuthenticationEntryPoint} — a change that compiles either way and would otherwise only show
- * up as an MCP client receiving a body it does not recognise.
+ * <p>That {@code /mcp} answers an unauthenticated request with the same RFC 9457 problem as the
+ * rest of the platform (spec 024). The MCP chain injects the shared {@code
+ * apiKeyAuthenticationEntryPoint} bean by qualifier, so this is really a test that the wiring still
+ * resolves to the problem entry point after spec 024 changed that bean's type from {@code
+ * JsonAuthenticationEntryPoint} to {@code AuthenticationEntryPoint} — a change that compiles either
+ * way and would otherwise only show up as an MCP client receiving a body it does not recognise.
  *
  * <h2>How it is tested</h2>
  *
- * <p>A {@link WebApplicationContextRunner} with the library's {@link SecurityConfig} beans that this
- * chain depends on, plus the problem-details and trace auto-configurations. The request never reaches
- * a handler, so no MCP server is needed.
+ * <p>A {@link WebApplicationContextRunner} with the library's {@link SecurityConfig} beans that
+ * this chain depends on, plus the problem-details and trace auto-configurations. The request never
+ * reaches a handler, so no MCP server is needed.
  *
  * <p><b>Mock-Audit.</b> One mock: {@link ApiKeyDataService}, which would otherwise pull in a JPA
  * repository and a datasource. It is stubbed to find no key, which is exactly the path under test —
@@ -67,7 +67,8 @@ class McpSecurityChainWebTest {
                   TraceAutoConfiguration.class,
                   JacksonAutoConfiguration.class,
                   HttpMessageConvertersAutoConfiguration.class,
-                  SecurityAutoConfiguration.class, ServletWebSecurityAutoConfiguration.class,
+                  SecurityAutoConfiguration.class,
+                  ServletWebSecurityAutoConfiguration.class,
                   WebMvcAutoConfiguration.class))
           .withUserConfiguration(EntryPoints.class, McpSecurityConfig.class)
           .withPropertyValues("openelements.mcp.enabled=true");

@@ -8,6 +8,7 @@ import com.openelements.spring.base.services.dbbackup.DbBackupClient;
 import com.openelements.spring.base.services.email.EmailService;
 import com.openelements.spring.base.services.scim.ScimUserService;
 import com.openelements.spring.base.services.search.MeilisearchClient;
+import com.openelements.spring.base.services.serverevents.ServerEventPublisher;
 import com.openelements.spring.base.services.slack.SlackService;
 import com.openelements.spring.base.services.storage.ObjectStore;
 import com.openelements.spring.base.services.user.SystemUser;
@@ -25,18 +26,18 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 /**
  * Aggregate / zero-config starter integration test (spec 013 gate 1, relocated here per spec 014).
  *
- * <p>Boots {@link AggregateApp} — a zero-config consumer with the full reactor
- * ({@code spring-services-all}) on the classpath — and asserts that:
+ * <p>Boots {@link AggregateApp} — a zero-config consumer with the full reactor ({@code
+ * spring-services-all}) on the classpath — and asserts that:
  *
  * <ul>
  *   <li>the application's own {@link Order}/{@link OrderRepository} resolve (default entity scan
  *       intact);
  *   <li>the core library persistence resolves ({@link UserRepository}, System User bootstrapped);
- *   <li>representative beans from multiple optional feature modules are present — {@link SlackService}
- *       (slack), {@link EmailService} (email), and {@link McpProperties} (mcp) — proving every module
- *       self-activated by classpath presence without any {@code @Import};
- *   <li>the storage module, which deliberately does <em>not</em> self-activate by classpath presence,
- *       registers no {@link ObjectStore}.
+ *   <li>representative beans from multiple optional feature modules are present — {@link
+ *       SlackService} (slack), {@link EmailService} (email), and {@link McpProperties} (mcp) —
+ *       proving every module self-activated by classpath presence without any {@code @Import};
+ *   <li>the storage module, which deliberately does <em>not</em> self-activate by classpath
+ *       presence, registers no {@link ObjectStore}.
  * </ul>
  */
 @SpringBootTest(classes = AggregateApp.class)
@@ -87,7 +88,8 @@ class AggregateStarterIntegrationTest {
   }
 
   @Test
-  @DisplayName("Search, DB backup, MCP, ALTCHA and SCIM stay inactive without enabling properties")
+  @DisplayName(
+      "Search, DB backup, MCP, ALTCHA, SCIM and server events stay inactive without enabling properties")
   void optInFeaturesStayInactiveByDefault() {
     assertThat(context.getBeanNamesForType(MeilisearchClient.class))
         .as("search requires openelements.meilisearch.enabled=true")
@@ -103,6 +105,9 @@ class AggregateStarterIntegrationTest {
         .isEmpty();
     assertThat(context.getBeanNamesForType(ScimUserService.class))
         .as("SCIM requires openelements.scim.token")
+        .isEmpty();
+    assertThat(context.getBeanNamesForType(ServerEventPublisher.class))
+        .as("server events require openelements.server-events.enabled=true")
         .isEmpty();
   }
 }

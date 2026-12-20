@@ -47,9 +47,14 @@ final class ParameterMessages {
    *     reason falls back to a generic one rather than writing {@code null} into the response
    * @return one sentence, ending in a full stop
    */
-  static String invalid(
-      final String location, final String name, final @Nullable String reason) {
-    return "Invalid " + location + " parameter '" + name + "': " + withoutTrailingStop(reason) + ".";
+  static String invalid(final String location, final String name, final @Nullable String reason) {
+    return "Invalid "
+        + location
+        + " parameter '"
+        + name
+        + "': "
+        + withoutTrailingStop(reason)
+        + ".";
   }
 
   /**

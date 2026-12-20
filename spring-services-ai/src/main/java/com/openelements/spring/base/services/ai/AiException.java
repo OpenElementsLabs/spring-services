@@ -6,7 +6,8 @@ package com.openelements.spring.base.services.ai;
  * <p>The base type covers a failed call to the API (network, authentication, rate limit, server
  * error). Its subtypes name the two cases a caller may want to tell apart: {@link
  * AiUnavailableException} (nothing configured, retrying is pointless) and {@link
- * AiResponseFormatException} (the model answered, but not in the requested form; retrying may help).
+ * AiResponseFormatException} (the model answered, but not in the requested form; retrying may
+ * help).
  *
  * <p>Messages never contain the prompt or the answer: both may hold personal data.
  */

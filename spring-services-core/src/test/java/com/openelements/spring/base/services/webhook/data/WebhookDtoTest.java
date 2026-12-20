@@ -17,9 +17,9 @@ import org.junit.jupiter.api.Test;
  * <ol>
  *   <li>A fully populated {@link WebhookEntity} (with {@code lastStatus} and {@code lastCalledAt}
  *       set) is copied 1:1 — pins the API payload shape.
- *   <li>A never-called inactive webhook produces a DTO with {@code lastStatus = null} and
- *       {@code lastCalledAt = null} — confirms the nullable HTTP-tracking fields survive the
- *       mapping without being defaulted to {@code 0} or {@code Instant.EPOCH}.
+ *   <li>A never-called inactive webhook produces a DTO with {@code lastStatus = null} and {@code
+ *       lastCalledAt = null} — confirms the nullable HTTP-tracking fields survive the mapping
+ *       without being defaulted to {@code 0} or {@code Instant.EPOCH}.
  * </ol>
  *
  * <h2>How it is tested</h2>
@@ -27,14 +27,15 @@ import org.junit.jupiter.api.Test;
  * <p>Plain JUnit 5 — instantiate a {@link WebhookEntity}, run the static mapper, assert each
  * accessor.
  *
- * <p><b>Mock-Audit.</b> Zero mocks. The entity is a POJO with public setters and the mapper has
- * no collaborators; nothing to stub.
+ * <p><b>Mock-Audit.</b> Zero mocks. The entity is a POJO with public setters and the mapper has no
+ * collaborators; nothing to stub.
  */
 @DisplayName("WebhookDto")
 class WebhookDtoTest {
 
   @Test
-  @DisplayName("WebhookDto.fromEntity(...) copies id, url, active, lastStatus and lastCalledAt 1:1 from the WebhookEntity.")
+  @DisplayName(
+      "WebhookDto.fromEntity(...) copies id, url, active, lastStatus and lastCalledAt 1:1 from the WebhookEntity.")
   void shouldConvertFromEntity() {
     // GIVEN
     final UUID id = UUID.randomUUID();
@@ -58,7 +59,8 @@ class WebhookDtoTest {
   }
 
   @Test
-  @DisplayName("An inactive webhook with unset lastStatus/lastCalledAt maps to null fields — nullable tracking values are preserved.")
+  @DisplayName(
+      "An inactive webhook with unset lastStatus/lastCalledAt maps to null fields — nullable tracking values are preserved.")
   void shouldConvertInactiveWebhookWithNullStatus() {
     // GIVEN
     final WebhookEntity entity = new WebhookEntity();

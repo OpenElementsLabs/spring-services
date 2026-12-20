@@ -14,8 +14,8 @@
  *       has been inserted.
  *   <li>{@link com.openelements.spring.base.events.OnObjectUpdate} — published after an existing
  *       entity has been updated. It carries the state before the update when the publisher knows it
- *       (see {@link com.openelements.spring.base.events.OnObjectUpdate#isPreviousKnown()}); the data
- *       services always supply it and publish no event for an update that changed nothing.
+ *       (see {@link com.openelements.spring.base.events.OnObjectUpdate#isPreviousKnown()}); the
+ *       data services always supply it and publish no event for an update that changed nothing.
  *   <li>{@link com.openelements.spring.base.events.OnObjectDelete} — published after an entity has
  *       been deleted.
  * </ul>

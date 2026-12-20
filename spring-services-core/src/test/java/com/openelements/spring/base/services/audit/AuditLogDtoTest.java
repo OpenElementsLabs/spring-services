@@ -15,12 +15,11 @@ import org.junit.jupiter.api.Test;
  *
  * <h2>What is tested</h2>
  *
- * <p>That every field of an {@link AuditLogEntity} is copied verbatim onto the resulting
- * {@link AuditLogDto}, including the inherited {@code id} and {@code createdAt} from
- * {@link AbstractEntity} (which are not exposed through setters), and that the associated
- * {@link UserEntity} is recursively mapped to a nested {@code UserDto} with its own id / name /
- * email. Mapper drift would silently strip fields from API responses; the test pins the full
- * field set.
+ * <p>That every field of an {@link AuditLogEntity} is copied verbatim onto the resulting {@link
+ * AuditLogDto}, including the inherited {@code id} and {@code createdAt} from {@link
+ * AbstractEntity} (which are not exposed through setters), and that the associated {@link
+ * UserEntity} is recursively mapped to a nested {@code UserDto} with its own id / name / email.
+ * Mapper drift would silently strip fields from API responses; the test pins the full field set.
  *
  * <h2>How it is tested</h2>
  *
@@ -28,9 +27,9 @@ import org.junit.jupiter.api.Test;
  * normally set by JPA / Hibernate at flush time; here they are injected via reflection so the
  * mapper can be exercised without a persistence context.
  *
- * <p><b>Mock-Audit.</b> Zero mocks. The mapper is a pure function; the test builds real
- * {@link AuditLogEntity} and {@link UserEntity} instances and uses reflection only to set
- * package-private inherited fields.
+ * <p><b>Mock-Audit.</b> Zero mocks. The mapper is a pure function; the test builds real {@link
+ * AuditLogEntity} and {@link UserEntity} instances and uses reflection only to set package-private
+ * inherited fields.
  */
 @DisplayName("AuditLogDto")
 class AuditLogDtoTest {

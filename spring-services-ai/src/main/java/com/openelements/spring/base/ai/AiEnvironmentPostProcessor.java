@@ -12,15 +12,16 @@ import org.springframework.util.StringUtils;
 /**
  * Keeps an application without LLM configuration startable.
  *
- * <p>Spring AI's OpenAI auto-configurations are active by default and fail the start-up when no API key
- * is found. If neither a base URL nor an API key is configured — as property or as Spring AI's
- * environment variables {@code OPENAI_API_KEY} / {@code OPENAI_BASE_URL} — this post-processor switches
- * every OpenAI model off ({@code spring.ai.model.*=none}). {@code AiService} then reports itself as
- * unavailable.
+ * <p>Spring AI's OpenAI auto-configurations are active by default and fail the start-up when no API
+ * key is found. If neither a base URL nor an API key is configured — as property or as Spring AI's
+ * environment variables {@code OPENAI_API_KEY} / {@code OPENAI_BASE_URL} — this post-processor
+ * switches every OpenAI model off ({@code spring.ai.model.*=none}). {@code AiService} then reports
+ * itself as unavailable.
  *
  * <p>The values are added as the property source with the lowest precedence, so an explicit {@code
  * spring.ai.model.*} setting of the application always wins; that is also the way to activate a
- * provider this check does not recognise (e.g. Microsoft Foundry with a credential instead of a key).
+ * provider this check does not recognise (e.g. Microsoft Foundry with a credential instead of a
+ * key).
  */
 class AiEnvironmentPostProcessor implements EnvironmentPostProcessor {
 

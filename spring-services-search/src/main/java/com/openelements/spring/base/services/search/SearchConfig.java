@@ -28,10 +28,10 @@ import org.springframework.context.annotation.Configuration;
  * fails startup rather than defaulting to {@code localhost}.
  *
  * <p>Once enabled, the feature is still inert unless a Meilisearch sidecar is reachable: when it is
- * not, the startup runners log a warning and flip readiness to ready without indexing. The consuming
- * application supplies what the lib indexes — an optional {@link ScopedKeySpec} bean, one {@link
- * IndexSettings} bean per index, and one {@link SearchIndexBootstrapStep} bean per index — plus, for
- * asynchronous bootstrap, {@code @EnableAsync} and a {@code searchIndexExecutor} bean.
+ * not, the startup runners log a warning and flip readiness to ready without indexing. The
+ * consuming application supplies what the lib indexes — an optional {@link ScopedKeySpec} bean, one
+ * {@link IndexSettings} bean per index, and one {@link SearchIndexBootstrapStep} bean per index —
+ * plus, for asynchronous bootstrap, {@code @EnableAsync} and a {@code searchIndexExecutor} bean.
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix = "openelements.meilisearch", name = "enabled", havingValue = "true")

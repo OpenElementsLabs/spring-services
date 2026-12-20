@@ -66,8 +66,7 @@ class DefaultProblemFactoryTest {
     assertThat(problem.getTitle()).isEqualTo("Unauthorized");
     assertThat(problem.getStatus()).isEqualTo(401);
     assertThat(problem.getDetail()).isEqualTo("Invalid API key");
-    assertThat(problem.getProperties())
-        .containsEntry("traceId", TraceContext.traceId(request));
+    assertThat(problem.getProperties()).containsEntry("traceId", TraceContext.traceId(request));
   }
 
   @Test

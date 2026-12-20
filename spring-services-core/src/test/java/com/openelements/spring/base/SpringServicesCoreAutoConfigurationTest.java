@@ -14,11 +14,12 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
  *
  * <p>Verifies the {@code @ConditionalOnClass(EntityManagerFactory.class)} guard: in an application
  * without JPA on the classpath the starter must stay inert rather than fail trying to configure
- * persistence. Driven by an {@link ApplicationContextRunner} with a {@link FilteredClassLoader} that
- * hides {@link EntityManagerFactory}, so no database is involved.
+ * persistence. Driven by an {@link ApplicationContextRunner} with a {@link FilteredClassLoader}
+ * that hides {@link EntityManagerFactory}, so no database is involved.
  *
  * <p>The positive case (the auto-configuration activating and wiring the full platform when JPA is
- * present) is covered end-to-end by {@code com.example.app.StarterAutoConfigurationIntegrationTest}.
+ * present) is covered end-to-end by {@code
+ * com.example.app.StarterAutoConfigurationIntegrationTest}.
  */
 @DisplayName("SpringServicesCoreAutoConfiguration — activation guard")
 class SpringServicesCoreAutoConfigurationTest {
@@ -28,7 +29,8 @@ class SpringServicesCoreAutoConfigurationTest {
           .withConfiguration(AutoConfigurations.of(SpringServicesCoreAutoConfiguration.class));
 
   @Test
-  @DisplayName("Backs off (does not activate) when EntityManagerFactory is absent from the classpath")
+  @DisplayName(
+      "Backs off (does not activate) when EntityManagerFactory is absent from the classpath")
   void backsOffWithoutJpa() {
     contextRunner
         .withClassLoader(new FilteredClassLoader(EntityManagerFactory.class))

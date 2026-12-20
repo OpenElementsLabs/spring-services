@@ -16,15 +16,15 @@ import org.springframework.security.core.AuthenticatedPrincipal;
  * <h2>What is tested</h2>
  *
  * <p>The contract of {@link TenantService#getCurrentTenant()}: extract the tenant id from the
- * authenticated principal's {@code getName()} value, throw {@link IllegalStateException} when
- * the value is missing (null or blank), and reject a null {@link AuthService} at construction.
+ * authenticated principal's {@code getName()} value, throw {@link IllegalStateException} when the
+ * value is missing (null or blank), and reject a null {@link AuthService} at construction.
  *
  * <h2>How it is tested</h2>
  *
- * <p>Plain JUnit 5 + Mockito. The single collaborator — {@link AuthService} — is mocked. The
- * test injects different {@link AuthenticatedPrincipal} values (returning "tenant-abc", {@code
- * null}, "   ") via {@code when(authService.getPrincipal()).thenReturn(...)} and asserts the
- * service's reaction.
+ * <p>Plain JUnit 5 + Mockito. The single collaborator — {@link AuthService} — is mocked. The test
+ * injects different {@link AuthenticatedPrincipal} values (returning "tenant-abc", {@code null}, "
+ * ") via {@code when(authService.getPrincipal()).thenReturn(...)} and asserts the service's
+ * reaction.
  *
  * <p><b>Mock-Audit.</b> One mock, justified: {@link AuthService} reads from a Spring Security
  * context that would otherwise require populating {@link

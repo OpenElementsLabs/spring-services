@@ -18,8 +18,8 @@ import org.jspecify.annotations.NonNull;
  * default implementation ({@link
  * com.openelements.spring.base.services.user.UserEntityPrincipalDirectory}) has a contract to
  * implement before the full opaque-token module (spec 010) lands. Spec 010 will become the
- * permanent owner of this port. Consumers who write their own implementation today should expect
- * a one-line package change when 010 merges; the interface shape itself will not change.
+ * permanent owner of this port. Consumers who write their own implementation today should expect a
+ * one-line package change when 010 merges; the interface shape itself will not change.
  *
  * <p><b>Backing stores.</b> The default implementation is backed by {@code UserEntity} (the SCIM-
  * /JIT-fed local mirror). High-assurance deployments may swap in an implementation that calls the
@@ -33,13 +33,11 @@ public interface PrincipalDirectory {
   /**
    * Resolves the current authorization state for a user reference.
    *
-   * @param subjectRef the IdP-side identifier stored in the token (typically the user's
-   *     {@code externalId}, which mirrors the OIDC {@code sub} for IdPs that use the same value
-   *     for both)
+   * @param subjectRef the IdP-side identifier stored in the token (typically the user's {@code
+   *     externalId}, which mirrors the OIDC {@code sub} for IdPs that use the same value for both)
    * @return the resolved principal, or {@link Optional#empty()} if no such user exists
    */
-  @NonNull
-  Optional<ResolvedPrincipal> resolveUser(@NonNull String subjectRef);
+  @NonNull Optional<ResolvedPrincipal> resolveUser(@NonNull String subjectRef);
 
   /**
    * The live authorization snapshot for a user at validation time.

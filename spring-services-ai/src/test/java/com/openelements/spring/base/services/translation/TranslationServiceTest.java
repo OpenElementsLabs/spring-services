@@ -29,7 +29,9 @@ class TranslationServiceTest {
     when(aiService.ask(eq("translation-model"), contains("to German"), eq("Hello")))
         .thenReturn("Hallo");
 
-    assertThat(new TranslationService(aiService, " translation-model ").translate("Hello", Language.DE))
+    assertThat(
+            new TranslationService(aiService, " translation-model ")
+                .translate("Hello", Language.DE))
         .isEqualTo("Hallo");
   }
 
@@ -57,7 +59,8 @@ class TranslationServiceTest {
   void unavailableIs503() {
     when(aiService.ask(isNull(), anyString(), anyString())).thenThrow(new AiUnavailableException());
 
-    assertThatThrownBy(() -> new TranslationService(aiService, null).translate("Hello", Language.DE))
+    assertThatThrownBy(
+            () -> new TranslationService(aiService, null).translate("Hello", Language.DE))
         .isInstanceOfSatisfying(
             ResponseStatusException.class,
             e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
@@ -68,7 +71,8 @@ class TranslationServiceTest {
   void failureIs502() {
     when(aiService.ask(isNull(), anyString(), anyString())).thenThrow(new AiException("boom"));
 
-    assertThatThrownBy(() -> new TranslationService(aiService, null).translate("Hello", Language.DE))
+    assertThatThrownBy(
+            () -> new TranslationService(aiService, null).translate("Hello", Language.DE))
         .isInstanceOfSatisfying(
             ResponseStatusException.class,
             e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY));

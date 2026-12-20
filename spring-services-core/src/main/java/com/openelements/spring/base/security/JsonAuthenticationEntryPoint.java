@@ -22,15 +22,15 @@ import tools.jackson.databind.ObjectMapper;
  * { "status": 401, "error": "Unauthorized", "message": "<reason>" }
  * }</pre>
  *
- * <p>Two beans of this type are wired in {@link SecurityConfig}: one for the JWT chain (with
- * {@code WWW-Authenticate: Bearer}) and one for the external API-key chain (with
- * {@code WWW-Authenticate: ApiKey realm="external"}). The scheme value is constructor-injected so
- * the same class serves both chains and stays RFC 7235 §3.1 compliant.
+ * <p>Two beans of this type are wired in {@link SecurityConfig}: one for the JWT chain (with {@code
+ * WWW-Authenticate: Bearer}) and one for the external API-key chain (with {@code WWW-Authenticate:
+ * ApiKey realm="external"}). The scheme value is constructor-injected so the same class serves both
+ * chains and stays RFC 7235 §3.1 compliant.
  *
  * <p>The {@code message} field carries the {@link AuthenticationException#getMessage()} of the
  * triggering exception. The library only feeds short, well-known reason strings into this path
- * ({@code "Invalid API key"}, Spring Security defaults like {@code "Full authentication is
- * required to access this resource"}) — no user-supplied content is reflected.
+ * ({@code "Invalid API key"}, Spring Security defaults like {@code "Full authentication is required
+ * to access this resource"}) — no user-supplied content is reflected.
  */
 public class JsonAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
@@ -41,9 +41,9 @@ public class JsonAuthenticationEntryPoint implements AuthenticationEntryPoint {
    * Creates a new entry point that writes authentication failures as a JSON response.
    *
    * @param objectMapper the application's Jackson mapper, used to write the JSON body
-   * @param wwwAuthenticateHeader the value to send in the {@code WWW-Authenticate} response
-   *     header — typically {@code "Bearer"} for the JWT chain or
-   *     {@code "ApiKey realm=\"external\""} for the API-key chain
+   * @param wwwAuthenticateHeader the value to send in the {@code WWW-Authenticate} response header
+   *     — typically {@code "Bearer"} for the JWT chain or {@code "ApiKey realm=\"external\""} for
+   *     the API-key chain
    */
   public JsonAuthenticationEntryPoint(
       final ObjectMapper objectMapper, final String wwwAuthenticateHeader) {

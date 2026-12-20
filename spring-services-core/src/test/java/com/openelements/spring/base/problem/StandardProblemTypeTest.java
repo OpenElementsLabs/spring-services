@@ -19,17 +19,17 @@ import org.springframework.http.HttpStatus;
  * <p>Three things, in order of how badly they would hurt if they broke:
  *
  * <ol>
- *   <li><b>The slugs are frozen.</b> {@link #slugsAreFrozen} spells out the slug of every constant a
- *       client is likely to branch on. These strings are published contract — a consumer compares
+ *   <li><b>The slugs are frozen.</b> {@link #slugsAreFrozen} spells out the slug of every constant
+ *       a client is likely to branch on. These strings are published contract — a consumer compares
  *       {@code type} URIs — so the test exists to make a rename a deliberate act with a failing
  *       build, not a silent break. It also pins the two slugs that would have changed under us when
  *       Spring Framework 6 renamed {@code PAYLOAD_TOO_LARGE} and {@code UNPROCESSABLE_ENTITY}.
- *   <li><b>{@link StandardProblemType#forStatus(int)} resolves to the status-named constant</b>, not
- *       to one of the four cause-describing types that share a status with it. If {@code
- *       forStatus(400)} ever returned {@code validation-failed}, every plain {@code 400} would claim
- *       a body-validation failure and promise an {@code errors} array it does not have.
- *   <li><b>Every constant satisfies {@link ProblemType#validate}</b>, so a typo in a new constant is
- *       a build failure rather than an unparseable {@code type} URI in production.
+ *   <li><b>{@link StandardProblemType#forStatus(int)} resolves to the status-named constant</b>,
+ *       not to one of the four cause-describing types that share a status with it. If {@code
+ *       forStatus(400)} ever returned {@code validation-failed}, every plain {@code 400} would
+ *       claim a body-validation failure and promise an {@code errors} array it does not have.
+ *   <li><b>Every constant satisfies {@link ProblemType#validate}</b>, so a typo in a new constant
+ *       is a build failure rather than an unparseable {@code type} URI in production.
  * </ol>
  *
  * <h2>How it is tested</h2>
@@ -124,13 +124,16 @@ class StandardProblemTypeTest {
   @DisplayName("No two constants share a slug.")
   void slugsAreUnique() {
     final long distinct =
-        Arrays.stream(StandardProblemType.values()).map(StandardProblemType::slug).distinct().count();
+        Arrays.stream(StandardProblemType.values())
+            .map(StandardProblemType::slug)
+            .distinct()
+            .count();
     assertThat(distinct).isEqualTo(StandardProblemType.values().length);
   }
 
   /**
-   * Only {@code 400} may be claimed by more than one constant — by {@code bad-request} and the three
-   * cause-describing types. Any other duplicated status would make {@link
+   * Only {@code 400} may be claimed by more than one constant — by {@code bad-request} and the
+   * three cause-describing types. Any other duplicated status would make {@link
    * StandardProblemType#forStatus(int)} depend on declaration order.
    */
   @Test

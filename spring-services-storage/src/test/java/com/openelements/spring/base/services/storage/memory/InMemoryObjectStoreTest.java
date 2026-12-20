@@ -13,34 +13,36 @@ import org.junit.jupiter.api.Test;
 @DisplayName("InMemoryObjectStore")
 class InMemoryObjectStoreTest extends ObjectStoreContractTest {
 
-    private InMemoryObjectStore store;
+  private InMemoryObjectStore store;
 
-    @BeforeEach
-    void setUp() {
-        store = new InMemoryObjectStore();
-    }
+  @BeforeEach
+  void setUp() {
+    store = new InMemoryObjectStore();
+  }
 
-    @Override
-    protected ObjectStore store() {
-        return store;
-    }
+  @Override
+  protected ObjectStore store() {
+    return store;
+  }
 
-    @Test
-    @DisplayName("list reports when an object was written, not when it was listed")
-    void listReportsTheWriteTime() {
-        final Instant before = Instant.now();
-        put("aged.txt", "content");
+  @Test
+  @DisplayName("list reports when an object was written, not when it was listed")
+  void listReportsTheWriteTime() {
+    final Instant before = Instant.now();
+    put("aged.txt", "content");
 
-        assertThat(store.list("").toList())
-                .singleElement()
-                .satisfies(object -> assertThat(object.lastModified())
-                        .isAfterOrEqualTo(before.minusSeconds(1))
-                        .isBeforeOrEqualTo(Instant.now().plusSeconds(1)));
-    }
+    assertThat(store.list("").toList())
+        .singleElement()
+        .satisfies(
+            object ->
+                assertThat(object.lastModified())
+                    .isAfterOrEqualTo(before.minusSeconds(1))
+                    .isBeforeOrEqualTo(Instant.now().plusSeconds(1)));
+  }
 
-    @Test
-    @DisplayName("The fake has no multipart uploads to reclaim")
-    void nothingToAbort() {
-        assertThat(store.abortIncompleteUploadsOlderThan(Instant.now())).isZero();
-    }
+  @Test
+  @DisplayName("The fake has no multipart uploads to reclaim")
+  void nothingToAbort() {
+    assertThat(store.abortIncompleteUploadsOlderThan(Instant.now())).isZero();
+  }
 }

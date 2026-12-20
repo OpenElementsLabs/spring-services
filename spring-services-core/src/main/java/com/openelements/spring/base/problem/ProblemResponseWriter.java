@@ -16,10 +16,10 @@ import tools.jackson.databind.ObjectMapper;
  * and have to write the response themselves — this class is what they use, so a {@code 401} written
  * by a filter is byte-for-byte the same shape as a {@code 409} written by a controller.
  *
- * <p>The response is committed with {@code Content-Type: application/problem+json} regardless of the
- * request's {@code Accept} header. Content negotiation on an error is of no use to anyone: a browser
- * asking for {@code text/html} still gets the problem, because this library serves APIs and has no
- * HTML error pages to offer.
+ * <p>The response is committed with {@code Content-Type: application/problem+json} regardless of
+ * the request's {@code Accept} header. Content negotiation on an error is of no use to anyone: a
+ * browser asking for {@code text/html} still gets the problem, because this library serves APIs and
+ * has no HTML error pages to offer.
  *
  * <p>The body is built by {@link ProblemBody} rather than serialised from the {@link ProblemDetail}
  * directly, so a problem written here has exactly the same members, in the same order, as one

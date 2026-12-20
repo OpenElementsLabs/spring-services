@@ -51,7 +51,8 @@ class SlackEventsAutoConfigurationTest {
           "open-elements.slack.events.signing-secret=test-signing-secret");
 
   @Test
-  @DisplayName("Registers nothing and needs no secret while open-elements.slack.events.enabled is unset")
+  @DisplayName(
+      "Registers nothing and needs no secret while open-elements.slack.events.enabled is unset")
   void inertByDefault(final CapturedOutput output) {
     runner.run(
         context -> {

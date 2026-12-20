@@ -22,8 +22,7 @@ public enum SlackEventsProblemType implements ProblemType {
    * The request is not verifiably from Slack, or is for another workspace or app. Deliberately one
    * type for every reason, so a caller cannot tell which check failed.
    */
-  SIGNATURE_INVALID(
-      "slack-signature-invalid", HttpStatus.UNAUTHORIZED, "Slack signature invalid");
+  SIGNATURE_INVALID("slack-signature-invalid", HttpStatus.UNAUTHORIZED, "Slack signature invalid");
 
   private final String slug;
 

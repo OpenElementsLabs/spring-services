@@ -45,9 +45,10 @@ import org.springframework.web.context.WebApplicationContext;
  *       MDC carries are the same value — that is the whole point of correlating a response with a
  *       log line.
  *   <li><b>The MDC is cleaned up on the request thread.</b> Servlet containers pool threads, so a
- *       leaked entry would silently attach one request's trace ID to a later, unrelated request. The
- *       assertion runs <em>inside</em> the handler, after the filter's {@code finally} has had its
- *       chance on a second request, rather than on the test thread where it would prove nothing.
+ *       leaked entry would silently attach one request's trace ID to a later, unrelated request.
+ *       The assertion runs <em>inside</em> the handler, after the filter's {@code finally} has had
+ *       its chance on a second request, rather than on the test thread where it would prove
+ *       nothing.
  *   <li><b>An application {@link TraceIdResolver} really is used</b>, not just registered.
  * </ol>
  *
@@ -117,7 +118,8 @@ class TraceContextFilterWebTest {
   }
 
   /** Performs a request to the probe and returns the trace ID it reported. */
-  private static String traceIdOf(final MockMvc mvc, final String... traceparents) throws Exception {
+  private static String traceIdOf(final MockMvc mvc, final String... traceparents)
+      throws Exception {
     var request = get("/api/trace");
     for (final String traceparent : traceparents) {
       request = request.header(TraceParentTraceIdResolver.TRACEPARENT_HEADER, traceparent);
@@ -195,7 +197,9 @@ class TraceContextFilterWebTest {
   void duplicateTraceParentHeadersAreIgnored() {
     run(
         mvc ->
-            assertThat(traceIdOf(mvc, VALID_TRACEPARENT, "00-" + "a".repeat(32) + "-00f067aa0ba902b7-01"))
+            assertThat(
+                    traceIdOf(
+                        mvc, VALID_TRACEPARENT, "00-" + "a".repeat(32) + "-00f067aa0ba902b7-01"))
                 .isNotEqualTo(VALID_TRACE_ID)
                 .isNotEqualTo("a".repeat(32)));
   }

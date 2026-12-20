@@ -7,8 +7,8 @@ import org.springframework.http.HttpStatus;
 /**
  * One kind of error, identified by a stable slug.
  *
- * <p>A problem type is the machine-readable half of an RFC 9457 problem. The slug is appended to the
- * configured base URI ({@code openelements.problem-details.type-base}) to form the {@code type}
+ * <p>A problem type is the machine-readable half of an RFC 9457 problem. The slug is appended to
+ * the configured base URI ({@code openelements.problem-details.type-base}) to form the {@code type}
  * member of the response:
  *
  * <pre>{@code
@@ -17,13 +17,13 @@ import org.springframework.http.HttpStatus;
  * }</pre>
  *
  * <p><strong>Clients compare the full {@code type} URI</strong>, never the {@code status} or the
- * {@code title}. A slug is therefore public API: changing one breaks every consumer that branches on
- * it, exactly like renaming a REST path.
+ * {@code title}. A slug is therefore public API: changing one breaks every consumer that branches
+ * on it, exactly like renaming a REST path.
  *
  * <h2>Defining application types</h2>
  *
- * <p>An enum is the usual form, because it gives the application one place that lists every error it
- * can produce:
+ * <p>An enum is the usual form, because it gives the application one place that lists every error
+ * it can produce:
  *
  * <pre>{@code
  * public enum CrmProblemType implements ProblemType {
@@ -46,9 +46,9 @@ import org.springframework.http.HttpStatus;
  * }
  * }</pre>
  *
- * <p>For a handful of types, constants built with {@link #of(String, HttpStatus, String)} do just as
- * well. An enum cannot be a record and a record cannot be an enum, which is why this is an interface
- * rather than a record: both shapes have to be possible.
+ * <p>For a handful of types, constants built with {@link #of(String, HttpStatus, String)} do just
+ * as well. An enum cannot be a record and a record cannot be an enum, which is why this is an
+ * interface rather than a record: both shapes have to be possible.
  *
  * <p>An enum that builds its constants by hand bypasses the validation {@link #of(String,
  * HttpStatus, String)} performs. Call {@link #validate(ProblemType)} from a test — or from the enum
@@ -108,8 +108,8 @@ public interface ProblemType {
    * Checks that a problem type satisfies the contract of {@link #slug()}, {@link #status()} and
    * {@link #title()}.
    *
-   * <p>Intended for implementations that do not go through {@link #of(String, HttpStatus, String)} —
-   * typically an application enum. Calling it from a test over {@code values()} turns a typo in a
+   * <p>Intended for implementations that do not go through {@link #of(String, HttpStatus, String)}
+   * — typically an application enum. Calling it from a test over {@code values()} turns a typo in a
    * slug into a build failure instead of a response no client recognises.
    *
    * @param type the type to check

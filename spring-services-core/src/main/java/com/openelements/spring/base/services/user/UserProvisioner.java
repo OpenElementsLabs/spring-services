@@ -15,21 +15,20 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>For the full design rationale — why the {@code users.sub} unique index is the actual
  * coordinator across threads and instances, and how the three layers (DB lock, inner transaction,
- * outer-tx retry) fit together — see the
- * <a href="package-summary.html#concurrency">"Concurrency and first-login race recovery"</a>
- * section of this package's documentation.
+ * outer-tx retry) fit together — see the <a href="package-summary.html#concurrency">"Concurrency
+ * and first-login race recovery"</a> section of this package's documentation.
  *
  * <h2>Why this is a separate bean, not a private method on {@code UserService}</h2>
  *
- * <p>Spring applies {@code @Transactional} via AOP proxies. A bean calling its own {@code
- * @Transactional} method bypasses the proxy — the JVM resolves the call against the concrete
- * class, not the proxy wrapper — so Spring never gets a chance to start an inner transaction.
- * If this {@code provision(...)} method lived as a private (or even public) method on {@code
+ * <p>Spring applies {@code @Transactional} via AOP proxies. A bean calling its own
+ * {@code @Transactional} method bypasses the proxy — the JVM resolves the call against the concrete
+ * class, not the proxy wrapper — so Spring never gets a chance to start an inner transaction. If
+ * this {@code provision(...)} method lived as a private (or even public) method on {@code
  * UserService} and were invoked through {@code this}, {@code REQUIRES_NEW} would silently degrade
  * into "reuse the caller's transaction", and the entire race-recovery scheme would collapse: the
  * constraint violation would mark the outer transaction as rollback-only, the recovery {@code
- * findBySub} would fail with {@code "current transaction is aborted"}, and concurrent
- * first-logins would surface 500 errors to callers.
+ * findBySub} would fail with {@code "current transaction is aborted"}, and concurrent first-logins
+ * would surface 500 errors to callers.
  *
  * <p>Keeping the insert in this distinct bean guarantees that the call between {@code UserService}
  * and {@code UserProvisioner} goes through the {@code @Transactional} proxy, which is what makes
@@ -52,8 +51,8 @@ public class UserProvisioner {
   /**
    * Inserts a new {@link UserEntity} for the given {@link UserInformation} in a fresh transaction.
    *
-   * <p>{@code saveAndFlush} forces the {@code INSERT} to be issued before this method returns, so
-   * a unique-constraint violation surfaces here as a {@link
+   * <p>{@code saveAndFlush} forces the {@code INSERT} to be issued before this method returns, so a
+   * unique-constraint violation surfaces here as a {@link
    * org.springframework.dao.DataIntegrityViolationException} rather than at the caller's
    * transaction-commit time, where it would be unrecoverable.
    *

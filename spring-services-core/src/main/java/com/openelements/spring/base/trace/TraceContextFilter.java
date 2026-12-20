@@ -12,14 +12,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Publishes the request's trace ID as a request attribute and in the SLF4J {@link MDC}.
  *
- * <p>Registered with an order just ahead of Spring Security's filter chain, so a {@code 401} written
- * by an authentication entry point already carries the ID, and so does every log line produced while
- * the request is being authenticated.
+ * <p>Registered with an order just ahead of Spring Security's filter chain, so a {@code 401}
+ * written by an authentication entry point already carries the ID, and so does every log line
+ * produced while the request is being authenticated.
  *
- * <p>The filter runs on {@code ERROR} dispatches as well, because that is where container errors and
- * {@code sendError(...)} from a filter are rendered. It does not re-resolve there: the attribute
- * survives the dispatch, so the error response reports the same ID as the request that produced it.
- * The MDC, in contrast, is thread-local and is restored for the dispatch.
+ * <p>The filter runs on {@code ERROR} dispatches as well, because that is where container errors
+ * and {@code sendError(...)} from a filter are rendered. It does not re-resolve there: the
+ * attribute survives the dispatch, so the error response reports the same ID as the request that
+ * produced it. The MDC, in contrast, is thread-local and is restored for the dispatch.
  *
  * <p>The MDC entry is removed in a {@code finally} block. Servlet containers pool threads, so a
  * leaked entry would attach a stale ID to an unrelated request.

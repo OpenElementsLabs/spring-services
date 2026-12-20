@@ -30,14 +30,14 @@ import org.springframework.web.server.ResponseStatusException;
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5, no Spring, no Mockito. The tests build real JPEG/PNG byte arrays via
- * {@link ImageIO} in static helper methods (the {@code createJpeg / createPng} factories at
- * the top of the file), then feed them through {@code ImageUtilities}. No mocks at all —
- * {@link ImageUtilities} has no external collaborators; it is pure-function image processing
- * against {@code byte[]} input and output.
+ * <p>Pure JUnit 5, no Spring, no Mockito. The tests build real JPEG/PNG byte arrays via {@link
+ * ImageIO} in static helper methods (the {@code createJpeg / createPng} factories at the top of the
+ * file), then feed them through {@code ImageUtilities}. No mocks at all — {@link ImageUtilities}
+ * has no external collaborators; it is pure-function image processing against {@code byte[]} input
+ * and output.
  *
- * <p><b>Mock-Audit.</b> Zero mocks. The unit under test is intentionally a leaf utility, so
- * real fixtures (in-memory image bytes) are both faster and more honest than any mock would be.
+ * <p><b>Mock-Audit.</b> Zero mocks. The unit under test is intentionally a leaf utility, so real
+ * fixtures (in-memory image bytes) are both faster and more honest than any mock would be.
  */
 @DisplayName("ImageUtilities")
 class ImageUtilitiesTest {

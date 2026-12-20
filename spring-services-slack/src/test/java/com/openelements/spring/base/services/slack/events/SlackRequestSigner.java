@@ -9,9 +9,9 @@ import javax.crypto.spec.SecretKeySpec;
  * Signs request bodies the way Slack does, so tests can produce valid and deliberately invalid
  * requests.
  *
- * <p>This repeats the algorithm of {@link SlackSignatureVerifier}. {@code SlackSignatureVerifierTest}
- * checks the verifier against Slack's published example, so both cannot share the same mistake
- * unnoticed.
+ * <p>This repeats the algorithm of {@link SlackSignatureVerifier}. {@code
+ * SlackSignatureVerifierTest} checks the verifier against Slack's published example, so both cannot
+ * share the same mistake unnoticed.
  */
 public final class SlackRequestSigner {
 

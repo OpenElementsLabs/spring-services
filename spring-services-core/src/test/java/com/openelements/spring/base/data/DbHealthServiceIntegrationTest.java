@@ -21,21 +21,21 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * <p>Three things the unit test cannot prove:
  *
  * <ul>
- *   <li>The validation query is accepted by a real PostgreSQL and the service reports
- *       {@code true} — a mocked {@link java.sql.Statement} would happily "execute" invalid SQL.
+ *   <li>The validation query is accepted by a real PostgreSQL and the service reports {@code true}
+ *       — a mocked {@link java.sql.Statement} would happily "execute" invalid SQL.
  *   <li>The service is injectable as a bean the library registers itself (via {@link DataConfig}),
  *       without the application declaring it.
- *   <li>Repeated calls stay {@code true}, which would fail if the check leaked pooled
- *       connections instead of closing them.
+ *   <li>Repeated calls stay {@code true}, which would fail if the check leaked pooled connections
+ *       instead of closing them.
  * </ul>
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * starts a real Postgres via Testcontainers and provides the {@link DataSource} the injected
- * {@link DbHealthService} probes. The unreachable case is deliberately not reproduced here —
- * stopping the container would make the test slow and order-dependent for the other tests
- * sharing it; those branches are covered by {@link DbHealthServiceTest}.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} starts
+ * a real Postgres via Testcontainers and provides the {@link DataSource} the injected {@link
+ * DbHealthService} probes. The unreachable case is deliberately not reproduced here — stopping the
+ * container would make the test slow and order-dependent for the other tests sharing it; those
+ * branches are covered by {@link DbHealthServiceTest}.
  *
  * <p><b>Mock-Audit.</b> Zero mocks. Both the service and the data source are real beans, and the
  * database is a real Postgres in a container — the whole point of the test is that the round-trip

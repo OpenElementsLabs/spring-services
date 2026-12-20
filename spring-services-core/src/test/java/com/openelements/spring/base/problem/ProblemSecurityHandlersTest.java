@@ -37,8 +37,8 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <h2>How it is tested</h2>
  *
- * <p>Plain JUnit 5 with Spring's servlet-API test doubles, parsing the written JSON. No mocks and no
- * Spring context — both handlers take only a factory and a writer.
+ * <p>Plain JUnit 5 with Spring's servlet-API test doubles, parsing the written JSON. No mocks and
+ * no Spring context — both handlers take only a factory and a writer.
  */
 @DisplayName("Problem security handlers")
 class ProblemSecurityHandlersTest {
@@ -103,8 +103,7 @@ class ProblemSecurityHandlersTest {
     @Test
     @DisplayName("Null constructor arguments are rejected.")
     void nullArgumentsRejected() {
-      assertThatThrownBy(
-              () -> new ProblemAuthenticationEntryPoint(null, responseWriter, "Bearer"))
+      assertThatThrownBy(() -> new ProblemAuthenticationEntryPoint(null, responseWriter, "Bearer"))
           .isInstanceOf(NullPointerException.class);
       assertThatThrownBy(() -> new ProblemAuthenticationEntryPoint(problemFactory, null, "Bearer"))
           .isInstanceOf(NullPointerException.class);
@@ -139,7 +138,8 @@ class ProblemSecurityHandlersTest {
     }
 
     @Test
-    @DisplayName("No WWW-Authenticate header is set on a 403 — the caller is already authenticated.")
+    @DisplayName(
+        "No WWW-Authenticate header is set on a 403 — the caller is already authenticated.")
     void noChallengeOnForbidden() throws Exception {
       final var handler = new ProblemAccessDeniedHandler(problemFactory, responseWriter);
       final var response = new MockHttpServletResponse();

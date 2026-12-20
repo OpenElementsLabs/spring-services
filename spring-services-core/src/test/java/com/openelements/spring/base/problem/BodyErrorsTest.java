@@ -7,7 +7,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -18,16 +17,16 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>The branch Bean Validation never reaches: a failure reported by a plain Spring {@link
  * org.springframework.validation.Validator}, which carries no {@code ConstraintViolation} to unwrap
- * and therefore no property path to resolve through Jackson. The JSON names of the request cannot be
- * recovered there, so the field expression is converted structurally instead.
+ * and therefore no property path to resolve through Jackson. The JSON names of the request cannot
+ * be recovered there, so the field expression is converted structurally instead.
  *
  * <p>That fallback is invisible in every other test in this package — they all drive Hibernate
  * Validator, which always attaches a violation — and it is exactly the kind of branch that rots
  * unnoticed until an application registers its own validator and starts receiving entries with no
  * {@code pointer} at all.
  *
- * <p>Also pinned here: {@code pointer} comes before {@code message} in every entry, so two responses
- * for the same failure are byte-identical.
+ * <p>Also pinned here: {@code pointer} comes before {@code message} in every entry, so two
+ * responses for the same failure are byte-identical.
  *
  * <h2>How it is tested</h2>
  *
@@ -40,8 +39,7 @@ class BodyErrorsTest {
   private final BodyErrors bodyErrors = new BodyErrors(new JsonPointers(new JsonMapper()));
 
   private static Errors rejecting(final String field, final String message) {
-    final BeanPropertyBindingResult result =
-        new BeanPropertyBindingResult(new Order(), "order");
+    final BeanPropertyBindingResult result = new BeanPropertyBindingResult(new Order(), "order");
     if (field == null) {
       result.reject("order.invalid", message);
     } else {

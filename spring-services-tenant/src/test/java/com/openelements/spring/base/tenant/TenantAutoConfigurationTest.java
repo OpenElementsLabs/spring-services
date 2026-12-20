@@ -9,9 +9,9 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 /**
- * Verifies that {@link TenantAutoConfiguration} self-activates and registers exactly one
- * {@link TenantService} bean — i.e. the switch from {@code @ComponentScan} to an explicit
- * {@code @Bean} in {@link TenantConfig} does not double-register the service.
+ * Verifies that {@link TenantAutoConfiguration} self-activates and registers exactly one {@link
+ * TenantService} bean — i.e. the switch from {@code @ComponentScan} to an explicit {@code @Bean} in
+ * {@link TenantConfig} does not double-register the service.
  */
 @DisplayName("TenantAutoConfiguration — self-activation")
 class TenantAutoConfigurationTest {

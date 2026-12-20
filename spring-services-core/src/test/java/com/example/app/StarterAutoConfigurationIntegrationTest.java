@@ -19,10 +19,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * Binding acceptance gate for the Spring Boot starter (spec 013).
  *
  * <p>Boots {@link StarterTestApp} — a consumer application in {@code com.example.app} that declares
- * <strong>no</strong> {@code @Import}, {@code @EntityScan}, or {@code @EnableJpaRepositories} — with
- * only the library on the classpath. It then asserts that <em>both</em> the application's own
- * {@link OrderRepository}/{@link Order} <em>and</em> the library's {@link UserRepository} and feature
- * beans resolve under one persistence unit.
+ * <strong>no</strong> {@code @Import}, {@code @EntityScan}, or {@code @EnableJpaRepositories} —
+ * with only the library on the classpath. It then asserts that <em>both</em> the application's own
+ * {@link OrderRepository}/{@link Order} <em>and</em> the library's {@link UserRepository} and
+ * feature beans resolve under one persistence unit.
  *
  * <p>This is the proof that {@code AutoConfigurationPackages.register} plus
  * {@code @AutoConfigureBefore(HibernateJpaAutoConfiguration, DataJpaRepositoriesAutoConfiguration)}
@@ -42,7 +42,8 @@ class StarterAutoConfigurationIntegrationTest {
   @Autowired private UserService userService;
 
   @Test
-  @DisplayName("The application's own entity and repository are discovered and usable (default scan intact)")
+  @DisplayName(
+      "The application's own entity and repository are discovered and usable (default scan intact)")
   void applicationOwnPersistenceResolves() {
     final Order order = new Order();
     order.setDescription("first order");
@@ -58,7 +59,8 @@ class StarterAutoConfigurationIntegrationTest {
   }
 
   @Test
-  @DisplayName("The library's repositories and feature beans are wired by the starter alone (no @Import)")
+  @DisplayName(
+      "The library's repositories and feature beans are wired by the starter alone (no @Import)")
   void libraryPersistenceAndBeansResolve() {
     // The library repository is injectable...
     assertThat(userRepository).isNotNull();

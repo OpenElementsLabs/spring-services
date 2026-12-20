@@ -12,14 +12,14 @@
  * <ul>
  *   <li>{@link com.openelements.spring.base.services.dbbackup.DbBackupClient} — thin HTTP wrapper
  *       around the sidecar's REST API, built on Spring's {@code RestClient}.
- *   <li>{@link com.openelements.spring.base.services.dbbackup.BackupJob},
- *       {@link com.openelements.spring.base.services.dbbackup.BackupMetadata},
- *       {@link com.openelements.spring.base.services.dbbackup.BackupServiceInfo} — DTOs that mirror
- *       the sidecar's JSON payloads.
- *   <li>{@link com.openelements.spring.base.services.dbbackup.BackupTriggerResult} — wraps a
- *       {@link com.openelements.spring.base.services.dbbackup.BackupJob} together with an
- *       {@code alreadyRunning} flag that distinguishes the sidecar's {@code 202} (new job) from
- *       {@code 409} (a backup is already in flight) responses.
+ *   <li>{@link com.openelements.spring.base.services.dbbackup.BackupJob}, {@link
+ *       com.openelements.spring.base.services.dbbackup.BackupMetadata}, {@link
+ *       com.openelements.spring.base.services.dbbackup.BackupServiceInfo} — DTOs that mirror the
+ *       sidecar's JSON payloads.
+ *   <li>{@link com.openelements.spring.base.services.dbbackup.BackupTriggerResult} — wraps a {@link
+ *       com.openelements.spring.base.services.dbbackup.BackupJob} together with an {@code
+ *       alreadyRunning} flag that distinguishes the sidecar's {@code 202} (new job) from {@code
+ *       409} (a backup is already in flight) responses.
  *   <li>{@link com.openelements.spring.base.services.dbbackup.BackupDownload} — {@link
  *       java.lang.AutoCloseable} wrapper around the streamed gzip body returned by the download
  *       endpoints.

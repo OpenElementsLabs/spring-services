@@ -19,11 +19,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
@@ -34,26 +34,26 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * <h2>What is tested</h2>
  *
  * <p>The active-gate contract end-to-end: an existing user whose {@code active} flag has been
- * flipped to {@code false} must be denied on the next interactive login; a subsequent
- * reactivation must restore access against the very same row (same id). A SCIM-pre-provisioned
- * row that is created inactive must not be JIT-bootstrapped — the {@code sub} column stays
- * {@code null} after the denial, so an attacker who knows the {@code externalId} cannot silently
- * claim a deactivated row. Newly JIT-created users start out active. And the disambiguation
- * guard for the email-as-userName fallback path is verified: two distinct JWT subjects that fall
- * back to the same email-as-userName collide on the unique constraint instead of being merged.
+ * flipped to {@code false} must be denied on the next interactive login; a subsequent reactivation
+ * must restore access against the very same row (same id). A SCIM-pre-provisioned row that is
+ * created inactive must not be JIT-bootstrapped — the {@code sub} column stays {@code null} after
+ * the denial, so an attacker who knows the {@code externalId} cannot silently claim a deactivated
+ * row. Newly JIT-created users start out active. And the disambiguation guard for the
+ * email-as-userName fallback path is verified: two distinct JWT subjects that fall back to the same
+ * email-as-userName collide on the unique constraint instead of being merged.
  *
  * <h2>How it is tested</h2>
  *
- * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration}
- * spins up a real Postgres via Testcontainers. Each test runs in the application's normal
- * transactional configuration — entities are flushed and reloaded across transactions so the
- * assertions reflect what is durably in the database, not just the session cache.
+ * <p>{@link SpringBootTest} loads {@link TestApplication}; {@link PostgresTestConfiguration} spins
+ * up a real Postgres via Testcontainers. Each test runs in the application's normal transactional
+ * configuration — entities are flushed and reloaded across transactions so the assertions reflect
+ * what is durably in the database, not just the session cache.
  *
- * <p><b>Mock-Audit.</b> A single {@code @MockitoBean AuthService} is the only mock. The real
- * {@code AuthService} would require a Spring Security {@code SecurityContextHolder} populated by
- * the filter chain, which these tests deliberately bypass to drive {@code getCurrentUserEntity()}
- * directly. The {@code UserService}, {@link UserRepository}, and {@code UserProvisioner} under
- * test are all real beans backed by real Postgres — no other mocks are introduced.
+ * <p><b>Mock-Audit.</b> A single {@code @MockitoBean AuthService} is the only mock. The real {@code
+ * AuthService} would require a Spring Security {@code SecurityContextHolder} populated by the
+ * filter chain, which these tests deliberately bypass to drive {@code getCurrentUserEntity()}
+ * directly. The {@code UserService}, {@link UserRepository}, and {@code UserProvisioner} under test
+ * are all real beans backed by real Postgres — no other mocks are introduced.
  */
 @SpringBootTest(classes = TestApplication.class)
 @Import(PostgresTestConfiguration.class)
@@ -85,7 +85,8 @@ class UserServiceActiveGateIntegrationTest {
   private void stubAuth(final String sub) {
     when(authService.getUserInformation())
         .thenReturn(
-            Optional.of(new UserInformation(sub, "User " + sub, sub + "@example.com", null, sub, sub)));
+            Optional.of(
+                new UserInformation(sub, "User " + sub, sub + "@example.com", null, sub, sub)));
   }
 
   @Test
@@ -125,9 +126,9 @@ class UserServiceActiveGateIntegrationTest {
   /**
    * Verifies, at the Postgres layer, the same safety property the unit test asserts in isolation:
    * an inactive SCIM-pre-provisioned row matched by {@code externalId} must reject the login
-   * <em>before</em> the JIT back-fill writes the JWT {@code sub} onto it. The row is reloaded
-   * after the denial and {@code sub} is asserted still {@code null} — proving an attacker who
-   * knows the {@code externalId} cannot silently claim a deactivated row by attempting a login.
+   * <em>before</em> the JIT back-fill writes the JWT {@code sub} onto it. The row is reloaded after
+   * the denial and {@code sub} is asserted still {@code null} — proving an attacker who knows the
+   * {@code externalId} cannot silently claim a deactivated row by attempting a login.
    */
   @Test
   @DisplayName(
@@ -157,7 +158,8 @@ class UserServiceActiveGateIntegrationTest {
   }
 
   @Test
-  @DisplayName("A user provisioned through the JIT path on first login is always created with active=true.")
+  @DisplayName(
+      "A user provisioned through the JIT path on first login is always created with active=true.")
   void newUserCreatedByJitIsAlwaysActive() {
     stubAuth("fresh-int");
     final UserEntity user = userService.getCurrentUserEntity();
@@ -165,13 +167,13 @@ class UserServiceActiveGateIntegrationTest {
   }
 
   /**
-   * Pins the disambiguation guard: when two distinct JWT subjects both fall back to email as
-   * their {@code preferred_username} (the IdP did not assert one), the second login must collide
-   * on the {@code user_name} unique constraint rather than be silently merged into the first
-   * user's row. The exact thrown type is either {@link IllegalStateException} (recovery path
-   * after a {@code DataIntegrityViolationException} fails to re-fetch by {@code sub}) or the
-   * raw {@code DataIntegrityViolationException} — both are accepted because the load-bearing
-   * property is "did not merge", not the wrapping.
+   * Pins the disambiguation guard: when two distinct JWT subjects both fall back to email as their
+   * {@code preferred_username} (the IdP did not assert one), the second login must collide on the
+   * {@code user_name} unique constraint rather than be silently merged into the first user's row.
+   * The exact thrown type is either {@link IllegalStateException} (recovery path after a {@code
+   * DataIntegrityViolationException} fails to re-fetch by {@code sub}) or the raw {@code
+   * DataIntegrityViolationException} — both are accepted because the load-bearing property is "did
+   * not merge", not the wrapping.
    */
   @Test
   @DisplayName(

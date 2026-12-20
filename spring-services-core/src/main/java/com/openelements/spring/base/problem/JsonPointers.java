@@ -1,24 +1,24 @@
 package com.openelements.spring.base.problem;
 
-import tools.jackson.databind.BeanDescription;
-import tools.jackson.databind.JavaType;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationConfig;
-import tools.jackson.databind.introspect.ClassIntrospector;
-import tools.jackson.databind.introspect.BeanPropertyDefinition;
 import jakarta.validation.ElementKind;
 import jakarta.validation.Path;
 import jakarta.validation.Path.Node;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
+import tools.jackson.databind.BeanDescription;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationConfig;
+import tools.jackson.databind.introspect.BeanPropertyDefinition;
+import tools.jackson.databind.introspect.ClassIntrospector;
 
 /**
  * Turns a Bean Validation {@link Path} into an RFC 6901 JSON pointer into the request body.
  *
  * <p>A validation error has to point at the request the client sent, not at the Java object the
  * server bound it to. Those two differ whenever {@code @JsonProperty} renames a field or a {@link
- * tools.jackson.databind.PropertyNamingStrategy} is configured, which is the normal case for
- * a snake_case API:
+ * tools.jackson.databind.PropertyNamingStrategy} is configured, which is the normal case for a
+ * snake_case API:
  *
  * <pre>{@code
  * record Address(@JsonProperty("postal_code") @Pattern(regexp = "[0-9]{5}") String postalCode) {}
@@ -33,10 +33,11 @@ import org.jspecify.annotations.Nullable;
  * guess. A type Jackson cannot introspect falls back to the Java property name for that one segment
  * — a slightly wrong pointer is more useful to a client than no error at all.
  *
- * <p>Indexes and map keys become their own segments ({@code items[0].name} → {@code /items/0/name}),
- * and keys are escaped per RFC 6901 §3: {@code ~} → {@code ~0}, {@code /} → {@code ~1}, in that
- * order. A class-level constraint has no property segment and yields the pointer of the object it
- * sits on — {@code ""} for the body root, which RFC 6901 defines as "the whole document".
+ * <p>Indexes and map keys become their own segments ({@code items[0].name} → {@code
+ * /items/0/name}), and keys are escaped per RFC 6901 §3: {@code ~} → {@code ~0}, {@code /} → {@code
+ * ~1}, in that order. A class-level constraint has no property segment and yields the pointer of
+ * the object it sits on — {@code ""} for the body root, which RFC 6901 defines as "the whole
+ * document".
  */
 final class JsonPointers {
 
@@ -89,8 +90,8 @@ final class JsonPointers {
    * Decides whether a path node describes a position inside the request body.
    *
    * <p>Method-level validation prefixes the path with the method and its parameter; neither exists
-   * in the JSON document, so both are skipped. {@code BEAN} nodes carry a class-level constraint and
-   * contribute no segment of their own.
+   * in the JSON document, so both are skipped. {@code BEAN} nodes carry a class-level constraint
+   * and contribute no segment of their own.
    *
    * @param node the path node
    * @return {@code true} if the node contributes to the pointer

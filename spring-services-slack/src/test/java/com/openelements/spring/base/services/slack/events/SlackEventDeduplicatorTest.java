@@ -20,8 +20,7 @@ class SlackEventDeduplicatorTest {
 
   private final MutableClock clock = new MutableClock(Instant.parse("2026-11-24T12:00:00Z"));
 
-  private final SlackEventDeduplicator deduplicator =
-      new SlackEventDeduplicator(clock, RETENTION);
+  private final SlackEventDeduplicator deduplicator = new SlackEventDeduplicator(clock, RETENTION);
 
   @Test
   @DisplayName("Reports an event id as new the first time and as duplicate afterwards")

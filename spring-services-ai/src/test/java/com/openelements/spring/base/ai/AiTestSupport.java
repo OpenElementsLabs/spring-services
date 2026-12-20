@@ -52,7 +52,9 @@ public final class AiTestSupport {
             "spring.ai.openai.max-retries=0");
   }
 
-  /** Spring AI's OpenAI and this module's auto-configurations, for a real {@code SpringApplication}. */
+  /**
+   * Spring AI's OpenAI and this module's auto-configurations, for a real {@code SpringApplication}.
+   */
   @Configuration(proxyBeanMethods = false)
   @ImportAutoConfiguration({
     ToolCallingAutoConfiguration.class,

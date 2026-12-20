@@ -26,33 +26,32 @@ import org.springframework.data.domain.Pageable;
  *
  * <h2>What is tested</h2>
  *
- * <p>The argument-and-return contract of each finder: {@code findByEntityType},
- * {@code findByUser}, {@code findByEntityTypeAndUser}, {@code findByDay}, {@code findLatest} and
- * {@code findLatestByEntityType}. Verified concerns are: (1) the right {@link AuditLogRepository}
- * method is called with the right arguments, (2) the day-window finder converts a {@link
- * LocalDate} into a {@code [00:00 systemDefault, +1 day)} half-open instant range, (3) each
- * finder maps the returned {@link AuditLogEntity}s to {@link AuditLogDto}s (including the nested
- * user), (4) every finder rejects null arguments and {@code findLatest*} rejects a non-positive
- * limit. Write-side ({@code createEntry}) is covered only for its null-rejection guard.
+ * <p>The argument-and-return contract of each finder: {@code findByEntityType}, {@code findByUser},
+ * {@code findByEntityTypeAndUser}, {@code findByDay}, {@code findLatest} and {@code
+ * findLatestByEntityType}. Verified concerns are: (1) the right {@link AuditLogRepository} method
+ * is called with the right arguments, (2) the day-window finder converts a {@link LocalDate} into a
+ * {@code [00:00 systemDefault, +1 day)} half-open instant range, (3) each finder maps the returned
+ * {@link AuditLogEntity}s to {@link AuditLogDto}s (including the nested user), (4) every finder
+ * rejects null arguments and {@code findLatest*} rejects a non-positive limit. Write-side ({@code
+ * createEntry}) is covered only for its null-rejection guard.
  *
  * <h2>How it is tested</h2>
  *
- * <p>Pure JUnit 5 with Mockito and AssertJ. No Spring context — the service is constructed
- * directly with three mocked collaborators.
+ * <p>Pure JUnit 5 with Mockito and AssertJ. No Spring context — the service is constructed directly
+ * with three mocked collaborators.
  *
  * <p><b>Mock-Audit.</b> Three mocks, all justified for a coordination-layer service:
  *
  * <ul>
- *   <li>{@code AuditLogRepository} — stubbing finder return values is the entire point: the
- *       service is responsible for delegating to the correct query method with the correct
- *       arguments and mapping the result. Spinning up Postgres for every permutation would add
- *       no coverage that the integration test ({@link AuditLogIntegrationTest}) does not already
- *       provide.
+ *   <li>{@code AuditLogRepository} — stubbing finder return values is the entire point: the service
+ *       is responsible for delegating to the correct query method with the correct arguments and
+ *       mapping the result. Spinning up Postgres for every permutation would add no coverage that
+ *       the integration test ({@link AuditLogIntegrationTest}) does not already provide.
  *   <li>{@code UserRepository} — held only because the production constructor takes one for the
  *       write path; the finder tests never invoke it. Could plausibly be unused in finder-only
  *       tests if the service were split.
- *   <li>{@code ApplicationEventPublisher} — inherited collaborator from
- *       {@code AbstractDbBackedDataService}; lifecycle events are not exercised here.
+ *   <li>{@code ApplicationEventPublisher} — inherited collaborator from {@code
+ *       AbstractDbBackedDataService}; lifecycle events are not exercised here.
  * </ul>
  */
 @DisplayName("AuditLogDataService finders (unit)")

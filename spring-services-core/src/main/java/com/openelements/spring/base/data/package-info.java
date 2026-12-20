@@ -133,12 +133,12 @@
  *
  * <h2>Database reachability</h2>
  *
- * <p>Besides the abstractions above, the package ships one ready-to-use bean:
- * {@link com.openelements.spring.base.data.DbHealthService}, registered by
- * {@link com.openelements.spring.base.data.DataConfig}. It answers whether the configured
- * {@code DataSource} is reachable <em>right now</em> by borrowing a connection and executing a
- * validation query on it, so an application that booted against a database that has since died
- * reports the truth instead of a cached "up":
+ * <p>Besides the abstractions above, the package ships one ready-to-use bean: {@link
+ * com.openelements.spring.base.data.DbHealthService}, registered by {@link
+ * com.openelements.spring.base.data.DataConfig}. It answers whether the configured {@code
+ * DataSource} is reachable <em>right now</em> by borrowing a connection and executing a validation
+ * query on it, so an application that booted against a database that has since died reports the
+ * truth instead of a cached "up":
  *
  * <pre>{@code
  * if (!dbHealthService.isDatabaseReachable()) {
@@ -151,8 +151,8 @@
  *
  * <h2>Tenant-aware variants</h2>
  *
- * <p>For multi-tenant services, see the {@code spring-services-tenant} module (package
- * {@code com.openelements.spring.base.tenant}), which provides the tenant-scoped counterparts of the
+ * <p>For multi-tenant services, see the {@code spring-services-tenant} module (package {@code
+ * com.openelements.spring.base.tenant}), which provides the tenant-scoped counterparts of the
  * abstractions defined here.
  */
 package com.openelements.spring.base.data;

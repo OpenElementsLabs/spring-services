@@ -13,15 +13,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Ensures the reserved {@link ScimServicePrincipal SCIM service principal} row exists in the
- * {@code users} table on startup, so SCIM writes can be attributed to it in the audit log.
+ * Ensures the reserved {@link ScimServicePrincipal SCIM service principal} row exists in the {@code
+ * users} table on startup, so SCIM writes can be attributed to it in the audit log.
  *
- * <p>Mirrors {@code SystemUserInitializer} (spec 008): the row carries a pre-assigned reserved UUID,
- * so it is inserted through {@link JdbcTemplate} (a direct SQL {@code INSERT}) rather than
+ * <p>Mirrors {@code SystemUserInitializer} (spec 008): the row carries a pre-assigned reserved
+ * UUID, so it is inserted through {@link JdbcTemplate} (a direct SQL {@code INSERT}) rather than
  * {@code UserRepository#save}, which would treat the pre-assigned id as a detached-entity update.
- * The insert is idempotent — guarded by an {@code existsById} check and a
- * {@link DataIntegrityViolationException} catch for the concurrent-startup race. The principal is
- * created {@code active = false} so it can never authenticate interactively.
+ * The insert is idempotent — guarded by an {@code existsById} check and a {@link
+ * DataIntegrityViolationException} catch for the concurrent-startup race. The principal is created
+ * {@code active = false} so it can never authenticate interactively.
  */
 @Component
 public class ScimServicePrincipalInitializer implements ApplicationRunner {
@@ -58,7 +58,9 @@ public class ScimServicePrincipalInitializer implements ApplicationRunner {
     }
     try {
       jdbcTemplate.update(
-          INSERT_SQL, ScimServicePrincipal.ID, ScimServicePrincipal.USER_NAME,
+          INSERT_SQL,
+          ScimServicePrincipal.ID,
+          ScimServicePrincipal.USER_NAME,
           ScimServicePrincipal.NAME);
       LOG.info("Created SCIM service principal row (id={})", ScimServicePrincipal.ID);
     } catch (final DataIntegrityViolationException e) {

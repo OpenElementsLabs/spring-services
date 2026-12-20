@@ -16,18 +16,18 @@ import tools.jackson.databind.ObjectMapper;
  * Renders errors that never reached a controller.
  *
  * <p>Replaces Spring Boot's {@code BasicErrorController} on {@code server.error.path}. Everything
- * the servlet container produces by itself, and every {@code response.sendError(...)} from a filter,
- * arrives here through the container's {@code ERROR} dispatch — which is the one error path Spring
- * MVC's exception handling never sees.
+ * the servlet container produces by itself, and every {@code response.sendError(...)} from a
+ * filter, arrives here through the container's {@code ERROR} dispatch — which is the one error path
+ * Spring MVC's exception handling never sees.
  *
- * <p>The response is always {@code application/problem+json}, whatever the request asked for. Spring
- * Boot would offer an HTML page to a browser; this library serves APIs, and an HTML error page from
- * an API endpoint is of no use to its caller. Writing the body directly, rather than returning it
- * for content negotiation, is what makes that unconditional.
+ * <p>The response is always {@code application/problem+json}, whatever the request asked for.
+ * Spring Boot would offer an HTML page to a browser; this library serves APIs, and an HTML error
+ * page from an API endpoint is of no use to its caller. Writing the body directly, rather than
+ * returning it for content negotiation, is what makes that unconditional.
  *
  * <p>No {@code detail} is set. The text that reaches this point comes from the servlet container or
- * from a {@code sendError(status, message)} somewhere in a filter: it is not curated, is sometimes a
- * stack-trace fragment, and is never written with a client in mind. The status, the type and the
+ * from a {@code sendError(status, message)} somewhere in a filter: it is not curated, is sometimes
+ * a stack-trace fragment, and is never written with a client in mind. The status, the type and the
  * trace ID carry everything that can be said responsibly.
  *
  * <p>{@code instance} reports the path the client asked for, taken from {@code
@@ -58,7 +58,8 @@ class ProblemErrorController implements ErrorController {
     final int status = statusOf(request);
     final ProblemDetail problem =
         problemFactory.create(StandardProblemType.forStatus(status), null, request);
-    // forStatus(...) reports 500 for a code HttpStatus does not know; the dispatch knows the real one.
+    // forStatus(...) reports 500 for a code HttpStatus does not know; the dispatch knows the real
+    // one.
     problem.setStatus(status);
     responseWriter.write(response, problem);
   }

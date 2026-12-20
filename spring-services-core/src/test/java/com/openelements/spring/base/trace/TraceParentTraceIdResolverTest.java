@@ -72,7 +72,9 @@ class TraceParentTraceIdResolverTest {
   @Test
   @DisplayName("Without a traceparent header an ID is generated.")
   void missingHeaderGeneratesId() {
-    assertThat(resolver.resolve(requestWith())).matches("[0-9a-f]{32}").isNotEqualTo("0".repeat(32));
+    assertThat(resolver.resolve(requestWith()))
+        .matches("[0-9a-f]{32}")
+        .isNotEqualTo("0".repeat(32));
   }
 
   @Test
@@ -110,7 +112,10 @@ class TraceParentTraceIdResolverTest {
   void duplicateTraceParentHeadersAreIgnored() {
     final String second = "00-" + "a".repeat(32) + "-00f067aa0ba902b7-01";
     final String resolved = resolver.resolve(requestWith(VALID_TRACEPARENT, second));
-    assertThat(resolved).matches("[0-9a-f]{32}").isNotEqualTo(VALID_TRACE_ID).isNotEqualTo("a".repeat(32));
+    assertThat(resolved)
+        .matches("[0-9a-f]{32}")
+        .isNotEqualTo(VALID_TRACE_ID)
+        .isNotEqualTo("a".repeat(32));
   }
 
   /**

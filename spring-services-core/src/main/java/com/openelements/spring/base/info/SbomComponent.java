@@ -16,12 +16,12 @@ import org.jspecify.annotations.Nullable;
  * @param name the component name (Maven {@code artifactId}); never {@code null} — a CycloneDX
  *     component without a name is not a valid component
  * @param version the component version, or {@code null} if the SBOM did not declare one
- * @param type the CycloneDX component type ({@code "library"}, {@code "application"},
- *     {@code "framework"}, …), or {@code null} if absent
+ * @param type the CycloneDX component type ({@code "library"}, {@code "application"}, {@code
+ *     "framework"}, …), or {@code null} if absent
  * @param purl the package URL uniquely identifying the artifact, or {@code null} if absent
- * @param licenses the licenses declared for this component, each collapsed to a single string
- *     (SPDX id, else free-text name, else expression); never {@code null}, never contains
- *     {@code null}, and always unmodifiable
+ * @param licenses the licenses declared for this component, each collapsed to a single string (SPDX
+ *     id, else free-text name, else expression); never {@code null}, never contains {@code null},
+ *     and always unmodifiable
  */
 public record SbomComponent(
     @Nullable String group,

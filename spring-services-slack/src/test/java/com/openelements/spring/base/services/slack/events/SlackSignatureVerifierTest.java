@@ -95,8 +95,7 @@ class SlackSignatureVerifierTest {
   void rejectsFutureTimestamp() {
     final long future = NOW + 301;
 
-    assertThat(verifier.verify(Long.toString(future), sign(SECRET, future, BODY), BODY))
-        .isFalse();
+    assertThat(verifier.verify(Long.toString(future), sign(SECRET, future, BODY), BODY)).isFalse();
   }
 
   @Test

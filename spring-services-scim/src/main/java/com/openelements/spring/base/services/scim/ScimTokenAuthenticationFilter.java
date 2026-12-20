@@ -24,9 +24,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * <p>Extracts the {@code Authorization: Bearer <token>} header and compares it to the configured
  * token with a <strong>constant-time</strong> comparison ({@link MessageDigest#isEqual} over UTF-8
  * bytes) to avoid leaking the secret through a timing side channel. On a match it authenticates the
- * request as the reserved {@link ScimServicePrincipal SCIM service principal}; on a missing or wrong
- * token it leaves the context unauthenticated, so the chain's {@code authenticated()} rule triggers
- * the SCIM {@code 401} entry point.
+ * request as the reserved {@link ScimServicePrincipal SCIM service principal}; on a missing or
+ * wrong token it leaves the context unauthenticated, so the chain's {@code authenticated()} rule
+ * triggers the SCIM {@code 401} entry point.
  */
 @Component
 public class ScimTokenAuthenticationFilter extends OncePerRequestFilter {

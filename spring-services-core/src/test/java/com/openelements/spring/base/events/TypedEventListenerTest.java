@@ -20,8 +20,8 @@ import org.springframework.context.event.EventListener;
  * <h2>What is tested</h2>
  *
  * <p>Generic type erasure hides the DTO type of an event instance. Without {@link
- * GenericDataEvent#getResolvableType()}, Spring treats the unresolvable type parameter as a wildcard
- * and invokes a listener for {@code OnObjectUpdate<BookDto>} with an {@code
+ * GenericDataEvent#getResolvableType()}, Spring treats the unresolvable type parameter as a
+ * wildcard and invokes a listener for {@code OnObjectUpdate<BookDto>} with an {@code
  * OnObjectUpdate<AuthorDto>} too. These tests pin the corrected dispatch.
  *
  * <h2>How it is tested</h2>

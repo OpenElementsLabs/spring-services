@@ -56,7 +56,8 @@ public class ImageUtilities {
   }
 
   /**
-   * Converts the given raw image bytes to JPEG and scales the result to fit within the given bounds.
+   * Converts the given raw image bytes to JPEG and scales the result to fit within the given
+   * bounds.
    *
    * @param data the source image bytes
    * @param contentType the MIME content type of the source image

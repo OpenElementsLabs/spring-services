@@ -120,7 +120,8 @@ public class ScimUserService {
    * @throws ScimValidationException if a non-empty filter is not a supported {@code eq} expression
    */
   @Transactional(readOnly = true)
-  public ScimListResponse<ScimUser> list(final String filter, final int startIndex, final int count) {
+  public ScimListResponse<ScimUser> list(
+      final String filter, final int startIndex, final int count) {
     final List<UserEntity> matches =
         applyFilter(filter).stream()
             .filter(u -> !u.isDeleted())
@@ -130,13 +131,14 @@ public class ScimUserService {
     final int effectiveStart = Math.max(startIndex, 1);
     final int fromIndex = Math.min(effectiveStart - 1, matches.size());
     final int toIndex = Math.min(fromIndex + Math.max(count, 0), matches.size());
-    final List<ScimUser> page = matches.subList(fromIndex, toIndex).stream().map(this::toScim).toList();
+    final List<ScimUser> page =
+        matches.subList(fromIndex, toIndex).stream().map(this::toScim).toList();
     return ScimListResponse.of(page, matches.size(), effectiveStart);
   }
 
   /**
-   * Full-replace update of a user's mutable fields (RFC 7644 §3.5.1). A {@code PUT} carrying
-   * {@code active:true} on a soft-deleted row undeletes it. {@code sub} is never written.
+   * Full-replace update of a user's mutable fields (RFC 7644 §3.5.1). A {@code PUT} carrying {@code
+   * active:true} on a soft-deleted row undeletes it. {@code sub} is never written.
    *
    * @param id the user id
    * @param request the replacement SCIM representation
@@ -224,7 +226,8 @@ public class ScimUserService {
   }
 
   private static String resolveName(final ScimUser request, final String fallback) {
-    if (request.name() != null && request.name().formatted() != null
+    if (request.name() != null
+        && request.name().formatted() != null
         && !request.name().formatted().isBlank()) {
       return request.name().formatted();
     }
@@ -248,9 +251,7 @@ public class ScimUserService {
   private ScimUser toScim(final UserEntity entity) {
     final String id = entity.id().toString();
     final List<ScimEmail> emails =
-        entity.getEmail() == null
-            ? null
-            : List.of(new ScimEmail(entity.getEmail(), true, null));
+        entity.getEmail() == null ? null : List.of(new ScimEmail(entity.getEmail(), true, null));
     return new ScimUser(
         List.of(ScimSchemas.USER),
         id,

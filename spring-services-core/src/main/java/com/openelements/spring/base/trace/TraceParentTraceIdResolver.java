@@ -29,9 +29,9 @@ import org.jspecify.annotations.Nullable;
  *       specification requires of a Level 1 implementation.
  * </ul>
  *
- * <p>Uppercase hexadecimal is rejected rather than lowercased: the specification mandates lowercase,
- * and silently accepting another spelling would make two callers with the same logical ID produce
- * two different {@code traceId} values.
+ * <p>Uppercase hexadecimal is rejected rather than lowercased: the specification mandates
+ * lowercase, and silently accepting another spelling would make two callers with the same logical
+ * ID produce two different {@code traceId} values.
  *
  * <p>When the header is absent or rejected, the ID is generated from 16 bytes of {@link
  * SecureRandom} and rendered as lowercase hex. The (vanishingly unlikely) all-zero draw is rejected

@@ -10,9 +10,9 @@ import java.util.UUID;
 
 /**
  * A consumer application's own JPA entity, deliberately placed in a package unrelated to the
- * library ({@code com.example.app}) and mapped to the default schema — <em>not</em>
- * {@code oe_spring_services}. It exists only to prove that the library's auto-configuration does
- * not suppress the application's own entity scan.
+ * library ({@code com.example.app}) and mapped to the default schema — <em>not</em> {@code
+ * oe_spring_services}. It exists only to prove that the library's auto-configuration does not
+ * suppress the application's own entity scan.
  */
 @Entity
 @Table(name = "orders")

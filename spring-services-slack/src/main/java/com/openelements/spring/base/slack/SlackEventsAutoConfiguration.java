@@ -2,6 +2,7 @@ package com.openelements.spring.base.slack;
 
 import com.openelements.spring.base.SpringServicesCoreAutoConfiguration;
 import com.openelements.spring.base.problem.ProblemFactory;
+import com.openelements.spring.base.services.slack.authorization.SlackUserTokenStore;
 import com.openelements.spring.base.services.slack.events.SlackEventDeduplicator;
 import com.openelements.spring.base.services.slack.events.SlackEventsEndpoint;
 import com.openelements.spring.base.services.slack.events.SlackEventsProperties;
@@ -48,8 +49,8 @@ import org.springframework.web.servlet.function.ServerResponse;
  * of the same name, the endpoint or the deduplicator by declaring a bean of the same type.
  *
  * <p>The clock and the executor are no default candidates for autowiring. They are injected here by
- * qualifier only, so an application that injects a {@link Clock} or an {@link Executor} by type keeps
- * getting its own bean and does not fail with two candidates once this feature is enabled.
+ * qualifier only, so an application that injects a {@link Clock} or an {@link Executor} by type
+ * keeps getting its own bean and does not fail with two candidates once this feature is enabled.
  *
  * <p>Runs after {@link TaskExecutionAutoConfiguration}, because that one backs off as soon as any
  * {@link Executor} bean exists; the executor of this feature must not take the place of the
@@ -64,7 +65,10 @@ import org.springframework.web.servlet.function.ServerResponse;
       TaskExecutionAutoConfiguration.class
     })
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@ConditionalOnProperty(prefix = "open-elements.slack.events", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(
+    prefix = "open-elements.slack.events",
+    name = "enabled",
+    havingValue = "true")
 @EnableConfigurationProperties(SlackEventsProperties.class)
 public class SlackEventsAutoConfiguration {
 
@@ -129,6 +133,8 @@ public class SlackEventsAutoConfiguration {
    * @param executor runs the listeners
    * @param problemFactory builds the problem for a rejection; absent while problem details are
    *     disabled
+   * @param userTokenStore the stored Slack user tokens, removed on {@code tokens_revoked}; absent
+   *     while editing user messages is not configured
    * @return the endpoint
    */
   @Bean
@@ -139,7 +145,8 @@ public class SlackEventsAutoConfiguration {
       final SlackEventDeduplicator deduplicator,
       final ApplicationEventPublisher publisher,
       @Qualifier(EXECUTOR_BEAN_NAME) final Executor executor,
-      final ObjectProvider<ProblemFactory> problemFactory) {
+      final ObjectProvider<ProblemFactory> problemFactory,
+      final ObjectProvider<SlackUserTokenStore> userTokenStore) {
     final String secret = properties.signingSecret();
     final SlackSignatureVerifier verifier;
     if (secret == null || secret.isBlank()) {
@@ -151,7 +158,7 @@ public class SlackEventsAutoConfiguration {
       verifier = new SlackSignatureVerifier(secret, clock);
     }
     return new SlackEventsEndpoint(
-        verifier, properties, deduplicator, publisher, executor, problemFactory);
+        verifier, properties, deduplicator, publisher, executor, problemFactory, userTokenStore);
   }
 
   /**
@@ -171,8 +178,8 @@ public class SlackEventsAutoConfiguration {
   /**
    * Permits anonymous {@code POST} on the events path and nothing else on it. Ordered ahead of the
    * default JWT chain, which has no matcher and would otherwise demand a token from Slack. The
-   * request is authenticated by its signature in the endpoint. The chain matches only this one path,
-   * so it cannot open anything else.
+   * request is authenticated by its signature in the endpoint. The chain matches only this one
+   * path, so it cannot open anything else.
    *
    * @param http the security builder
    * @param properties the configuration

@@ -1,10 +1,11 @@
 /**
  * The trace ID of a request.
  *
- * <p>A trace ID ties a response to the log lines written while the request was handled. This package
- * contributes the minimum needed for that: resolve one ID per request, publish it as a request
- * attribute and in the SLF4J {@link org.slf4j.MDC} under {@code traceId}, and let anything that
- * writes a response read it back through {@link com.openelements.spring.base.trace.TraceContext}.
+ * <p>A trace ID ties a response to the log lines written while the request was handled. This
+ * package contributes the minimum needed for that: resolve one ID per request, publish it as a
+ * request attribute and in the SLF4J {@link org.slf4j.MDC} under {@code traceId}, and let anything
+ * that writes a response read it back through {@link
+ * com.openelements.spring.base.trace.TraceContext}.
  *
  * <p>The ID ends up in the {@code traceId} member of every RFC 9457 problem produced by {@link
  * com.openelements.spring.base.problem}. The two packages are otherwise independent: the trace

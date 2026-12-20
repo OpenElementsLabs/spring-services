@@ -11,13 +11,13 @@ import java.time.Instant;
  */
 public interface ReplayStore {
 
-    /**
-     * Marks a challenge as used.
-     *
-     * @param signature the signature of the challenge
-     * @param expiresAt until when the challenge must be remembered; after it, the challenge is rejected
-     *                  as expired anyway
-     * @return {@code true} if the challenge was not used before
-     */
-    boolean markUsed(String signature, Instant expiresAt);
+  /**
+   * Marks a challenge as used.
+   *
+   * @param signature the signature of the challenge
+   * @param expiresAt until when the challenge must be remembered; after it, the challenge is
+   *     rejected as expired anyway
+   * @return {@code true} if the challenge was not used before
+   */
+  boolean markUsed(String signature, Instant expiresAt);
 }

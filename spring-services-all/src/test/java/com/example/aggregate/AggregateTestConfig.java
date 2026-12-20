@@ -7,9 +7,9 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * Test infrastructure for the aggregate context: a PostgreSQL Testcontainer and a stub
- * {@link JwtDecoder} required by the core JWT security chain (the aggregate test does not exercise
- * real JWT validation).
+ * Test infrastructure for the aggregate context: a PostgreSQL Testcontainer and a stub {@link
+ * JwtDecoder} required by the core JWT security chain (the aggregate test does not exercise real
+ * JWT validation).
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class AggregateTestConfig {
