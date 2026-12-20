@@ -1,25 +1,93 @@
 # Webhooks
 
-Webhooks notify external HTTP endpoints about data changes. Every registered, active webhook
+Webhooks module help to notify external HTTP endpoints about data changes. Every registered, active webhook
 receives a JSON `POST` for each create, update and delete performed through an
 `AbstractDbBackedDataService`, after the change has been committed.
 
-## How it works
+## Quick start
 
-1. A data service publishes `OnObjectCreate`, `OnObjectUpdate` or `OnObjectDelete`
-   (see [Data layer](data-layer.md#lifecycle-events)).
-2. `WebhookEventListener` receives the event with
-   `@TransactionalEventListener(phase = AFTER_COMMIT)`. If the transaction rolls back, nothing is
-   sent.
-3. `WebhookSender` loads all active webhooks and posts the payload to each URL, one after another.
-4. The HTTP status of the call and the call time are stored on the webhook row (`lastStatus`,
-   `lastCalledAt`).
+### 1. Register a webhook
 
-Every DTO type is sent to every active webhook. There is no per-webhook filter by type or event.
+A webhook is a `WebhookDto` with a URL and an `active` flag. Create one through `WebhookDataService`,
+then check that the URL is reachable with a ping:
 
-## Payload
+```java
+WebhookDto hook = webhookDataService.save(
+        new WebhookDto(null, "https://hooks.example.com/books", true, null, null));
+ 
+webhookSender.ping(hook.id()); // sends a test call and waits for it
+ 
+Integer status = webhookDataService.findById(hook.id())
+        .map(WebhookDto::lastStatus)
+        .orElseThrow(); // 200 if the receiver answered OK
+```
 
-Data events are serialized from `WebhookDataEventPayload`:
+That's all: from now on, the URL receives every data change in the application.
+
+### 2. Let administrators manage webhooks
+
+The library ships no REST endpoint, so restrict yours to administrators. A webhook URL decides
+where your data is sent:
+
+```java
+public record WebhookRequest(@NotBlank @URL(protocol = "https") String url) {} // (1)!
+```
+
+```java
+@RestController
+@RequestMapping("/api/admin/webhooks")
+@RequiresAppAdmin
+public class WebhookAdminController {
+ 
+    private final WebhookDataService webhooks;
+    private final WebhookSender sender;
+ 
+    public WebhookAdminController(WebhookDataService webhooks, WebhookSender sender) {
+        this.webhooks = webhooks;
+        this.sender = sender;
+    }
+ 
+    @GetMapping
+    public List<WebhookDto> list() {
+        return webhooks.getAll();
+    }
+ 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public WebhookDto create(@Valid @RequestBody WebhookRequest request) {
+        return webhooks.save(new WebhookDto(null, request.url(), true, null, null));
+    }
+ 
+    @PostMapping("/{id}/ping")
+    public WebhookDto ping(@PathVariable UUID id) {
+        sender.ping(id);
+        return webhooks.findByIdOrThrow(id); // now with lastStatus and lastCalledAt
+    }
+ 
+    @PutMapping("/{id}/active")
+    public WebhookDto setActive(@PathVariable UUID id, @RequestBody boolean active) {
+        WebhookDto hook = webhooks.findByIdOrThrow(id);
+        return webhooks.save(new WebhookDto(id, hook.url(), active, hook.lastStatus(),
+                hook.lastCalledAt()));
+    }
+ 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID id) {
+        webhooks.delete(id);
+    }
+}
+```
+
+1. `WebhookDataService` accepts any string as a URL. `@URL` comes from Hibernate Validator, which is
+   part of `spring-boot-starter-validation`.
+
+For brevity, the example doesn't map unknown ids to `404`; see
+[Data layer](data-layer.md#returning-404-from-a-rest-controller) for that.
+
+### 3. Receive the calls
+
+Your receiver gets a JSON body like this for every change:
 
 ```json
 {
@@ -35,77 +103,141 @@ Data events are serialized from `WebhookDataEventPayload`:
 }
 ```
 
+Tips for writing the receiver:
+
+- **Answer quickly with a `2xx`.** The sender waits up to 10 seconds; do slow work in the background.
+- **Filter by `dataClass`.** You receive changes for *every* type, not just the ones you care
+  about.
+- **Don't rely on the order of calls.** Calls run in parallel, so an `UPDATED` can arrive before the
+  matching `CREATED`. Compare `timestamp` if order matters.
+- **Check the URL secret.** Calls carry no signature, so put a hard-to-guess secret in the URL
+  (`https://hooks.example.com/books/7Hq2...`) and reject calls without it.
+
+## How it works
+
+### From change to call
+
+1. A data service saves a change and publishes `OnObjectCreate`, `OnObjectUpdate` or
+   `OnObjectDelete` (see [Data layer](data-layer.md#lifecycle-events)).
+2. `WebhookEventListener` waits until the transaction has **committed**. If it rolls back, nothing
+   is sent.
+3. `WebhookSender` loads all active webhooks and hands one call per webhook to its own executor,
+   `webhookTaskExecutor`, which runs each call on a new virtual thread.
+4. The request that made the change continues right away; it doesn't wait for any receiver.
+5. When a call finishes, its result is stored on the webhook as `lastStatus` and `lastCalledAt`.
+
+Every active webhook receives every change. There is no filter by type or event per webhook.
+
+!!! info "Changed in 2.1"
+    Up to 2.0, calls ran one after another on the thread that saved the data, so a slow receiver
+    delayed the request that made the change, by up to 20 seconds per unreachable URL. Recording the
+    result also published an `OnObjectUpdate<WebhookDto>`, which created an audit entry for every
+    delivery. Neither happens anymore. See [Upgrade to 2.1](../releases/upgrade-to-2.1.md).
+ 
+### Payload
+
 | Field | Description |
 | --- | --- |
-| `eventId` | Random UUID per delivery. Use it to detect duplicates. |
-| `eventType` | `CREATED`, `UPDATED` or `DELETED`. |
-| `dataClass` | The DTO class. |
-| `data` | The DTO as JSON. For `UPDATED` it is the state after the update; for `DELETED` it is the DTO of the deleted object. |
-| `timestamp` | When the payload was created, as an ISO-8601 string. |
+| `eventId` | A random UUID per change. Every webhook receives the same `eventId` for the same change. |
+| `eventType` | `CREATED`, `UPDATED` or `DELETED` |
+| `dataClass` | The fully qualified name of the DTO class |
+| `data` | The DTO as JSON. For `UPDATED`, the state after the change; for `DELETED`, the deleted object. |
+| `timestamp` | When the call was prepared, after the commit, as an ISO-8601 string |
 
 A ping sends only `eventId` and `timestamp`.
 
-The payload is serialized with Spring's default JSON converter, not with a customized
-`ObjectMapper` of your application. Every `Instant` in `data` is therefore written as an ISO-8601
-string as well. Since 2.0 this replaces the epoch-seconds number used in 1.x, see
+The payload is written with Spring's default JSON settings, not with your application's own
+`ObjectMapper` configuration. Every date and time in `data`, like `timestamp`, is an ISO-8601
+string. In 1.x, `Instant` values were numbers of seconds; see
 [Upgrade to 2.0](../releases/upgrade-to-2.0.md).
 
-!!! warning "Webhooks expose your DTOs"
-    `data` is the full DTO of every data service in the application, including library DTOs such
-    as `UserDto`. Only register endpoints you trust with that data, and make sure your DTOs do not
-    carry secrets.
+### Ping
 
-## Managing webhooks
-
-`WebhookDataService` is a regular data service for `WebhookDto(UUID id, String url, boolean active,
-Integer lastStatus, Instant lastCalledAt)`.
-
-```java
-WebhookDto hook = webhookDataService.save(
-    new WebhookDto(null, "https://hooks.example.com/books", true, null, null));
-
-webhookSender.ping(hook.id());   // sends a ping, updates lastStatus
-webhookDataService.findById(hook.id()).map(WebhookDto::lastStatus);
-
-// deactivate without deleting
-webhookDataService.save(new WebhookDto(hook.id(), hook.url(), false, hook.lastStatus(), hook.lastCalledAt()));
-```
-
-| Method | Behaviour |
-| --- | --- |
-| `WebhookDataService.findAllActive()` | All webhooks with `active = true`. |
-| `WebhookSender.ping(UUID id)` | Posts a ping payload to one webhook, active or not, and records the result. Throws `IllegalArgumentException` for an unknown id. |
+`WebhookSender.ping(id)` sends a ping payload to one webhook, active or not, and records the
+result. Unlike data events, it runs **on the calling thread**, so `lastStatus` is up to date as soon
+as `ping` returns.
 
 ### `lastStatus`
 
 | Value | Meaning |
 | --- | --- |
-| `null` | Never called. |
-| HTTP status (`200`, `404`, `500`, ...) | The endpoint answered with this status. |
-| `0` | Connection error (unknown host, connection refused, ...). |
-| `-1` | Timeout. |
+| `null` | Never called |
+| HTTP status (`200`, `404`, `500`, ...) | The receiver answered with this status |
+| `0` | Connection error: unknown host, connection refused, invalid URL, ... |
+| `-1` | Timeout |
+
+Recording the result changes only `lastStatus` and `lastCalledAt`. It publishes no event, so it
+creates no audit entry and doesn't trigger webhooks itself.
 
 ## Configuration
 
-There are no configuration properties. Connect and read timeout are fixed at 10 seconds each, set on
-the `RestClient` bean named `webhookRestClient`.
+There are no configuration properties. Connect and read timeouts are fixed at 10 seconds each.
+
+| Bean | Purpose |
+| --- | --- |
+| `webhookRestClient` | The `RestClient` that sends the calls, with the 10-second timeouts |
+| `webhookTaskExecutor` | The executor that runs data-event calls on virtual threads. Never injected into your own `Executor` injection points, so Spring Boot's default task executor stays in place. |
+
+## API reference
+
+### `WebhookDataService`
+
+A regular [data service](data-layer.md#using-the-service) for `WebhookDto`, plus:
+
+| Method | Behavior |
+| --- | --- |
+| `findAllActive()` | All webhooks with `active = true` |
+| `recordCall(UUID id, int status, Instant calledAt)` | Stores the result of a call. Used by `WebhookSender`; does nothing if the webhook was deleted in the meantime. |
+
+### `WebhookSender`
+
+| Method | Behavior |
+| --- | --- |
+| `ping(UUID id)` | Sends a ping to one webhook, active or not, on the calling thread, and records the result. Throws `IllegalArgumentException` for an unknown id. |
+
+### `WebhookDto`
+
+| Component | Type | Description |
+| --- | --- | --- |
+| `id` | `UUID` | |
+| `url` | `String` | Where calls are sent |
+| `active` | `boolean` | Only active webhooks receive data events |
+| `lastStatus` | `Integer` | Result of the last call; see [`lastStatus`](#laststatus) |
+| `lastCalledAt` | `Instant` | Time of the last call |
+
+### Table `oe_spring_services.webhooks`
+
+See [Database](database.md) for the full SQL.
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id`, `created_at`, `updated_at` | | From `AbstractEntity` |
+| `url` | text, up to 2048 characters | Required |
+| `active` | boolean | Required |
+| `last_status` | integer | Optional |
+| `last_called_at` | timestamp | Optional |
 
 ## Caveats
 
-- **No retries, no signature.** A failed call is recorded in `lastStatus` and not retried. Requests
-  carry no signature or authentication header; use a hard-to-guess URL or a secret in the URL, and
-  HTTPS.
-- **Delivery is synchronous.** `WebhookSender` declares its per-webhook method `@Async`, but calls it
-  from within the same bean, so Spring's async proxy is not involved. Calls are made one after
-  another on the thread that committed the transaction, after the commit. With many webhooks or
-  slow endpoints this delays the response of the request that changed the data, by up to 10 seconds
-  per unreachable endpoint.
-- **Recording the status is itself a data change.** The status is written through
-  `WebhookDataService.save(...)`, which publishes an `OnObjectUpdate<WebhookDto>`. Expect
-  [audit-log](audit-log.md) entries for `WebhookDto` after deliveries.
-- **No-op updates send nothing.** An update that changes nothing publishes no event and therefore
-  no webhook call.
-- **Settings are not sent.** Changes through `SettingsDataService` or direct repository calls do not
-  publish events.
-- The library ships no REST endpoint for managing webhooks. If you add one, restrict it to
-  administrators: a webhook URL decides where your data is sent.
+**Webhooks send all your data**: `data` is the full DTO of *every* data service in the application: your own, and the library's
+tags, comments and webhooks. Comments include their author's name and email address, and a new
+or changed webhook sends its own URL, secret included, to every other webhook. Register only
+receivers you trust with all of it, and keep secrets out of your DTOs.
+
+**One attempt, no retries, no signature**: A failed call is recorded in `lastStatus` and never repeated. Requests carry no signature or authentication header. Use HTTPS and a secret in the URL, and watch `lastStatus` to notice broken
+receivers.
+
+**Calls are lost when the application stops**: Calls wait in memory only. If the application stops or crashes after a commit but before a call has been sent, that call is gone. Webhooks are a notification, not a guaranteed delivery.
+
+**Calls can arrive out of order**: Each call runs on its own thread, so two quick changes to the same object, or calls to several
+webhooks, can arrive in any order.
+
+**There is no limit on parallel calls**: Every change starts one call per active webhook at once. A bulk import of 1,000 objects with
+three webhooks starts 3,000 calls almost at the same time, which your receivers have to cope
+with.
+
+**Only data services trigger webhooks**: Updates that changed nothing, [settings](settings.md), [users](users.md),
+[API keys](api-keys.md) and direct repository calls send nothing.
+
+**Anyone who can manage webhooks can make your server call any URL**: That includes addresses inside your own network. Restrict webhook management to administrators, and consider allowing only known hosts.
+ 
