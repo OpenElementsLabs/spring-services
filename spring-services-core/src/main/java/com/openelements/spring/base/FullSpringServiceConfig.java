@@ -7,7 +7,6 @@ import com.openelements.spring.base.services.audit.AuditConfig;
 import com.openelements.spring.base.services.comment.CommentConfig;
 import com.openelements.spring.base.services.settings.SettingsConfig;
 import com.openelements.spring.base.services.tag.TagConfig;
-import com.openelements.spring.base.services.translation.TranslationConfig;
 import com.openelements.spring.base.services.webhook.WebhookConfig;
 import org.springframework.context.annotation.Import;
 
@@ -46,8 +45,7 @@ import org.springframework.context.annotation.Import;
   TagConfig.class,
   WebhookConfig.class,
   AuditConfig.class,
-  CommentConfig.class,
-  TranslationConfig.class
+  CommentConfig.class
 })
 public class FullSpringServiceConfig {
 

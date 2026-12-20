@@ -74,6 +74,11 @@
         </dependency>
         <dependency>
             <groupId>com.open-elements</groupId>
+            <artifactId>spring-services-ai</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.open-elements</groupId>
             <artifactId>spring-services-server-events</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -110,5 +115,32 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Inherits the one exception to the Jackson 2 ban from spring-services-ai (spec 029):
+                 OpenAI's Java SDK, reached through Spring AI, is built on Jackson 2. Remove these
+                 includes together with the one in spring-services-ai; see docs/TODO.md. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>ban-jackson-2-at-runtime</id>
+                        <configuration>
+                            <rules>
+                                <bannedDependencies>
+                                    <includes>
+                                        <include>com.fasterxml.jackson.core:jackson-databind</include>
+                                        <include>com.fasterxml.jackson.core:jackson-core</include>
+                                    </includes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

@@ -1,5 +1,27 @@
 # TODO
 
+## ⚠️ Remove Jackson 2 from spring-services-ai — as soon as possible
+
+`spring-services-ai` (spec 029) uses Spring AI's OpenAI module, which calls OpenAI's Java SDK
+(`com.openai:openai-java-core`). The SDK is built on **Jackson 2**, so this module — and with it
+`spring-services-all` — is the only place where Jackson 2 reaches the runtime classpath, against the
+ban of spec 025. This was accepted deliberately to avoid re-implementing the OpenAI client; it must be
+undone as soon as one of these is true:
+
+- OpenAI's SDK supports Jackson 3 — watch
+  [openai/openai-java#847](https://github.com/openai/openai-java/issues/847) and
+  [openai/openai-java#748](https://github.com/openai/openai-java/issues/748); then upgrade
+  `spring-ai.version` to a Spring AI release that uses it.
+- Spring AI offers an OpenAI chat model without the SDK.
+- Spring Boot removes its Jackson 2 support (planned for 4.3) and the coexistence causes problems —
+  then switch to a `ChatModel` of our own on `RestClient` + Jackson 3 (spec 029, "Alternatives").
+
+**To undo:** remove the `<includes>` of the `ban-jackson-2-at-runtime` enforcer execution in
+`spring-services-ai/pom.xml` and `spring-services-all/pom.xml`, run the build, delete the "Known debt"
+note in the README and this entry.
+
+**Check on every Spring AI upgrade:** `./mvnw -pl spring-services-ai dependency:tree -Dincludes=com.fasterxml.jackson.core`.
+
 ## Finish the storage module (spring-services-storage)
 
 The module has its auto-configuration and its `openelements.storage.*` namespace. What is still open
