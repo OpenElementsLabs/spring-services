@@ -6,6 +6,7 @@ ones that affect you:
 | Change | Spec | Nature |
 | --- | --- | --- |
 | **Webhooks are delivered asynchronously** on a dedicated executor | — | behaviour change; **source break** only if you construct `WebhookSender` yourself |
+| **Translation moves to the new module `spring-services-ai`**, built on Spring AI | 027 | **dependency + configuration break** for translation users; adds Jackson 2 to the runtime classpath |
 | No database migration | — | — |
 
 This file is a self-contained prompt for an agent (Claude Code, etc.) to run inside a consumer repo.
@@ -109,3 +110,79 @@ results, read `lastStatus` / `lastCalledAt` from `WebhookDataService` instead.
 - **Webhooks are not retried and not persisted before delivery.** A call that is still running on
   the executor when the application shuts down can be lost. If a receiver must get every event, it
   has to reconcile on its own, for example by reading the current state through the REST API.
+
+---
+
+## Translation moves to `spring-services-ai`
+
+2.1.0 adds the module `spring-services-ai` with a generic `AiService` (prompt → answer through an
+OpenAI-compatible chat API via Spring AI, model per call, structured output). `TranslationService`,
+`Language` and `TranslationConfig` move from `spring-services-core` into it and are rebuilt on
+`AiService`. Their **package stays** `com.openelements.spring.base.services.translation`, so imports do
+not change. What changes:
+
+- **Dependency.** `spring-services-core` no longer contains translation. Applications on
+  `spring-services-all` get the new module automatically; à-la-carte consumers that use translation add
+  `spring-services-ai`.
+- **Wiring.** `FullSpringServiceConfig` no longer imports `TranslationConfig`; the module registers
+  `AiService` and `TranslationService` through its own auto-configuration. An explicit
+  `@Import(TranslationConfig.class)` still works but is no longer needed.
+- **Configuration.** The connection is Spring AI's configuration now:
+
+  | 2.0.0 | 2.1.0 |
+  | --- | --- |
+  | `translation.api-url` (`TRANSLATION_API_URL`) | `spring.ai.openai.base-url` — same value, e.g. `https://api.openai.com/v1` |
+  | `translation.api-key` (`TRANSLATION_API_KEY`) | `spring.ai.openai.api-key` |
+  | `translation.model` (`TRANSLATION_MODEL`), required | `translation.model`, **optional**: falls back to `spring.ai.openai.chat.model` |
+
+  The old properties are ignored. Without base URL and API key the application still starts and
+  `TranslationService.isConfigured()` is `false`, as before.
+- **Constructor.** `TranslationService` is no longer a `@Service` and its constructor is
+  `TranslationService(AiService, String model)` instead of `(String apiUrl, String apiKey, String model)`.
+  Only code that constructs it itself is affected.
+- **Unchanged:** `isConfigured()`, `translate(text, language)`, the prompt, and the errors —
+  `ResponseStatusException` with `503` while unconfigured and `502` when the call fails.
+- **Jackson 2 on the runtime classpath.** Spring AI's OpenAI module calls OpenAI's Java SDK, which is
+  built on Jackson 2. Spring Boot keeps using Jackson 3 for everything it configures; Jackson 2 is only
+  used inside the SDK. This is a deliberate, temporary exception to spec 025 and will be removed as soon
+  as the SDK or Spring AI allows it (spec 027).
+
+### Prompt
+
+You are working inside a Spring Boot service that depends on `spring-services` 2.0.0 and moves to
+2.1.0. Skip this part if the code base does not use `TranslationService`, `TranslationConfig` or the
+`translation.*` properties.
+
+1. If the service depends on `spring-services-core` (not `spring-services-all`), add
+   `com.open-elements:spring-services-ai` (version from the BOM).
+2. Replace the configuration, in every profile and deployment file (Helm values, `.env` templates,
+   Docker Compose, CI secrets):
+
+   ```properties
+   # 2.0.0
+   translation.api-url=${TRANSLATION_API_URL:}
+   translation.api-key=${TRANSLATION_API_KEY:}
+   translation.model=${TRANSLATION_MODEL:}
+
+   # 2.1.0
+   spring.ai.openai.base-url=${TRANSLATION_API_URL:}
+   spring.ai.openai.api-key=${TRANSLATION_API_KEY:}
+   translation.model=${TRANSLATION_MODEL:}
+   ```
+
+   Keeping the environment variable names is fine. If other features of the service will use
+   `AiService`, consider renaming them to neutral names (e.g. `LLM_BASE_URL`, `LLM_API_KEY`) and set
+   `spring.ai.openai.chat.model` as the default model.
+3. Remove `TranslationConfig` from `@Import` lists (optional, harmless if left).
+4. Search for `new TranslationService(` — typically in tests — and construct it from an `AiService`
+   (or a Mockito mock of it) and a model name.
+5. Verify: the application starts with and without the variables set; `isConfigured()` reports
+   accordingly; a translation request returns the translated text.
+
+### Guard rails / Don't do this
+
+- **Do not exclude Jackson 2** (`com.fasterxml.jackson.core:jackson-databind`) from
+  `spring-services-ai`: OpenAI's SDK needs it at runtime.
+- **Do not enable Spring AI's `SimpleLoggerAdvisor`**, `spring.ai.chat.observations.log-prompt` /
+  `log-completion` or `spring.ai.chat.client.observations.log-prompt` / `log-completion` in
+  production: they log prompts and answers, which may contain personal data. All are off by default.

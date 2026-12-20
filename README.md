@@ -44,7 +44,7 @@ versions come from your Boot setup — 2.x supports Spring Boot 4.1), then decla
 `spring-services-core` plus only the feature modules you need (`spring-services-slack`,
 `spring-services-mcp`, `spring-services-email`, `spring-services-search`,
 `spring-services-dbbackup`, `spring-services-scim`, `spring-services-tenant`,
-`spring-services-storage`, `spring-services-altcha`) without versions:
+`spring-services-storage`, `spring-services-altcha`, `spring-services-ai`) without versions:
 
 ```xml
 <dependencyManagement>
@@ -210,6 +210,44 @@ endpoint rejects every request. In the Slack app, set the Request URL to `https:
 and subscribe to the bot events `app_mention` (scope `app_mentions:read`) and, for direct messages,
 `message.im` (scope `im:history`). The signature proves that a request comes from Slack, not that its
 sender may trigger anything: a listener that acts on a message must authorise `userId()` itself.
+
+**AI** (`spring-services-ai`) sends prompts to an OpenAI-compatible chat API through
+[Spring AI](https://docs.spring.io/spring-ai/reference/), and the translation feature
+(`TranslationService`) is built on it. The connection is Spring AI's own configuration; without a base
+URL and API key the application starts normally and `AiService.isAvailable()` is `false`:
+
+```properties
+spring.ai.openai.base-url=${LLM_BASE_URL:}          # e.g. https://api.openai.com/v1
+spring.ai.openai.api-key=${LLM_API_KEY:}            # empty with a base URL = server without authentication
+spring.ai.openai.chat.model=${LLM_DEFAULT_MODEL:}   # default model
+spring.ai.openai.chat.timeout=60s                   # optional
+translation.model=${TRANSLATION_MODEL:}             # optional, model for translations
+openelements.ai.native-structured-output=false      # optional, see below
+```
+
+```java
+String answer = ai.ask("You are a helpful assistant.", question);            // default model
+String other  = ai.ask("gpt-4.1-mini", "You are a helpful assistant.", question); // model per call
+
+record MeetingSummary(
+    @JsonPropertyDescription("Two to four sentences") String summary,
+    @JsonPropertyDescription("Decisions taken, one per entry") List<String> decisions) {}
+
+MeetingSummary summary = ai.ask(null, "You summarise meeting transcripts.", transcript, MeetingSummary.class);
+```
+
+The model is chosen per call, else per feature (`translation.model`), else the global default. For
+structured answers the JSON Schema is derived from the type; `@JsonPropertyDescription` tells the model
+what a field means. By default the schema is appended to the prompt as an instruction, which works with
+every OpenAI-compatible server. `openelements.ai.native-structured-output=true` sends it as
+`response_format: json_schema` instead, so the server enforces it — enable it only for a server that
+supports `json_schema`, because one that ignores the field returns free text. An answer that does not
+parse raises `AiResponseFormatException` (a retry may help), no configuration `AiUnavailableException`,
+any other failure `AiException`. Prompts and answers are never logged.
+
+> **Known debt:** Spring AI's OpenAI module uses OpenAI's Java SDK, which still needs **Jackson 2** at
+> runtime. `spring-services-ai` (and therefore `spring-services-all`) is the only module that brings
+> Jackson 2 onto your classpath; it is to be removed as soon as possible (spec 027, `docs/TODO.md`).
 
 If a feature stays disabled, none of its beans are created and no connection settings are needed.
 Secrets (`master-key`, `api-token`, `hmac-key`, `signing-secret`) must come from environment variables or secret
@@ -609,7 +647,7 @@ spring-services/                    — reactor parent (packaging=pom)
 │                                        security/   — filter chains, JWT converter, AuthService
 │                                          apikey/, user/
 │                                        services/   — apikey, settings, tag, comment, audit,
-│                                                      webhook, translation, system
+│                                                      webhook, system
 │                                        tenant/, apitoken/
 ├── spring-services-slack           — Slack messaging; receiving opt-in via open-elements.slack.events.enabled (→ slack-api-client)
 ├── spring-services-mcp             — MCP server (→ MCP SDK)
@@ -619,6 +657,8 @@ spring-services/                    — reactor parent (packaging=pom)
 ├── spring-services-scim            — SCIM 2.0 Users provider (opt-in via openelements.scim.token)
 ├── spring-services-tenant          — row-level multi-tenancy (self-activates on the classpath)
 ├── spring-services-storage         — object store: S3, file, in-memory (opt-in via openelements.storage.type)
+├── spring-services-altcha          — ALTCHA bot protection (opt-in via openelements.altcha.enabled)
+├── spring-services-ai              — AI prompts + translation (→ Spring AI OpenAI; brings Jackson 2, see spec 027)
 ├── spring-services-all             — everything bundle (depends on all modules; no config of its own)
 └── spring-services-bom             — bill of materials for lockstep versioning
 ```

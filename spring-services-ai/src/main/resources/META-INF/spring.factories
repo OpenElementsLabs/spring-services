@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+com.openelements.spring.base.ai.AiEnvironmentPostProcessor
