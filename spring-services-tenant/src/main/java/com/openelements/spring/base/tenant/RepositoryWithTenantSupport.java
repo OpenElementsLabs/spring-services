@@ -51,6 +51,16 @@ public interface RepositoryWithTenantSupport<T extends EntityWithMultitenantSupp
   T save(T entity);
 
   /**
+   * Inserts or updates the given entity and flushes immediately, so generated values such as {@code
+   * createdAt} and {@code updatedAt} are set on the returned entity. The tenant id must already be
+   * set on the entity (see {@link AbstractMultitenantEntity#checkTenant()}).
+   *
+   * @param entity the entity to persist
+   * @return the persisted entity
+   */
+  T saveAndFlush(T entity);
+
+  /**
    * Deletes the given entity. Callers must ensure the entity belongs to the current tenant —
    * typically by loading it via {@link #findByIdAndTenantId(Object, String)} first.
    *

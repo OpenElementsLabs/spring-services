@@ -51,7 +51,7 @@ class AbstractMultitenantDbBackedDataServiceEventsTest {
     final Map<UUID, TestEntity> store = new HashMap<>();
     final RepositoryWithTenantSupport<TestEntity, UUID> repository =
         mock(RepositoryWithTenantSupport.class);
-    when(repository.save(any(TestEntity.class)))
+    when(repository.saveAndFlush(any(TestEntity.class)))
         .thenAnswer(
             invocation -> {
               final TestEntity entity = invocation.getArgument(0);

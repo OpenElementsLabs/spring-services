@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.openelements.spring.base.data.DbSchema;
+import com.openelements.spring.base.events.OnObjectCreate;
+import com.openelements.spring.base.events.OnObjectUpdate;
 import com.openelements.spring.base.security.AuthService;
 import com.openelements.spring.base.security.UserInformation;
 import com.openelements.spring.base.services.audit.AuditAction;
@@ -36,6 +38,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -91,6 +95,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest(classes = TestApplication.class)
 @Import(PostgresTestConfiguration.class)
 @Testcontainers
+@RecordApplicationEvents
 @ActiveProfiles("testcontainers")
 @DisplayName("CommentService integration")
 class CommentServiceIntegrationTest {
@@ -100,6 +105,7 @@ class CommentServiceIntegrationTest {
   @MockitoSpyBean private UserService userService;
   @Autowired private UserRepository userRepository;
   @Autowired private AuditLogRepository auditLogRepository;
+  @Autowired private ApplicationEvents applicationEvents;
   @Autowired private JdbcTemplate jdbcTemplate;
   @PersistenceContext private EntityManager entityManager;
 
@@ -298,10 +304,56 @@ class CommentServiceIntegrationTest {
       assertThat(updated.id()).isEqualTo(created.id());
       assertThat(updated.text()).isEqualTo("after");
       assertThat(updated.author().name()).isEqualTo("Existing");
-      assertThat(updated.createdAt()).isNotNull();
-      assertThat(updated.createdAt()).isEqualTo(created.createdAt());
-      assertThat(updated.updatedAt()).isNotNull();
-      assertThat(updated.updatedAt()).isAfter(created.updatedAt());
+      assertThat(updated.createdAt()).isNotNull().isEqualTo(created.createdAt());
+      assertThat(updated.updatedAt()).isNotNull().isAfter(created.updatedAt());
+    }
+
+    @Test
+    @DisplayName("OnObjectCreate event carries the generated timestamps")
+    void shouldPublishTimestampsInCreateEvent() {
+      seedUser("sub-ts-event", "TsEvent");
+      setAuthenticatedUser("sub-ts-event", "TsEvent", "tsevent");
+
+      final CommentDto saved = commentService.save(blankComment("event"));
+
+      final CommentDto event =
+          applicationEvents.stream(OnObjectCreate.class)
+              .map(OnObjectCreate::getData)
+              .filter(CommentDto.class::isInstance)
+              .map(CommentDto.class::cast)
+              .filter(dto -> saved.id().equals(dto.id()))
+              .findFirst()
+              .orElseThrow();
+
+      assertThat(event.createdAt()).isNotNull().isEqualTo(saved.createdAt());
+      assertThat(event.updatedAt()).isNotNull().isEqualTo(saved.updatedAt());
+    }
+
+    @Test
+    @DisplayName("OnObjectUpdate event carries the updated timestamps")
+    void shouldPublishTimestampsInUpdateEvent() {
+      seedUser("sub-ts-event", "TsEvent");
+      setAuthenticatedUser("sub-ts-event", "TsEvent", "tsevent");
+
+      final CommentDto saved = commentService.save(blankComment("event"));
+      final CommentDto updated =
+          commentService.save(new CommentDto(saved.id(), "after", null, null, null));
+
+      final OnObjectUpdate<?> event =
+          applicationEvents.stream(OnObjectUpdate.class)
+              .filter(e -> e.getData() instanceof CommentDto dto && saved.id().equals(dto.id()))
+              .findFirst()
+              .orElseThrow();
+
+      final CommentDto current = (CommentDto) event.getData();
+      final CommentDto previous = (CommentDto) event.getPrevious().orElseThrow();
+
+      assertThat(current.createdAt()).isNotNull().isEqualTo(updated.createdAt());
+      assertThat(current.updatedAt())
+          .isNotNull()
+          .isEqualTo(updated.updatedAt())
+          .isAfter(saved.updatedAt());
+      assertThat(previous.updatedAt()).isEqualTo(saved.updatedAt());
     }
   }
 
