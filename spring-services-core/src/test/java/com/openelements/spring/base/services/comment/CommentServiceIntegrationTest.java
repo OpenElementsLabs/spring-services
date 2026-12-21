@@ -270,6 +270,39 @@ class CommentServiceIntegrationTest {
       assertThat(commentRepository.count()).isZero();
       assertThat(userRepository.count()).isZero();
     }
+
+    @Test
+    @DisplayName(
+        "Saving a new comment returns the createdAt and updatedAt written to the database.")
+    void shouldReturnTimestampsOfNewComment() {
+      seedUser("sub-existing", "Existing");
+      setAuthenticatedUser("sub-existing", "Existing", "existing");
+      final CommentDto saved = commentService.save(blankComment("first comment"));
+
+      assertThat(saved.id()).isNotNull();
+      assertThat(saved.text()).isEqualTo("first comment");
+      assertThat(saved.author().name()).isEqualTo("Existing");
+      assertThat(saved.createdAt()).isNotNull();
+      assertThat(saved.updatedAt()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Changing a comment returns a newer updatedAt and keeps createdAt.")
+    void shouldReturnNewUpdatedAtAfterChange() {
+      seedUser("sub-existing", "Existing");
+      setAuthenticatedUser("sub-existing", "Existing", "existing");
+      final CommentDto created = commentService.save(blankComment("first comment"));
+      final CommentDto updated =
+          commentService.save(new CommentDto(created.id(), "after", null, null, null));
+
+      assertThat(updated.id()).isEqualTo(created.id());
+      assertThat(updated.text()).isEqualTo("after");
+      assertThat(updated.author().name()).isEqualTo("Existing");
+      assertThat(updated.createdAt()).isNotNull();
+      assertThat(updated.createdAt()).isEqualTo(created.createdAt());
+      assertThat(updated.updatedAt()).isNotNull();
+      assertThat(updated.updatedAt()).isAfter(created.updatedAt());
+    }
   }
 
   @Nested
