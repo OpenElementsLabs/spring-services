@@ -51,6 +51,7 @@
         <module>spring-services-altcha</module>
         <module>spring-services-ai</module>
         <module>spring-services-server-events</module>
+        <module>spring-services-clockodo</module>
         <module>spring-services-all</module>
         <module>spring-services-bom</module>
         <module>spring-services-matrix</module>
