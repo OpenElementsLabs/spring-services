@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -90,7 +91,7 @@ public abstract class AbstractMultitenantDbBackedDataService<
       final E entity = createNewEntity();
       entity.setTenantId(tenantId);
       updateEntity(entity, data);
-      final E savedEntity = getRepository().save(entity);
+      final E savedEntity = persist(entity);
       final D savedData = mapToData(savedEntity);
       postInsert(savedData);
       return savedData;
@@ -104,11 +105,25 @@ public abstract class AbstractMultitenantDbBackedDataService<
                           "Entity with id " + id + " not found for tenant " + tenantId));
       final D previous = mapToData(entity);
       updateEntity(entity, data);
-      final E savedEntity = getRepository().save(entity);
+      final E savedEntity = persist(entity);
       final D savedData = mapToData(savedEntity);
       postUpdate(previous, savedData);
       return savedData;
     }
+  }
+
+  /**
+   * Saves and flushes the entity, so generated values such as {@code createdAt} and {@code
+   * updatedAt} are set before the DTO is built and the event is published. Override with a plain
+   * {@code save} for bulk imports; generated values are then {@code null} or stale.
+   *
+   * @param entity the new or changed entity
+   * @return the persisted entity
+   */
+  @NonNull
+  protected E persist(final @NonNull E entity) {
+    Objects.requireNonNull(entity, "entity must not be null");
+    return getRepository().saveAndFlush(entity);
   }
 
   /** {@inheritDoc} */

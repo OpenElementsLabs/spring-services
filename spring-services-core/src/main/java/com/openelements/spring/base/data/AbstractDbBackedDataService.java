@@ -239,7 +239,7 @@ public abstract class AbstractDbBackedDataService<E extends DbEntity, D extends 
       LOG.debug("Insert new entity: {}", data);
       final E entity = createDetachedEntity();
       updateEntity(entity, data);
-      final D saved = toData(getRepository().save(entity));
+      final D saved = toData(persist(entity));
       LOG.debug("New entity inserted: {}", saved);
       postInsert(saved);
       return saved;
@@ -252,11 +252,25 @@ public abstract class AbstractDbBackedDataService<E extends DbEntity, D extends 
                   () -> new IllegalArgumentException("Entity with id " + data.id() + " not found"));
       final D previous = toData(entity);
       updateEntity(entity, data);
-      final D saved = toData(getRepository().save(entity));
+      final D saved = toData(persist(entity));
       LOG.debug("entity updated: {}", data);
       postUpdate(previous, saved);
       return saved;
     }
+  }
+
+  /**
+   * Saves and flushes the entity, so generated values such as {@code createdAt} and {@code
+   * updatedAt} are set before the DTO is built and the event is published. Override with a plain
+   * {@code save} for bulk imports; generated values are then {@code null} or stale.
+   *
+   * @param entity the new or changed entity
+   * @return the persisted entity
+   */
+  @NonNull
+  protected E persist(final @NonNull E entity) {
+    Objects.requireNonNull(entity, "entity must not be null");
+    return getRepository().saveAndFlush(entity);
   }
 
   /** {@inheritDoc} */
