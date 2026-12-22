@@ -5,7 +5,6 @@ import com.openelements.spring.base.data.WithId;
 import com.openelements.spring.base.events.OnObjectCreate;
 import com.openelements.spring.base.events.OnObjectDelete;
 import com.openelements.spring.base.events.OnObjectUpdate;
-import jakarta.annotation.Nonnull;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -122,7 +121,7 @@ public abstract class AbstractMultitenantDbBackedDataService<
    * @return the persisted entity
    */
   @NonNull
-  protected E persist(final @Nonnull E entity) {
+  protected E persist(final @NonNull E entity) {
     Objects.requireNonNull(entity, "entity must not be null");
     return getRepository().saveAndFlush(entity);
   }
