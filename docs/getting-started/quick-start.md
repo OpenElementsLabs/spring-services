@@ -1,6 +1,6 @@
 # Quick start
 
-spring-services is a Spring Boot starter: adding the dependency is enough. This page walks through
+`spring-services` is a Spring Boot starter: adding the dependency is enough. This page walks through
 what the library expects from your application and what it adds to it.
 
 ## 1. Add the dependency
@@ -10,8 +10,8 @@ Add `spring-services-all`, or `spring-services-core` plus the modules you need, 
 
 ## 2. Keep your application class as it is
 
-You don't need `@Import`, `@EntityScan` or `@EnableJpaRepositories`. The library registers its own
-package to the ones Spring Boot scans, so your entities and repositories and the library's are found:
+You don't need `@Import`, `@EntityScan` or `@EnableJpaRepositories`. The library adds its own
+package to the ones Spring Boot scans, so both your entities and repositories and the library's are found:
 
 ```java
 @SpringBootApplication
@@ -24,22 +24,74 @@ public class MyApplication {
 ```
 
 !!! warning "Your own `@EntityScan` replaces the default"
+
     If your application declares `@EntityScan("com.example...")`, Spring Boot no longer scans the
     library's entities. Add the library's root package:
     `@EntityScan({"com.example...", "com.openelements.spring.base"})`.
 
 ## 3. Configure the database and identity provider
 
-The library stores its data through Spring Data JPA in the database schema `oe_spring_services`,
-sharing your application's `DataSource` and transaction manager. It ships **no runtime
-migrations**: the tables are created and changed by your own Flyway or Liquibase migrations.
-[Database](../core/database.md) explains how to set up the schema for a new application, and the
-[upgrade guides](../releases/index.md) contain the SQL for each release that changes it.
+### Create the tables
 
-Incoming requests are authenticated as an OAuth2 resource server. Point Spring Security at your
-identity provider:
+The library stores its data in your application's database, in its own schema `oe_spring_services`. Without
+its tables, the application doesn't start. How you create them depends on the environment:
+
+| Environment                                   | How the tables are created          |
+| --------------------------------------------- | ----------------------------------- |
+| Local development and tests                   | Hibernate creates them for you      |
+| Production, and any database you want to keep | Your Flyway or Liquibase migrations |
+
+**For development**, let Hibernate create the schema and the tables:
 
 === "application.properties"
+
+    ```properties
+    spring.jpa.hibernate.ddl-auto=update
+    spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=true
+    ```
+
+=== "application.yaml"
+
+    ```yaml
+    spring:
+      jpa:
+        hibernate:
+          ddl-auto: update
+        properties:
+          hibernate.hbm2ddl.create_namespaces: true
+    ```
+
+The second property is needed because Hibernate creates tables, but not schemas, by default. With
+`create-drop` instead of `update`, the tables are deleted again when the application stops, which suits
+tests.
+
+**For production**, copy the [SQL script](../core/database.md#sql-for-a-new-database) into your first
+migration, and let Hibernate only check the tables:
+
+=== "application.properties"
+
+    ```properties
+    spring.jpa.hibernate.ddl-auto=validate
+    ```
+
+=== "application.yaml"
+
+    ```yaml
+    spring:
+      jpa:
+        hibernate:
+          ddl-auto: validate
+    ```
+
+!!! warning "Don't use `update` or `create-drop` in production"
+
+    `create-drop` deletes your data. `update` doesn't remove or rename anything and can't move existing data,
+    so it can't replace the migrations in the [upgrade guides](../releases/index.md).
+
+### Connect the database and the identity provider
+
+=== "application.properties"
+
     ```properties
     spring.datasource.url=jdbc:postgresql://localhost:5432/myapp
     spring.datasource.username=myapp
@@ -49,10 +101,11 @@ identity provider:
     ```
 
 === "application.yaml"
+
     ```yaml
     spring:
         datasource:
-            url: jdbc:postgresql://localhost:5432/myapp 
+            url: jdbc:postgresql://localhost:5432/myapp
             username: myapp
             password: ${DB_PASSWORD}
         security:
@@ -63,13 +116,16 @@ identity provider:
     ```
 
 !!! warning "All endpoints require authentication by default"
+
     Once the library is active, every request needs a valid JWT, including requests to your own
     controllers. The exceptions are:
 
     - `/api/health/**` and the Swagger UI / OpenAPI paths, which are public.
     - `/api/external/**`, which accepts API keys instead of JWTs and allows read-only
-      requests (`GET`, `HEAD`, `OPTIONS`) only.
+        requests (`GET`, `HEAD`, `OPTIONS`) only.
 
+    Some optional modules add paths of their own; see
+    [Security](../core/security.md#chains-added-by-optional-modules).
 
 See [Security](../core/security.md) for the filter chains and how JWT roles are mapped.
 
@@ -100,11 +156,12 @@ Errors thrown from your controllers are rendered as RFC 9457 problem details aut
 
 ## 5. Turn on optional modules
 
-Modules that call external systems or change your security setup are off until you configure them.
+Most modules that call external systems or open new paths are off until you configure them.
 Each module page lists its properties; the [configuration overview](configuration.md) has them all
 in one place.
 
 !!! warning "Secrets"
+
     Tokens, keys and passwords (`master-key`, `api-token`, `hmac-key`, the SCIM token, storage
     credentials) must come from environment variables or a secret manager, never from committed
     configuration files.

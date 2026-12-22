@@ -34,24 +34,24 @@ Each module registers its configuration through
 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`.
 
 - Modules with a heavy third-party dependency are guarded by `@ConditionalOnClass`, so they activate
-  when present and never drag their dependency into an application that leaves them out.
+    when present and never drag their dependency into an application that leaves them out.
 - Modules that talk to an external system or change the security setup additionally require a
-  property (`enabled=true`, a token, or a type) before they register any bean.
+    property (`enabled=true`, a token, or a type) before they register any bean.
 - `spring-services-storage` cannot rely on the classpath: its three `ObjectStore` implementations
-  are always present together. `openelements.storage.type` makes the choice explicit, and an
-  application that declares its own `ObjectStore` bean overrides it.
+    are always present together. `openelements.storage.type` makes the choice explicit, and an
+    application that declares its own `ObjectStore` bean overrides it.
 
 ## Other directories
 
-| Path | Contents |
-| --- | --- |
-| `docs/` | This documentation site (published) |
-| `docs/releases/` | Upgrade guides, one per release (published) |
-| `docs/specs/` | Specifications, one folder per change, indexed in `docs/specs/INDEX.md` (not published) |
-| `docs/TODO.md` | Work deliberately deferred from a specification (not published) |
-| `docs/ideas/` | Early ideas (not published) |
-| `release.sh` | Release script, see [Release process](release-process.md) |
-| `zensical.toml` | Documentation site configuration, see [Documentation](documentation.md) |
+| Path             | Contents                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `docs/`          | This documentation site (published)                                                     |
+| `docs/releases/` | Upgrade guides, one per release (published)                                             |
+| `docs/specs/`    | Specifications, one folder per change, indexed in `docs/specs/INDEX.md` (not published) |
+| `docs/TODO.md`   | Work deliberately deferred from a specification (not published)                         |
+| `docs/ideas/`    | Early ideas (not published)                                                             |
+| `release.sh`     | Release script, see [Release process](release-process.md)                               |
+| `zensical.toml`  | Documentation site configuration, see [Documentation](documentation.md)                 |
 
 ## Development workflow
 

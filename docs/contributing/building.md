@@ -26,15 +26,15 @@ opening a pull request that touches public API or Javadoc.
 The `build.yml` workflow runs on every pull request to `main`:
 
 1. **POM check against the Maven Central rules.** The same PomChecker rules JReleaser applies during
-   a release, so a POM that Maven Central would reject fails the pull request instead of the
-   release:
+    a release, so a POM that Maven Central would reject fails the pull request instead of the
+    release:
 
     ```bash
     ./mvnw -B org.kordamp.maven:pomchecker-maven-plugin:check-maven-central \
         -Dchecker.release=false -Dchecker.fail.on.warning=true
     ```
 
-2. **Full build and tests** with `-Pfull-build` and Javadoc warnings as errors.
+1. **Full build and tests** with `-Pfull-build` and Javadoc warnings as errors.
 
 The `docs.yml` workflow builds this documentation site on every pull request as well; see
 [Documentation](documentation.md).

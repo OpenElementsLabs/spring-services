@@ -1,11 +1,16 @@
 # SCIM
 
-`spring-services-scim` turns your application into a SCIM 2.0 service provider (RFC 7643 / RFC 7644)
-for users. An identity provider can create, read, update, list and deactivate users in the
-library's user table before those people ever log in. Groups are not provisioned; the module
-answers group reads with an empty list so a users-only sync does not fail.
+`spring-services-scim` lets your identity provider manage the [users](../core/users.md) of your
+application. Without it, a user appears when they first log in and is never removed. With it, your
+identity provider creates users **in advance**, keeps them up to date, and **locks them out** when they
+leave.
 
-## Installation
+SCIM 2.0 is the standard protocol for this ([RFC 7644](https://www.rfc-editor.org/rfc/rfc7644)). The
+module adds the server side; the identity provider is the client.
+
+## Quick start
+
+### 1. Add the module and set a token
 
 ```xml
 <dependency>
@@ -14,99 +19,42 @@ answers group reads with an empty list so a users-only sync does not fail.
 </dependency>
 ```
 
-The version comes from the BOM, see [Installation](../getting-started/installation.md).
-`spring-services-all` already includes this module. It has no third-party dependency beyond
-`spring-services-core`.
+The version comes from the BOM; see [Installation](../getting-started/installation.md).
+`spring-services-all` already includes this module.
 
-## Activation
+Generate a long random token, for example with `openssl rand -hex 32`. Setting it turns the module on:
 
-The module is inert until `openelements.scim.token` is set. Without the property, no SCIM bean,
-controller or security filter chain is registered and `/scim/v2/**` is not served by this module.
+=== "application.properties"
 
-When the token is set, the module registers:
+    ```properties
+    openelements.scim.token=${SCIM_TOKEN}
+    ```
 
-- a dedicated security filter chain for `/scim/v2/**`, ordered ahead of the library's default JWT
-  chain, that accepts only the static SCIM token;
-- the discovery, `Users` and `Groups` endpoints described below;
-- a startup runner that inserts a reserved, inactive "SCIM service principal" user row (fixed id
-  `00000000-0000-0000-0000-0000000000cf`, `userName` `scim`) if it does not exist yet. Every write
-  made over SCIM is recorded in the [audit log](../core/audit-log.md) with this user as the actor.
+=== "application.yaml"
 
-The module relies on the user table and audit log from `spring-services-core`, so the library's
-schema must be in place (see [Data layer](../core/data-layer.md)).
+    ```yaml
+    openelements:
+      scim:
+        token: ${SCIM_TOKEN}
+    ```
 
-## Configuration
+The module uses the `users` table with the columns `deleted` and `deleted_at`. If your database is
+older than version 1.4, apply the [1.4 migration](../releases/upgrade-to-1.4.md) first.
 
-| Property | Default | Description |
-| --- | --- | --- |
-| `openelements.scim.token` | none | Static bearer token the identity provider sends on every SCIM request. Setting it activates the module. |
+### 2. Configure your identity provider
 
-The token is a shared secret. Provide it from an environment variable or a secret manager:
+Add a SCIM 2.0 provider or provisioning target with these values:
 
-```properties
-openelements.scim.token=${SCIM_TOKEN}
-```
+| Setting           | Value                                                |
+| ----------------- | ---------------------------------------------------- |
+| Base URL          | `https://<your-host>/scim/v2`                        |
+| Authentication    | Bearer token: the value of `openelements.scim.token` |
+| What to provision | Users only, no groups                                |
 
-To rotate it, change the property and the token configured in the identity provider. The server
-keeps no other state about the token.
+### 3. Check that it works
 
-## Connecting an identity provider
-
-Configure a SCIM 2.0 provisioning target in your identity provider with:
-
-| Setting | Value |
-| --- | --- |
-| Base URL | `https://<your-app-host>/scim/v2` |
-| Authentication | Bearer token / OAuth bearer token |
-| Token | The value of `openelements.scim.token` |
-| Content type | `application/scim+json` |
-| Provisioned objects | Users only |
-
-Make sure any reverse proxy in front of the application forwards the `Authorization` header.
-
-The module was built against the request dialect of Authentik's SCIM provider (it updates users
-with `PUT`, not `PATCH`). No other identity provider is documented as tested. Providers that
-require `PATCH` or group provisioning will not work with the current feature set.
-
-## Endpoints
-
-All endpoints live under `/scim/v2` and respond with `application/scim+json`. Request bodies for
-`POST` and `PUT` must be sent as `application/scim+json`.
-
-| Method and path | Result |
-| --- | --- |
-| `GET /scim/v2/ServiceProviderConfig` | Capabilities: `filter` supported (`maxResults` 200); `patch`, `bulk`, `sort`, `etag`, `changePassword` not supported; authentication scheme `oauthbearertoken`. |
-| `GET /scim/v2/ResourceTypes` | The `User` resource type. |
-| `GET /scim/v2/Schemas` | The core `User` schema with `userName`, `externalId`, `displayName`, `active`. |
-| `POST /scim/v2/Users` | Creates a user. `201 Created` with a `Location` header. |
-| `GET /scim/v2/Users/{id}` | Returns a user. `404` for unknown or soft-deleted users. |
-| `GET /scim/v2/Users` | Lists users, optionally filtered and paged. |
-| `PUT /scim/v2/Users/{id}` | Full replace of the user's mutable fields. |
-| `DELETE /scim/v2/Users/{id}` | Soft delete. `204 No Content`. |
-| `GET /scim/v2/Groups` | Always an empty `ListResponse`. |
-| `POST`, `PUT`, `PATCH`, `DELETE` on `/scim/v2/Groups/**` | `501 Not Implemented`. |
-
-`PATCH /scim/v2/Users/{id}` has no handler; `ServiceProviderConfig` advertises `patch` as
-unsupported.
-
-### Filtering and paging
-
-`GET /scim/v2/Users` supports exactly two filter expressions:
-
-```text
-userName eq "alice"
-externalId eq "a1b2c3"
-```
-
-Values are matched exactly. Any other filter returns `400` with `scimType` `invalidValue`.
-
-Paging uses `startIndex` (1-based, default `1`, values below 1 are treated as 1) and `count`
-(default `200`). Results are ordered by user id. The list never contains soft-deleted users, the
-library's System user or the SCIM service principal.
-
-```http
-GET /scim/v2/Users?filter=userName%20eq%20%22alice%22 HTTP/1.1
-Authorization: Bearer <token>
+```bash
+curl -H "Authorization: Bearer $SCIM_TOKEN" https://app.example.com/scim/v2/Users
 ```
 
 ```json
@@ -120,110 +68,156 @@ Authorization: Bearer <token>
       "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
       "id": "6f1c2e0a-2d4b-4c1e-9a43-3b7f0d1e5c21",
       "externalId": "a1b2c3",
-      "userName": "alice",
-      "name": { "formatted": "Alice Example" },
-      "displayName": "Alice Example",
-      "emails": [{ "value": "alice@example.com", "primary": true }],
+      "userName": "jane",
+      "name": { "formatted": "Jane Doe" },
+      "displayName": "Jane Doe",
+      "emails": [{ "value": "jane@example.com", "primary": true }],
       "active": true,
-      "meta": { "resourceType": "User", "location": "/scim/v2/Users/6f1c2e0a-2d4b-4c1e-9a43-3b7f0d1e5c21" }
+      "meta": {
+        "resourceType": "User",
+        "location": "/scim/v2/Users/6f1c2e0a-2d4b-4c1e-9a43-3b7f0d1e5c21"
+      }
     }
   ]
 }
 ```
 
-### Creating a user
+A `401` means the token doesn't match. Now start a sync in your identity provider and call the endpoint
+again to see its users.
 
-```http
-POST /scim/v2/Users HTTP/1.1
-Authorization: Bearer <token>
-Content-Type: application/scim+json
+## How it works
 
-{
-  "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
-  "externalId": "a1b2c3",
-  "userName": "alice",
-  "name": { "formatted": "Alice Example", "givenName": "Alice", "familyName": "Example" },
-  "emails": [{ "value": "alice@example.com", "primary": true, "type": "work" }],
-  "active": true
-}
+### From SCIM user to local user
+
+SCIM users are normal rows in the library's `users` table:
+
+| SCIM attribute                                        | Local field  | Notes                                            |
+| ----------------------------------------------------- | ------------ | ------------------------------------------------ |
+| `userName`                                            | `userName`   | Required                                         |
+| `externalId`                                          | `externalId` |                                                  |
+| `name.formatted`, else `displayName`, else `userName` | `name`       | `givenName` and `familyName` are ignored         |
+| `emails`                                              | `email`      | Only one: the primary address, or else the first |
+| `active`                                              | `active`     | `true` if missing                                |
+
+Other attributes are ignored.
+
+### First login
+
+A user created by SCIM has no `sub` yet. When they log in for the first time, the library finds their row
+by `externalId` or `userName` and links it, instead of creating a second one. For that to work, at least
+one of these must match between SCIM and the token:
+
+- the SCIM `externalId` and the token's `sub`, or
+- the SCIM `userName` and the token's `preferred_username`.
+
+See [Users](../core/users.md#first-login-finding-or-creating-the-row) for the full lookup.
+
+### Deactivating and deleting
+
+| The identity provider                                     | The library                                                                             |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Sets `active` to `false`                                  | Locks the user out. The user stays visible in SCIM.                                     |
+| Deletes the user                                          | Locks the user out and marks the row as deleted. The user is no longer visible in SCIM. |
+| Sends a `PUT` with `active: true` for a deleted user's id | Restores the user                                                                       |
+
+A row is never really removed, so comments, audit entries and your own data keep their author. What
+"locked out" covers is described in [Deactivating users](../core/users.md#deactivating-users).
+
+### Audit log
+
+Every change made through SCIM is recorded in the [audit log](../core/audit-log.md) with the type
+`ScimUser`. The acting user is a reserved, inactive user named "SCIM Provisioning"
+(`00000000-0000-0000-0000-0000000000cf`), which the module creates at startup.
+
+### Security
+
+`/scim/v2/**` has its own filter chain that accepts only the SCIM token. JWTs and API keys don't work
+there, and the SCIM token doesn't work anywhere else.
+
+## Configuration
+
+| Property                  | Default | Description                                                                        |
+| ------------------------- | ------- | ---------------------------------------------------------------------------------- |
+| `openelements.scim.token` | none    | The token your identity provider sends *(secret)*. Setting it turns the module on. |
+
+To change the token, update it here and in the identity provider at the same time.
+
+## API reference
+
+All requests need `Authorization: Bearer <token>`. `POST` and `PUT` bodies must be sent as
+`application/scim+json`.
+
+### Users
+
+| Request                      | Result                               |
+| ---------------------------- | ------------------------------------ |
+| `GET /scim/v2/Users`         | A list of users, optionally filtered |
+| `GET /scim/v2/Users/{id}`    | One user                             |
+| `POST /scim/v2/Users`        | Creates a user: `201`                |
+| `PUT /scim/v2/Users/{id}`    | Replaces a user's data: `200`        |
+| `DELETE /scim/v2/Users/{id}` | Marks a user as deleted: `204`       |
+
+The list supports `startIndex` (from `1`), `count` (default `200`) and exactly two filters:
+
+```text
+filter=userName eq "jane"
+filter=externalId eq "a1b2c3"
 ```
 
-`userName` is required. If a user with the same `externalId` or `userName` already exists, the
-request fails with `409 Conflict` and `scimType` `uniqueness`; existing rows are not adopted. The
-existence check includes soft-deleted users.
+### Other endpoints
 
-## Mapping onto the user model
+| Request                                              | Result                                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| `GET /scim/v2/ServiceProviderConfig`                 | What this server supports                                                   |
+| `GET /scim/v2/ResourceTypes`, `GET /scim/v2/Schemas` | Description of the `User` resource                                          |
+| `GET /scim/v2/Groups`                                | Always an empty list, so that a sync that also asks for groups doesn't fail |
+| Creating, changing or deleting groups                | `501`                                                                       |
 
-SCIM users are rows of the library's `UserEntity` (see [Users](../core/users.md)).
+### Errors
 
-| SCIM attribute | `UserEntity` field | Notes |
-| --- | --- | --- |
-| `id` | `id` | Server-assigned UUID. |
-| `externalId` | `externalId` | On `PUT`, only overwritten when the request carries a value. |
-| `userName` | `userName` | Required. |
-| `name.formatted`, else `displayName`, else `userName` | `name` | `givenName` and `familyName` are accepted but not stored. |
-| `emails` | `email` | Only one address is stored: the entry with `primary: true`, otherwise the first entry. `type` is not stored. |
-| `active` | `active` | Defaults to `true` when omitted. |
-
-On output, `name.formatted` and `displayName` both carry the stored `name`, and `emails` contains
-the stored address as the primary entry. Attributes the module does not model are ignored on input.
-
-SCIM never reads or writes `sub`. A provisioned user has no `sub` until the person logs in with a
-JWT for the first time; the login then correlates to the existing row by `externalId` or
-`userName` instead of creating a new one. Setting `active` to `false` blocks the user on every
-authentication path (see [Users](../core/users.md)).
-
-## Soft delete
-
-`DELETE /scim/v2/Users/{id}` does not remove the row. It sets `active = false`, `deleted = true`
-and `deletedAt` to the current time, so foreign keys from your data (audit entries, comments,
-ownership) stay valid. A soft-deleted user is absent from `GET` and list responses, and a second
-`DELETE` returns `404`.
-
-A `PUT` to a soft-deleted user's id still succeeds. With `active: true` it restores the user
-(`deleted = false`, `deletedAt` cleared); with `active: false` the user stays deleted.
-
-## Errors
-
-Errors raised by the SCIM endpoints use the RFC 7644 error envelope, not the library's
-[problem details](../core/problem-details.md) format. `status` is a string, as the RFC requires.
+Errors use the SCIM format, not [problem details](../core/problem-details.md):
 
 ```json
 {
   "schemas": ["urn:ietf:params:scim:api:messages:2.0:Error"],
   "status": "409",
   "scimType": "uniqueness",
-  "detail": "A user with userName 'alice' already exists"
+  "detail": "A user with userName 'jane' already exists"
 }
 ```
 
-| Status | `scimType` | Cause |
-| --- | --- | --- |
-| `400` | `invalidValue` | Missing or blank `userName`, unsupported filter. |
-| `401` | none | Missing or wrong token. Also sets `WWW-Authenticate: Bearer`. |
-| `404` | none | Unknown or soft-deleted user. |
-| `409` | `uniqueness` | `POST` with an existing `externalId` or `userName`. |
-| `501` | none | Group writes. |
+| Status | `scimType`     | Cause                                                                                      |
+| ------ | -------------- | ------------------------------------------------------------------------------------------ |
+| `400`  | `invalidValue` | `userName` is missing, or the filter isn't supported                                       |
+| `401`  |                | The token is missing or wrong                                                              |
+| `404`  |                | The user is unknown or deleted                                                             |
+| `409`  | `uniqueness`   | `POST` with a `userName` or `externalId` that already exists, even if that user is deleted |
+| `501`  |                | A change to groups                                                                         |
 
-Only these cases are rendered by the module. Errors produced by Spring MVC itself before a SCIM
-handler runs, such as an unsupported HTTP method, an unsupported content type or an unparseable
-body, go through the application's normal error handling.
-
-## Security
-
-- The SCIM chain authenticates only the static token, compared in constant time. A JWT or API key
-  is not accepted on `/scim/v2/**`, and the SCIM token is not accepted on any other path.
-- The chain is stateless and has CSRF protection disabled, as is usual for token-authenticated
-  APIs.
-- Any holder of the token can create, change and deactivate every user. Treat it like an
-  administrator credential and use a long random value.
+Other failures, such as invalid JSON or an unsupported method, are answered as problem details.
 
 ## Caveats
 
-- `PATCH` on users and all group writes are not supported.
-- `PUT` does not check uniqueness before saving. A `PUT` that changes `userName` or `externalId`
-  to a value another user already has is rejected by the database's unique constraint and does
-  not produce a SCIM `409`.
-- Listing without a filter loads all users from the database and pages in memory. `count` has no
-  upper bound.
-- `meta.location` is a relative path (`/scim/v2/Users/{id}`), not an absolute URL.
+**Groups and `PATCH` aren't supported**: Your identity provider must update users with `PUT`. The module was
+built for the way [Authentik](https://goauthentik.io/) works, which does. Before you choose another
+provider, check that it can work without `PATCH`.
+
+**The token can lock out everyone**: Whoever has it can create, change and deactivate every user. Treat it
+like an administrator password.
+
+**An empty token turns the module on but lets nobody in**: `openelements.scim.token=${SCIM_TOKEN:}` with no
+variable set activates the endpoints and rejects every request with `401`. To turn the module off, remove
+the property.
+
+**Existing users aren't taken over by `POST`**: Someone who logged in before you introduced SCIM already has a
+row, so creating them returns `409`. The identity provider has to look the user up with a filter and send a
+`PUT`, as Authentik does.
+
+**A `PUT` can fail without a `409`**: Changing `userName` or `externalId` to a value another user has is only
+caught by the database and ends as `500`.
+
+**Deleting isn't erasing**: The name and email address stay in the row. For data-protection requests, remove
+them yourself.
+
+**Large lists are paged in memory**: Listing without a filter loads all users from the database, whatever
+`count` is.

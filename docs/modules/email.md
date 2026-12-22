@@ -1,13 +1,12 @@
 # Email
 
-`spring-services-email` sends plain-text emails over SMTP. It provides an `EmailService` bean, a thin
-wrapper around Spring's `JavaMailSender`, with a configurable sender address and display name. SMTP
-connection settings use Spring Boot's standard `spring.mail.*` properties.
+`spring-services-email` sends plain-text emails over SMTP. It adds an `EmailService` on top of Spring
+Boot's mail support, with a fixed sender address for your whole application and a shortcut for
+mailing a [user](../core/users.md).
 
-## Installation
+## Quick start
 
-Add the module next to `spring-services-core`. The version is managed by the BOM (see
-[Installation](../getting-started/installation.md)):
+### 1. Add the module
 
 ```xml
 <dependency>
@@ -16,106 +15,129 @@ Add the module next to `spring-services-core`. The version is managed by the BOM
 </dependency>
 ```
 
-The module pulls in `spring-boot-starter-mail`. If you depend on `spring-services-all`, the email
-module is already included.
+The version comes from the BOM; see [Installation](../getting-started/installation.md).
+`spring-services-all` already includes this module.
 
-## Activation
+### 2. Configure the mail server and the sender
 
-The auto-configuration `EmailAutoConfiguration` activates as soon as the module is on the classpath.
-It is guarded by `@ConditionalOnClass(jakarta.mail.internet.MimeMessage.class)`, so it stays inert if
-the mail library has been excluded. There is no `enabled` flag.
+=== "application.properties"
 
-Whether mail can actually be sent depends on Spring Boot's mail auto-configuration:
+    ```properties
+    # The mail server: standard Spring Boot properties
+    spring.mail.host=smtp.example.com
+    spring.mail.port=587
+    spring.mail.username=${SMTP_USERNAME}
+    spring.mail.password=${SMTP_PASSWORD}
+    spring.mail.properties.mail.smtp.auth=true
+    spring.mail.properties.mail.smtp.starttls.enable=true
 
-| Configuration                 | Result                                                                                                                                                                                  |
-|-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `spring.mail.host` set        | Spring Boot creates a `JavaMailSender` and `EmailService` sends mail.                                                                                                                   |
-| `spring.mail.host` not set    | The application still starts. `EmailService` is registered, no `JavaMailSender` exists, a `WARN` is logged at startup, and every `sendEmail` call throws `EmailException`.           |
+    # The sender: properties of this module
+    open-elements.email.from=no-reply@example.com
+    open-elements.email.from-name=Example App
+    ```
 
-The sender address `open-elements.email.from` is not checked at startup. If it is missing, the
-application starts normally and every `sendEmail` call throws `EmailException`.
+=== "application.yaml"
 
-## Configuration
+    ```yaml
+    spring:
+        mail:
+        host: smtp.example.com
+        port: 587
+        username: ${SMTP_USERNAME}
+        password: ${SMTP_PASSWORD}
+        properties:
+            mail.smtp.auth: true
+            mail.smtp.starttls.enable: true
 
-Library properties:
+    open-elements:
+      email:
+        from: no-reply@example.com
+        from-name: Example App
+    ```
 
-| Property                       | Default | Description                                                                                      |
-|--------------------------------|---------|--------------------------------------------------------------------------------------------------|
-| `open-elements.email.from`     | none    | Sender address used as `From`. Required for sending.                                             |
-| `open-elements.email.from-name`| none    | Optional display name. When set, `From` becomes `Display Name <address>`; blank values are ignored. |
-
-SMTP settings are Spring Boot's own `spring.mail.*` properties, for example:
-
-```properties
-spring.mail.host=smtp.example.com
-spring.mail.port=587
-spring.mail.username=${SMTP_USERNAME}
-spring.mail.password=${SMTP_PASSWORD}
-spring.mail.properties.mail.smtp.auth=true
-spring.mail.properties.mail.smtp.starttls.enable=true
-
-open-elements.email.from=no-reply@example.com
-open-elements.email.from-name=Example App
-```
-
-SMTP credentials are secrets. Supply them through environment variables or your secret manager and
-never commit them. See [Configuration](../getting-started/configuration.md) for how properties are
-supplied in general.
-
-## Usage
-
-Inject `EmailService` and send to an address:
+### 3. Send an email
 
 ```java
-import com.openelements.spring.base.services.email.EmailService;
-import org.springframework.stereotype.Component;
-
-@Component
+@Service
 public class InvitationMailer {
 
-    private final EmailService emailService;
+    private final EmailService email;
 
-    public InvitationMailer(final EmailService emailService) {
-        this.emailService = emailService;
+    public InvitationMailer(EmailService email) {
+        this.email = email;
     }
 
-    public void sendInvitation(final String address, final String link) {
-        emailService.sendEmail(
-                address,
-                "You have been invited",
+    public void invite(String address, String link) {
+        email.sendEmail(address, "You have been invited",
                 "Hello,\n\nfollow this link to join: " + link + "\n");
+    }
+
+    public void exportReady(UserEntity user, String downloadUrl) {
+        email.sendEmail(user, "Your export is ready", "Download it here: " + downloadUrl); // (1)!
     }
 }
 ```
 
-To mail a user managed by the library, pass the `UserEntity`; the stored email address is used as
-recipient:
+1. Sends to the email address stored for the user.
 
-```java
-import com.openelements.spring.base.services.user.UserEntity;
+## How it works
 
-emailService.sendEmail(user, "Your export is ready", "Download it here: " + downloadUrl);
+`EmailService` builds a message from your arguments and the configured sender, hands it to Spring's
+`JavaMailSender` and waits until the mail server accepts or rejects it.
+
+The module never stops the application from starting. If something is missing, sending fails instead:
+
+| Missing                    | At startup          | When you send    |
+| -------------------------- | ------------------- | ---------------- |
+| `spring.mail.host`         | A warning is logged | `EmailException` |
+| `open-elements.email.from` | Nothing             | `EmailException` |
+
+This lets you leave mail unconfigured in development. In production, send a test email after each
+deployment that changes these settings.
+
+## Configuration
+
+| Property                        | Default                    | Description                                                                 |
+| ------------------------------- | -------------------------- | --------------------------------------------------------------------------- |
+| `open-elements.email.from`      | none, **required** to send | Sender address                                                              |
+| `open-elements.email.from-name` | none                       | Sender name. When set, recipients see `Example App <no-reply@example.com>`. |
+
+Everything about the mail server uses Spring Boot's own `spring.mail.*` properties; see the
+[Spring Boot reference](https://docs.spring.io/spring-boot/reference/io/email.html).
+
+## API reference
+
+### `EmailService`
+
+Package: `com.openelements.spring.base.services.email`
+
+| Method                                                    | Description                         |
+| --------------------------------------------------------- | ----------------------------------- |
+| `sendEmail(String to, String subject, String body)`       | Sends to an address.                |
+| `sendEmail(UserEntity user, String subject, String body)` | Sends to the user's stored address. |
+
+| Exception                    | When                                                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `EmailException` (unchecked) | Mail isn't configured, the sender is missing, or the mail server rejects the message. In the last case, `getCause()` returns Spring's `MailException`. |
+| `IllegalArgumentException`   | The user has no email address                                                                                                                          |
+| `NullPointerException`       | An argument is `null`                                                                                                                                  |
+
+## Caveats
+
+**Set timeouts for production**: Jakarta Mail waits **forever** by default if the mail server doesn't
+answer, and the calling thread waits with it. Set limits in milliseconds:
+
+```properties
+spring.mail.properties.mail.smtp.connectiontimeout=5000
+spring.mail.properties.mail.smtp.timeout=5000
+spring.mail.properties.mail.smtp.writetimeout=5000
 ```
 
-## Errors and caveats
+**Plain text only**: No HTML, attachments, CC, BCC or templates. For those, inject Spring's
+`JavaMailSender` directly; it uses the same `spring.mail.*` settings.
 
-`sendEmail` throws:
+**Sending blocks and isn't retried**: The call takes as long as the mail server does, and a failed email
+isn't sent again. Send from a background thread if response time matters.
 
-| Exception                  | When                                                                                         |
-|----------------------------|----------------------------------------------------------------------------------------------|
-| `NullPointerException`     | Any argument is `null`.                                                                      |
-| `IllegalArgumentException` | `sendEmail(UserEntity, …)` with a user whose email is `null` or blank. Nothing is sent.      |
-| `EmailException`           | No `JavaMailSender` exists (`spring.mail.host` not set).                                     |
-| `EmailException`           | `open-elements.email.from` is missing or blank.                                              |
-| `EmailException`           | SMTP delivery fails; the Spring `MailException` is set as the cause.                         |
-
-`EmailException` is an unchecked exception.
-
-Further points to keep in mind:
-
-- Plain text only: no HTML, attachments, CC/BCC or templating.
-- The call is synchronous and blocks until the SMTP server accepts or rejects the message.
-- There are no retries. A failed message is not queued or resent.
-- The library sets no SMTP timeouts. Jakarta Mail waits indefinitely by default, so configure
-  `spring.mail.properties.mail.smtp.connectiontimeout`, `…timeout` and `…writetimeout` (in
-  milliseconds) for production.
+**Users may have no address**: `email` is optional for [users](../core/users.md). Check
+`user.getEmail()` before sending, or handle `IllegalArgumentException`.

@@ -5,8 +5,6 @@ classpath. Your regular API accepts OAuth2 access tokens (JWTs) from your identi
 endpoints under `/api/external/**` accept read-only [API keys](api-keys.md). `AuthService` tells your
 code who is calling and with which roles.
 
-
-
 ## Quick start
 
 ### 1. Point the library at your identity provider
@@ -15,14 +13,17 @@ The library validates JWTs with Spring Security's OAuth2 resource server, but it
 identity provider. Tell Spring Boot where to find it, with the standard Spring Boot properties:
 
 === "application.properties"
+
     ```properties
     # Recommended: discovers the signing keys and checks the "iss" claim
     spring.security.oauth2.resourceserver.jwt.issuer-uri=https://idp.example.com/application/o/my-app/
-     
+
     # Recommended (when the token contains an "aud" claim): also check that the token was issued for this API
-    #spring.security.oauth2.resourceserver.jwt.audiences=my-app
+    spring.security.oauth2.resourceserver.jwt.audiences=my-app
     ```
+
 === "application.yaml"
+
     ```yaml
     spring:
       security:
@@ -32,7 +33,7 @@ identity provider. Tell Spring Boot where to find it, with the standard Spring B
               # Recommended: discovers the signing keys and checks the "iss" claim
               issuer-uri: https://idp.example.com/application/o/my-app/
               # Recommended (when the token contains an "aud" claim): also check that the token was issued for this API
-              # audiences: my-app
+              audiences: my-app
     ```
 
 Instead of `issuer-uri` you can set `jwk-set-uri` to the identity provider's key endpoint, or declare
@@ -106,7 +107,6 @@ public class NoteService {
 If you need the caller's database row, for example for a foreign key or to respect deactivation, use
 `UserService` instead; see [Users](users.md).
 
-
 ## How it works
 
 ### Two separate filter chains
@@ -115,10 +115,10 @@ The library registers two Spring Security filter chains. Each accepts **exactly 
 authenticating, so an API key can never reach a JWT endpoint and a JWT is never accepted on an
 external endpoint:
 
-| Order | Chain | Paths | Accepts | Allowed methods |
-| --- | --- | --- | --- | --- |
-| 1 | External API chain | `/api/external/**` | `X-API-Key` header only | `GET`, `HEAD`, `OPTIONS` |
-| 2 | Default chain | Everything else | `Authorization: Bearer <jwt>` only | All |
+| Order | Chain              | Paths              | Accepts                            | Allowed methods          |
+| ----- | ------------------ | ------------------ | ---------------------------------- | ------------------------ |
+| 1     | External API chain | `/api/external/**` | `X-API-Key` header only            | `GET`, `HEAD`, `OPTIONS` |
+| 2     | Default chain      | Everything else    | `Authorization: Bearer <jwt>` only | All                      |
 
 On the external chain an `Authorization` header is ignored; on the default chain an `X-API-Key`
 header is ignored. API keys are covered on their own page: [API keys](api-keys.md). The rest of this
@@ -128,11 +128,11 @@ page is about the default chain.
 
 On the default chain, these paths can be called without a token:
 
-| Path | Why |
-| --- | --- |
-| `/api/health/**` | Liveness and readiness probes |
-| `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**` | OpenAPI UI and specification |
-| Error dispatches | So that an error raised by the servlet container keeps its status (a `429`, say) instead of turning into a `401`. Only while [problem details](problem-details.md) are enabled. |
+| Path                                                                    | Why                                                                                                                                                                             |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/health/**`                                                        | Liveness and readiness probes                                                                                                                                                   |
+| `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**` | OpenAPI UI and specification                                                                                                                                                    |
+| Error dispatches                                                        | So that an error raised by the servlet container keeps its status (a `429`, say) instead of turning into a `401`. Only while [problem details](problem-details.md) are enabled. |
 
 **Every other path needs a valid JWT**, including static files and Actuator endpoints. See
 [Caveats](#caveats) for how to open more paths.
@@ -142,36 +142,35 @@ On the default chain, these paths can be called without a token:
 Some optional modules register their own chain with `@Order(0)`, so it runs before the core chains
 for the paths it matches. Each one exists only while its feature is enabled:
 
-| Module | Paths | Accepts |
-| --- | --- | --- |
-| [SCIM](../modules/scim.md) | `/scim/v2/**` | SCIM bearer token |
-| [MCP](../modules/mcp.md) | `/mcp`, `/mcp/**` | API key |
-| [ALTCHA](../modules/altcha.md) | Challenge path, default `/api/altcha/challenge` | Anonymous `GET` |
-| [Slack](../modules/slack.md): incoming messages | Events path, default `/slack/events` | Anonymous `POST`, verified by Slack signature |
-| [Slack](../modules/slack.md): editing users' messages | Default `/slack/oauth/authorize` and `/slack/oauth/callback` | Anonymous `GET` |
-
+| Module                                                | Paths                                                        | Accepts                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| [SCIM](../modules/scim.md)                            | `/scim/v2/**`                                                | SCIM bearer token                             |
+| [MCP](../modules/mcp.md)                              | `/mcp`, `/mcp/**`                                            | API key                                       |
+| [ALTCHA](../modules/altcha.md)                        | Challenge path, default `/api/altcha/challenge`              | Anonymous `GET`                               |
+| [Slack](../modules/slack.md): incoming messages       | Events path, default `/slack/events`                         | Anonymous `POST`, verified by Slack signature |
+| [Slack](../modules/slack.md): editing users' messages | Default `/slack/oauth/authorize` and `/slack/oauth/callback` | Anonymous `GET`                               |
 
 ### From token to roles
 
 When a JWT is accepted, its claims become Spring Security authorities:
 
-| Claim | Becomes | Example |
-| --- | --- | --- |
-| `roles` | `ROLE_<value>` for each entry, used exactly as written: no case change, no filtering | `"roles": ["APP-ADMIN"]` → `ROLE_APP-ADMIN` |
-| `scope` / `scp` | `SCOPE_<value>` for each entry (Spring Security's default) | `"scope": "read"` → `SCOPE_read` |
+| Claim           | Becomes                                                                              | Example                                     |
+| --------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `roles`         | `ROLE_<value>` for each entry, used exactly as written: no case change, no filtering | `"roles": ["APP-ADMIN"]` → `ROLE_APP-ADMIN` |
+| `scope` / `scp` | `SCOPE_<value>` for each entry (Spring Security's default)                           | `"scope": "read"` → `SCOPE_read`            |
 
 That is why `hasRole('APP-ADMIN')` and the `@Requires*` annotations work without any further
 configuration.
 
 ### Error responses
 
-| Situation | Status | `WWW-Authenticate` header |
-| --- | --- | --- |
-| Default chain: no token, or an invalid or expired token | `401` | `Bearer` |
-| External chain: no API key, or an unknown one | `401` | `ApiKey realm="external"` |
-| External chain: valid key, but a write method | `403` | none |
-| `@PreAuthorize` or a `@Requires*` annotation denies the call | `403` | none |
-| Deactivated user (see [Users](users.md#deactivating-users)) | `403` | none |
+| Situation                                                    | Status | `WWW-Authenticate` header |
+| ------------------------------------------------------------ | ------ | ------------------------- |
+| Default chain: no token, or an invalid or expired token      | `401`  | `Bearer`                  |
+| External chain: no API key, or an unknown one                | `401`  | `ApiKey realm="external"` |
+| External chain: valid key, but a write method                | `403`  | none                      |
+| `@PreAuthorize` or a `@Requires*` annotation denies the call | `403`  | none                      |
+| Deactivated user (see [Users](users.md#deactivating-users))  | `403`  | none                      |
 
 By default these responses are `application/problem+json` [problem details](problem-details.md). With
 `openelements.problem-details.enabled=false`, a `401` has the body
@@ -182,12 +181,12 @@ Both chains are stateless: no HTTP session, no CSRF protection. `@EnableMethodSe
 
 ## Configuration
 
-| Property | Default | Description |
-| --- | --- | --- |
-| `spring.security.oauth2.resourceserver.jwt.issuer-uri` | none | Your identity provider's issuer. Signing keys are discovered from it, and the token's `iss` claim is checked against it. |
-| `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` | none | Alternative to `issuer-uri`: the URL of the signing keys. |
-| `spring.security.oauth2.resourceserver.jwt.audiences` | none | Accepted values for the token's `aud` claim. Recommended. |
-| `openelements.problem-details.enabled` | `true` | Answers `401` and `403` with problem details. `false` restores the older JSON `401` and empty `403`. |
+| Property                                                | Default | Description                                                                                                              |
+| ------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `spring.security.oauth2.resourceserver.jwt.issuer-uri`  | none    | Your identity provider's issuer. Signing keys are discovered from it, and the token's `iss` claim is checked against it. |
+| `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` | none    | Alternative to `issuer-uri`: the URL of the signing keys.                                                                |
+| `spring.security.oauth2.resourceserver.jwt.audiences`   | none    | Accepted values for the token's `aud` claim. Recommended.                                                                |
+| `openelements.problem-details.enabled`                  | `true`  | Answers `401` and `403` with problem details. `false` restores the older JSON `401` and empty `403`.                     |
 
 The `spring.security.*` properties are standard Spring Boot properties. See the
 [Spring Boot reference](https://docs.spring.io/spring-boot/reference/web/spring-security.html#web.security.oauth2.server)
@@ -202,15 +201,15 @@ security context. Methods that expect a certain kind of caller throw `IllegalSta
 caller is missing. That signals a bug in your code, not a failed login: failed logins are already
 rejected by the filter chain.
 
-| Method | Returns | Behavior |
-| --- | --- | --- |
-| `getUserInformation()` | `Optional<UserInformation>` | The JWT's user claims (see below). Empty for other callers, such as API keys or anonymous callers on open paths. Throws if there is no authentication at all, or if the JWT has no `sub`. |
-| `getRoles()` | `Set<String>` | Role names **without** the `ROLE_` prefix, so you can compare them with the `Roles` constants. Excludes `SCOPE_*` authorities. Immutable. Never throws; empty when there is no authentication. |
-| `findAuthentication()` | `Optional<Authentication>` | The current authentication, or empty. Never throws. |
-| `getAuthentication()` | `Authentication` | The current authentication. Throws if there is none. |
-| `getPrincipalObject()` | `Object` | The raw principal: a `Jwt` for token requests, an `ApiKeyEntity` for API-key requests, the string `"anonymousUser"` for anonymous callers on open paths. Throws if there is none. |
-| `getPrincipalJwt()` | `Jwt` | The token itself, for reading claims the library doesn't map. Throws if the request wasn't authenticated with a JWT. |
-| `getPrincipal()` | `AuthenticatedPrincipal` | The principal with a `getName()`: the `sub` claim for a JWT, the string itself for a string principal. Throws for anything else, including API keys. |
+| Method                 | Returns                     | Behavior                                                                                                                                                                                       |
+| ---------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getUserInformation()` | `Optional<UserInformation>` | The JWT's user claims (see below). Empty for other callers, such as API keys or anonymous callers on open paths. Throws if there is no authentication at all, or if the JWT has no `sub`.      |
+| `getRoles()`           | `Set<String>`               | Role names **without** the `ROLE_` prefix, so you can compare them with the `Roles` constants. Excludes `SCOPE_*` authorities. Immutable. Never throws; empty when there is no authentication. |
+| `findAuthentication()` | `Optional<Authentication>`  | The current authentication, or empty. Never throws.                                                                                                                                            |
+| `getAuthentication()`  | `Authentication`            | The current authentication. Throws if there is none.                                                                                                                                           |
+| `getPrincipalObject()` | `Object`                    | The raw principal: a `Jwt` for token requests, an `ApiKeyEntity` for API-key requests, the string `"anonymousUser"` for anonymous callers on open paths. Throws if there is none.              |
+| `getPrincipalJwt()`    | `Jwt`                       | The token itself, for reading claims the library doesn't map. Throws if the request wasn't authenticated with a JWT.                                                                           |
+| `getPrincipal()`       | `AuthenticatedPrincipal`    | The principal with a `getName()`: the `sub` claim for a JWT, the string itself for a string principal. Throws for anything else, including API keys.                                           |
 
 There is no `isAuthenticated()` method. To check whether the caller signed in with a JWT, check the
 principal's type:
@@ -229,32 +228,32 @@ authentication too.
 
 The record returned by `getUserInformation()`:
 
-| Component | From claim | Notes |
-| --- | --- | --- |
-| `id` | `sub` | Never empty |
-| `name` | `name` | May be `null` |
-| `email` | `email` | May be `null` |
-| `avatarUrl` | `picture` | `null` if the claim is missing or blank |
-| `userName` | `preferred_username`, else `email`, else `sub` | Never empty |
-| `externalId` | `sub` | Same value as `id` |
+| Component    | From claim                                     | Notes                                   |
+| ------------ | ---------------------------------------------- | --------------------------------------- |
+| `id`         | `sub`                                          | Never empty                             |
+| `name`       | `name`                                         | May be `null`                           |
+| `email`      | `email`                                        | May be `null`                           |
+| `avatarUrl`  | `picture`                                      | `null` if the claim is missing or blank |
+| `userName`   | `preferred_username`, else `email`, else `sub` | Never empty                             |
+| `externalId` | `sub`                                          | Same value as `id`                      |
 
 ### `Roles`
 
 `com.openelements.spring.base.security.roles.Roles` holds the predefined role names, all **without**
 the `ROLE_` prefix:
 
-| Constant | Value | Comes from |
-| --- | --- | --- |
-| `ROLE_APP_ADMIN` | `APP-ADMIN` | Identity provider (`roles` claim) |
-| `ROLE_APP_USER` | `APP-USER` | Identity provider |
-| `ROLE_IT_ADMIN` | `IT-ADMIN` | Identity provider |
-| `ROLE_EMPLOYEE` | `EMPLOYEE` | Identity provider |
-| `ROLE_EXTERNAL` | `EXTERNAL` | Identity provider |
-| `ROLE_BACKOFFICE` | `BACKOFFICE` | Identity provider |
-| `ROLE_MANAGEMENT` | `MANAGEMENT` | Identity provider |
-| `ROLE_API_KEY` | `API_KEY` | The API-key filter, for every API-key request |
-| `ROLE_ANONYMOUS` | `ANONYMOUS` | Spring Security, for anonymous callers on open paths |
-| `AUTHORITY_PREFIX` | `ROLE_` | The prefix Spring Security adds to role names |
+| Constant           | Value        | Comes from                                           |
+| ------------------ | ------------ | ---------------------------------------------------- |
+| `ROLE_APP_ADMIN`   | `APP-ADMIN`  | Identity provider (`roles` claim)                    |
+| `ROLE_APP_USER`    | `APP-USER`   | Identity provider                                    |
+| `ROLE_IT_ADMIN`    | `IT-ADMIN`   | Identity provider                                    |
+| `ROLE_EMPLOYEE`    | `EMPLOYEE`   | Identity provider                                    |
+| `ROLE_EXTERNAL`    | `EXTERNAL`   | Identity provider                                    |
+| `ROLE_BACKOFFICE`  | `BACKOFFICE` | Identity provider                                    |
+| `ROLE_MANAGEMENT`  | `MANAGEMENT` | Identity provider                                    |
+| `ROLE_API_KEY`     | `API_KEY`    | The API-key filter, for every API-key request        |
+| `ROLE_ANONYMOUS`   | `ANONYMOUS`  | Spring Security, for anonymous callers on open paths |
+| `AUTHORITY_PREFIX` | `ROLE_`      | The prefix Spring Security adds to role names        |
 
 You aren't limited to these roles: any value in the `roles` claim works with `hasRole(...)`.
 
@@ -263,16 +262,15 @@ You aren't limited to these roles: any value in the `roles` claim works with `ha
 One shortcut annotation per business role, in the same package. Use them on methods or on whole
 classes:
 
-| Annotation | Same as |
-| --- | --- |
-| `@RequiresAppAdmin` | `@PreAuthorize("hasRole('APP-ADMIN')")` |
-| `@RequiresAppUser` | `@PreAuthorize("hasRole('APP-USER')")` |
-| `@RequiresItAdmin` | `@PreAuthorize("hasRole('IT-ADMIN')")` |
-| `@RequiresEmployee` | `@PreAuthorize("hasRole('EMPLOYEE')")` |
-| `@RequiresExternal` | `@PreAuthorize("hasRole('EXTERNAL')")` |
+| Annotation            | Same as                                  |
+| --------------------- | ---------------------------------------- |
+| `@RequiresAppAdmin`   | `@PreAuthorize("hasRole('APP-ADMIN')")`  |
+| `@RequiresAppUser`    | `@PreAuthorize("hasRole('APP-USER')")`   |
+| `@RequiresItAdmin`    | `@PreAuthorize("hasRole('IT-ADMIN')")`   |
+| `@RequiresEmployee`   | `@PreAuthorize("hasRole('EMPLOYEE')")`   |
+| `@RequiresExternal`   | `@PreAuthorize("hasRole('EXTERNAL')")`   |
 | `@RequiresBackoffice` | `@PreAuthorize("hasRole('BACKOFFICE')")` |
 | `@RequiresManagement` | `@PreAuthorize("hasRole('MANAGEMENT')")` |
-
 
 ## Caveats
 
@@ -291,14 +289,14 @@ SecurityFilterChain publicContentChain(HttpSecurity http) throws Exception {
     return http.build();
 }
 ```
- 
+
 **The core chains can't be replaced one by one**: Both chains are always registered; declaring a bean with the same purpose doesn't make them back off. To treat some paths differently, add an earlier chain as shown above.
 
-**The audience isn't checked unless you configure it** :With only `issuer-uri`, any valid token from your identity provider is accepted, including  tokens issued for a different application. Set
+**The audience isn't checked unless you configure it** :With only `issuer-uri`, any valid token from your identity provider is accepted, including tokens issued for a different application. Set
 `spring.security.oauth2.resourceserver.jwt.audiences` so that only tokens meant for this API
 get through.
 
-**Browser apps on another origin need CORS.**: The library's chains don't configure CORS. A browser sends a preflight `OPTIONS` request  without a token, and the default chain rejects it with `401`. If a front end on another origin
+**Browser apps on another origin need CORS.**: The library's chains don't configure CORS. A browser sends a preflight `OPTIONS` request without a token, and the default chain rejects it with `401`. If a front end on another origin
 calls your API, declare a `CorsConfigurationSource` bean and check the preflight with your front
 end.
 
@@ -308,5 +306,3 @@ check the type of `getPrincipalObject()`.
 
 **No sessions, no CSRF** : The chains are made for API clients that send a token with every request. Don't serve
 cookie-based browser logins or HTML forms through them.
- 
-

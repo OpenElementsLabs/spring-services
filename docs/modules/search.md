@@ -1,15 +1,17 @@
-# Search (Meilisearch)
+# Search
 
-`spring-services-search` connects your application to a [Meilisearch](https://www.meilisearch.com/)
-instance that runs next to it. At startup it can exchange the master key for a scoped key, apply
-per-index settings and run a full reindex. At runtime it gives you `MeilisearchClient` for writes and
-queries, and `Highlighter` to render highlighted results safely. The library never sees your domain
-types: your application supplies already-mapped documents and the index definitions.
+`spring-services-search` adds full-text search with [Meilisearch](https://www.meilisearch.com/), a
+search engine you run next to your application. The module sets up your indexes and fills them at
+startup, gives you a client for updates and queries, and makes highlighted results safe to show in a
+browser.
 
-## Installation
+You decide what is searchable: you turn your objects into documents, and the module sends them.
 
-Add the module next to `spring-services-core`. The version is managed by the BOM (see
-[Installation](../getting-started/installation.md)):
+## Quick start
+
+This example makes books searchable.
+
+### 1. Add the module and connect it
 
 ```xml
 <dependency>
@@ -18,117 +20,53 @@ Add the module next to `spring-services-core`. The version is managed by the BOM
 </dependency>
 ```
 
-The module adds no third-party dependency. It talks to Meilisearch over Spring's `RestClient`, which
-`spring-services-core` already provides. If you depend on `spring-services-all`, the search module is
-already included.
+The version comes from the BOM; see [Installation](../getting-started/installation.md).
+`spring-services-all` already includes this module.
 
-## Activation
+=== "application.properties"
 
-The auto-configuration `SearchAutoConfiguration` is registered when the module is on the classpath and
-imports `SearchConfig`. `SearchConfig` is guarded by
-`@ConditionalOnProperty(prefix = "openelements.meilisearch", name = "enabled", havingValue = "true")`:
+    ```properties
+    openelements.meilisearch.enabled=true
+    openelements.meilisearch.host=http://localhost:7700
+    openelements.meilisearch.master-key=${MEILI_MASTER_KEY}
+    openelements.meilisearch.index-prefix=myapp_
+    ```
 
-- **Not enabled (default):** no search bean exists, and no connection settings are needed. Code that
-  injects `MeilisearchClient` will fail to start, so guard such beans with the same condition or use
-  `ObjectProvider`.
-- **Enabled:** `openelements.meilisearch.host` is required. A missing or blank host fails startup with a
-  validation error; there is no `localhost` fallback.
+=== "application.yaml"
 
-Once enabled, a Meilisearch instance that is unreachable at startup does not stop the application.
-Each startup step checks `GET /health`, logs a `WARN` and skips its work (see
-[Startup sequence](#startup-sequence)).
+    ```yaml
+    openelements:
+      meilisearch:
+         enabled: true 
+         host: http://localhost:7700
+         master-key: ${MEILI_MASTER_KEY}
+         index-prefix: myapp_
+    ```
 
-## Configuration
+### 2. Describe the index
 
-| Property                                  | Default      | Description                                                                                        |
-|-------------------------------------------|--------------|----------------------------------------------------------------------------------------------------|
-| `openelements.meilisearch.enabled`        | `false`      | Turns the feature on.                                                                              |
-| `openelements.meilisearch.host`           | none         | Base URL of the Meilisearch instance. Required when enabled.                                       |
-| `openelements.meilisearch.master-key`     | none         | Master key, sent as `Authorization: Bearer …`. May be omitted for an instance without authentication. |
-| `openelements.meilisearch.index-prefix`   | `""`         | Prefix for index names, applied by `MeilisearchProperties.resolveIndex(suffix)`.                   |
-| `openelements.meilisearch.request-timeout`| `5s`         | Bound, but currently not applied to the HTTP client (see [Caveats](#errors-and-caveats)).          |
-
-```properties
-openelements.meilisearch.enabled=true
-openelements.meilisearch.host=http://meilisearch:7700
-openelements.meilisearch.master-key=${MEILI_MASTER_KEY}
-openelements.meilisearch.index-prefix=myapp_
-```
-
-The master key is a secret. Supply it through an environment variable or your secret manager and
-never commit it. See [Configuration](../getting-started/configuration.md) for how properties are
-supplied in general.
-
-The prefix is not applied automatically. Every index UID you pass to the library (in `IndexSettings`,
-`SearchIndexBootstrapStep` or `MeilisearchClient` calls) must already be the full name; build it with
-`MeilisearchProperties.resolveIndex("books")`, which returns `myapp_books` for the example above.
-
-## Startup sequence
-
-Three `ApplicationRunner`s run in order after the context has started:
-
-1. **Scoped key** (`@Order(10)`): if a `ScopedKeySpec` bean exists, the library calls `POST /keys` with
-   the master key and switches the client to the new key for every later request. Without a
-   `ScopedKeySpec` the master key stays in use. If the exchange fails, a `WARN` is logged and the
-   master key stays in use.
-2. **Index settings** (`@Order(20)`): for every `IndexSettings` bean, the index is created if it does
-   not exist and its searchable, filterable and sortable attributes are written. Errors are logged at
-   `ERROR`; the application keeps running.
-3. **Reindex** (`@Order(30)`): for every `SearchIndexBootstrapStep` bean, the documents are streamed
-   into Meilisearch in batches of 500. Each batch waits up to 10 seconds for its Meilisearch task. A
-   failed or timed-out batch is logged at `WARN` and the next batch continues. A step that throws is
-   logged at `ERROR` and the remaining steps still run. A summary line reports how many steps succeeded
-   and failed.
-
-The reindex upserts documents; it does not delete documents that no longer exist in your database.
-
-## Usage
-
-### Define indexes and the reindex
-
-Register one `IndexSettings` and one `SearchIndexBootstrapStep` bean per index, and optionally one
-`ScopedKeySpec`:
+Register one `IndexSettings` bean per index, and one `SearchIndexBootstrapStep` that delivers its
+documents at startup:
 
 ```java
-import com.openelements.spring.base.services.search.IndexSettings;
-import com.openelements.spring.base.services.search.MeilisearchProperties;
-import com.openelements.spring.base.services.search.ScopedKeySpec;
-import com.openelements.spring.base.services.search.SearchIndexBootstrapStep;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Stream;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
-
 @Configuration
-@ConditionalOnProperty(prefix = "openelements.meilisearch", name = "enabled", havingValue = "true")
+@ConditionalOnProperty("openelements.meilisearch.enabled") // (1)!
 public class BookSearchConfig {
 
     @Bean
-    IndexSettings bookIndexSettings(final MeilisearchProperties properties) {
+    IndexSettings bookIndex(MeilisearchProperties properties) {
         return new IndexSettings(
-                properties.resolveIndex("books"),
+                properties.resolveIndex("books"), // (2)!
                 "id",
-                List.of("title", "author", "summary"),
-                List.of("language"),
-                List.of("publishedYear"));
+                List.of("title", "author"),  // searchable
+                List.of("author"),           // usable in filters
+                List.of("title"));           // usable for sorting
     }
 
     @Bean
-    ScopedKeySpec searchKey(final MeilisearchProperties properties) {
-        return new ScopedKeySpec(
-                List.of(properties.resolveIndex("*")),
-                List.of("search", "documents.add", "documents.delete",
-                        "indexes.create", "settings.update", "tasks.get"));
-    }
-
-    @Bean
-    @Order(1)
-    SearchIndexBootstrapStep bookBootstrapStep(
-            final MeilisearchProperties properties, final BookRepository repository) {
+    SearchIndexBootstrapStep bookDocuments(MeilisearchProperties properties, BookDataService books) {
         return new SearchIndexBootstrapStep() {
+
             @Override
             public String indexUid() {
                 return properties.resolveIndex("books");
@@ -136,51 +74,153 @@ public class BookSearchConfig {
 
             @Override
             public Stream<Map<String, Object>> documents() {
-                return repository.findAll().stream().map(book -> Map.<String, Object>of(
-                        "id", book.getId().toString(),
-                        "title", book.getTitle(),
-                        "author", book.getAuthor(),
-                        "summary", book.getSummary(),
-                        "language", book.getLanguage(),
-                        "publishedYear", book.getPublishedYear()));
+                return books.getAll().stream().map(BookSearchConfig::toDocument);
             }
         };
+    }
+
+    static Map<String, Object> toDocument(BookDto book) {
+        return Map.of("id", book.id().toString(), "title", book.title(), "author", book.author());
     }
 }
 ```
 
-`BookRepository` and the `Book` getters stand for your own types. Steps run in Spring `@Order` order;
-the interface has no ordering method. The library closes the returned stream. `documents()` runs
-outside any transaction, so a stream that depends on an open JPA transaction will not work; load the
-data inside the method instead, page by page for large tables.
+1. While search is turned off, none of the module's beans exist. Put the same condition on your own
+    beans that inject them, or the application won't start.
+1. Adds the prefix: `myapp_books`. The module **never** adds it for you, so use `resolveIndex`
+    wherever you pass an index name.
 
-!!! warning "The scoped key is used for everything after the exchange"
-    Once the scoped key is in place, the library uses it for all calls, including the index-settings
-    step, the reindex and your own `MeilisearchClient` calls. Grant every action those need, as in the
-    example above. A key that only allows `search` makes the settings and reindex steps fail. A new key
-    without expiry is created on every startup and the library never deletes old ones.
+### 3. Keep the index up to date
 
-### Run the reindex asynchronously
-
-The reindex runs through a Spring `@Async("searchIndexExecutor")` method. Without `@EnableAsync` it
-runs synchronously on the startup thread, so `ApplicationReadyEvent` is only published once the reindex
-is done. To run it in the background, enable async processing and provide an executor with exactly
-that bean name. With `@EnableAsync` active, Spring needs this bean to resolve the qualifier:
+The index is filled at startup. After that, send changes yourself, for example from the
+[lifecycle events](../core/data-layer.md#lifecycle-events) of your data service:
 
 ```java
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+@Component
+@ConditionalOnProperty("openelements.meilisearch.enabled")
+public class BookIndexer {
 
+    private final MeilisearchClient client;
+    private final String index;
+
+    public BookIndexer(MeilisearchClient client, MeilisearchProperties properties) {
+        this.client = client;
+        this.index = properties.resolveIndex("books");
+    }
+
+    @TransactionalEventListener
+    public void onCreate(OnObjectCreate<BookDto> event) {
+        client.addDocuments(index, List.of(BookSearchConfig.toDocument(event.getData())));
+    }
+
+    @TransactionalEventListener
+    public void onUpdate(OnObjectUpdate<BookDto> event) {
+        client.addDocuments(index, List.of(BookSearchConfig.toDocument(event.getData()))); // (1)!
+    }
+
+    @TransactionalEventListener
+    public void onDelete(OnObjectDelete<BookDto> event) {
+        client.deleteDocument(index, event.entityId().toString());
+    }
+}
+```
+
+1. `addDocuments` replaces a document that has the same id.
+
+`@TransactionalEventListener` waits for the commit, so the index never contains a change that was
+rolled back.
+
+### 4. Search
+
+You build the query as described in the
+[Meilisearch documentation](https://www.meilisearch.com/docs/reference/api/multi_search), and
+`multiSearch` returns the raw answer:
+
+```java
+@RestController
+@ConditionalOnProperty("openelements.meilisearch.enabled")
+public class BookSearchController {
+
+    private final MeilisearchClient client;
+    private final MeilisearchProperties properties;
+    private final SearchReadinessState readiness;
+
+    public BookSearchController(MeilisearchClient client, MeilisearchProperties properties,
+                                SearchReadinessState readiness) {
+        this.client = client;
+        this.properties = properties;
+        this.readiness = readiness;
+    }
+
+    public record Hit(String id, String titleHtml) {}
+
+    @GetMapping("/api/books/search")
+    public List<Hit> search(@RequestParam String q) {
+        if (readiness.isBootstrapping()) { // (1)!
+            throw new ProblemException(StandardProblemType.SERVICE_UNAVAILABLE,
+                    "The search index is being built");
+        }
+        JsonNode response = client.multiSearch(Map.of("queries", List.of(Map.of(
+                "indexUid", properties.resolveIndex("books"),
+                "q", q,
+                "limit", 20,
+                "attributesToHighlight", List.of("title"),
+                "highlightPreTag", Highlighter.PRE_MARK, // (2)!
+                "highlightPostTag", Highlighter.POST_MARK))));
+
+        List<Hit> hits = new ArrayList<>();
+        for (JsonNode hit : response.path("results").path(0).path("hits")) {
+            hits.add(new Hit(
+                    hit.path("id").asString(""),
+                    Highlighter.safeHighlight(hit.path("_formatted").path("title").asString(""))));
+        }
+        return hits;
+    }
+}
+```
+
+1. `true` until the index has been filled after startup.
+1. Always use these two markers for highlighting; see [Safe highlighting](#safe-highlighting).
+
+`JsonNode` is Jackson 3's `tools.jackson.databind.JsonNode`.
+
+## How it works
+
+### What happens at startup
+
+Once the application has started, three steps run in this order:
+
+| Step              | What happens                                                                                                        | If it fails                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 1. Restricted key | If you declare a [`ScopedKeySpec`](#use-a-restricted-key), the master key is exchanged for a key with fewer rights. | A warning is logged and the master key stays in use. |
+| 2. Index settings | Every `IndexSettings` index is created if needed, and its three attribute lists are written.                        | An error is logged.                                  |
+| 3. Reindex        | Every `SearchIndexBootstrapStep` delivers its documents, which are sent in batches of 500.                          | An error is logged, and the other steps still run.   |
+
+None of these failures stop the application. If Meilisearch can't be reached, the steps are skipped
+with a warning and run again only at the next start.
+
+### Safe highlighting
+
+Meilisearch can mark the matching words in a result. If you let it insert `<em>` tags and show the
+result as HTML, any HTML inside your data is shown too, which opens the door to script injection.
+
+`Highlighter` avoids that. You ask Meilisearch to use two invisible marker characters instead of tags,
+and `safeHighlight` first escapes the whole text and only then turns the markers into `<em>` and
+`</em>`. The result is safe to insert as HTML.
+
+### Reindex in the background
+
+By default, the reindex runs on the startup thread. For a large index, move it to the background:
+enable async processing and provide an executor named exactly `searchIndexExecutor`:
+
+```java
 @Configuration
 @EnableAsync
 public class SearchAsyncConfig {
 
-    @Bean(name = "searchIndexExecutor")
+    @Bean
     ThreadPoolTaskExecutor searchIndexExecutor() {
-        final ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(1);
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setMaxPoolSize(1);
         executor.setThreadNamePrefix("search-index-");
         return executor;
@@ -188,84 +228,89 @@ public class SearchAsyncConfig {
 }
 ```
 
-### Check readiness
+!!! warning "If your application already uses `@EnableAsync`"
 
-`SearchReadinessState.isBootstrapping()` is `true` while the reindex is running. Search endpoints
-should short-circuit, for example with `503`, until it returns `false`:
+    Then the `searchIndexExecutor` bean is **required** when search is enabled. Without it, startup
+    fails as soon as the reindex begins.
+
+### Use a restricted key
+
+The master key can do everything in Meilisearch. Declare a `ScopedKeySpec` to work with a key that is
+limited to your indexes:
 
 ```java
-if (readinessState.isBootstrapping()) {
-    throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Search index is being rebuilt");
+@Bean
+ScopedKeySpec searchKey(MeilisearchProperties properties) {
+    return new ScopedKeySpec(
+            List.of(properties.resolveIndex("*")),
+            List.of("search", "documents.add", "documents.delete",
+                    "indexes.create", "settings.update", "tasks.get"));
 }
 ```
 
-In an [MCP tool](mcp.md), throw `McpUnavailableException` instead. The flag starts as `true` and is set
-to `false` when the reindex finishes, and also when it is skipped because Meilisearch was unreachable.
+The new key is used for **everything** from then on, including the index settings and the reindex.
+Grant all the actions above, or those steps fail.
 
-### Keep the index up to date
+## Configuration
 
-The library only reindexes at startup. Push changes yourself, for example from a listener on the
-[lifecycle events](../core/data-layer.md) of your data services:
+| Property                                   | Default                         | Description                                                                       |
+| ------------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------- |
+| `openelements.meilisearch.enabled`         | `false`                         | Turns search on                                                                   |
+| `openelements.meilisearch.host`            | none, **required** when enabled | Address of Meilisearch. If it's missing or blank, the application doesn't start.  |
+| `openelements.meilisearch.master-key`      | none                            | Master key *(secret)*. Leave it out only if Meilisearch runs without one.         |
+| `openelements.meilisearch.index-prefix`    | empty                           | Prefix that `resolveIndex` adds, for sharing one Meilisearch between applications |
+| `openelements.meilisearch.request-timeout` | `5s`                            | **Not applied yet**; see [Caveats](#caveats)                                      |
 
-```java
-final String index = properties.resolveIndex("books");
-client.addDocuments(index, List.of(Map.of("id", book.getId().toString(), "title", book.getTitle())));
-client.deleteDocument(index, deletedId.toString());
-```
+## API reference
 
-Both methods return the Meilisearch task UID; Meilisearch processes the write asynchronously. Use
-`client.waitForTask(taskUid, Duration.ofSeconds(5))` if you need to wait for the result, which returns
-a `TaskOutcome` of `SUCCEEDED`, `FAILED` or `TIMED_OUT`.
+Package: `com.openelements.spring.base.services.search`
 
-### Search and highlight
+### `MeilisearchClient`
 
-`MeilisearchClient.multiSearch` posts the given body to `/multi-search` and returns the raw response as
-a Jackson 3 `tools.jackson.databind.JsonNode`. You build the query yourself.
+| Method                                                            | Description                                               |
+| ----------------------------------------------------------------- | --------------------------------------------------------- |
+| `multiSearch(Map<String, Object> body)`                           | Runs one or more searches and returns the raw `JsonNode`. |
+| `addDocuments(String index, List<Map<String, Object>> documents)` | Adds or replaces documents. Returns a task id.            |
+| `deleteDocument(String index, String id)`                         | Removes a document. Returns a task id.                    |
+| `waitForTask(long taskId, Duration timeout)`                      | Waits for a task: `SUCCEEDED`, `FAILED` or `TIMED_OUT`.   |
+| `updateSettings(String index, Map<String, Object> settings)`      | Writes any Meilisearch index settings. Returns a task id. |
+| `isHealthy()`                                                     | Whether Meilisearch is reachable and ready. Never throws. |
 
-`Highlighter.safeHighlight` makes Meilisearch's `_formatted` output safe to render as HTML: it escapes
-`&`, `<`, `>`, `"` and `'` in the whole string and only then turns the markers `Highlighter.PRE_MARK`
-(U+E000) and `Highlighter.POST_MARK` (U+E001) into `<em>` and `</em>`. It only works if your query asks
-Meilisearch to use these markers as highlight tags; the library does not set them for you.
+Meilisearch applies writes in the background. `addDocuments` returns before the change is searchable;
+use `waitForTask` if you need to know the outcome, for example in a test.
 
-```java
-import com.openelements.spring.base.services.search.Highlighter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import tools.jackson.databind.JsonNode;
+| Exception                      | When                                                                                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `MeilisearchException`         | Meilisearch answers with an error status other than `404`. The message contains the status and the answer. |
+| Spring's `RestClientException` | Meilisearch can't be reached                                                                               |
 
-final JsonNode response = client.multiSearch(Map.of("queries", List.of(Map.of(
-        "indexUid", properties.resolveIndex("books"),
-        "q", query,
-        "limit", 20,
-        "attributesToHighlight", List.of("title"),
-        "highlightPreTag", Highlighter.PRE_MARK,
-        "highlightPostTag", Highlighter.POST_MARK))));
+### Other types
 
-final List<String> titles = new ArrayList<>();
-for (final JsonNode hit : response.path("results").path(0).path("hits")) {
-    titles.add(Highlighter.safeHighlight(hit.path("_formatted").path("title").asString("")));
-}
-```
+| Type                       | Description                                                                                         |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `IndexSettings`            | `indexUid`, `primaryKey`, `searchableAttributes`, `filterableAttributes`, `sortableAttributes`      |
+| `SearchIndexBootstrapStep` | `indexUid()` and `documents()`. The module closes the stream. Use `@Order` to control the sequence. |
+| `ScopedKeySpec`            | `indexes` and `actions` of the restricted key                                                       |
+| `SearchReadinessState`     | `isBootstrapping()`                                                                                 |
+| `MeilisearchProperties`    | The configuration, plus `resolveIndex(String)`                                                      |
+| `Highlighter`              | `PRE_MARK`, `POST_MARK` and `safeHighlight(String)`; `null` becomes an empty string                 |
 
-The resulting strings contain only escaped user text plus `<em>` tags, so a frontend can insert them as
-HTML. `safeHighlight(null)` returns an empty string.
+## Caveats
 
-## Errors and caveats
+**Deleted objects can stay in the index**: The reindex adds and replaces documents but never removes any.
+If a delete doesn't reach Meilisearch, the document stays until you remove it.
 
-- **`MeilisearchException`** (unchecked) is thrown by `MeilisearchClient` for any HTTP error status
-  except `404`. The message contains the status, the URL and the response body.
-- **`404` is not an error.** The response body is parsed as usual, so for example `deleteDocument` on a
-  missing index returns a task UID of `0` instead of throwing.
-- **Network errors** propagate as Spring's `RestClientException` (for example
-  `ResourceAccessException`). Only `isHealthy()` catches them and returns `false`.
-- **Timeouts:** `request-timeout` is bound but not passed to the `RestClient`, so the HTTP client's
-  default timeouts apply. `waitForTask` polls with a backoff from 25 ms up to 250 ms until the given
-  timeout.
-- **No retries.** If Meilisearch is unreachable at startup, the settings and reindex steps are skipped
-  and are not retried; the index stays as it was until the next restart. Startup also does not wait for
-  Meilisearch to become healthy.
-- **Settings are replaced.** The index-settings step writes all three attribute lists every time; an
-  empty list clears that setting in Meilisearch.
-- **Primary key changes are not applied.** The primary key in `IndexSettings` is only used when the
-  index is created; for an existing index the "index already exists" error is ignored.
+**`request-timeout` has no effect yet**: The property is read but not passed to the HTTP client, so the
+client's default timeouts apply.
+
+**`404` answers don't throw**: `addDocuments` and `deleteDocument` then return task id `0`. If changes don't
+show up, check first that you built the index name with `resolveIndex`.
+
+**`documents()` runs outside a transaction**: A stream that reads from the database lazily fails. Load the
+data inside the method, page by page for large tables.
+
+**Each start creates a new restricted key**: With a `ScopedKeySpec`, a key without an expiry date is added
+to Meilisearch at every start, and old ones are never deleted. Clean them up from time to time.
+
+**Settings are replaced, not merged**: The three attribute lists are written at every start. An empty list
+clears that setting in Meilisearch.

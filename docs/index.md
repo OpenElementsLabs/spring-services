@@ -1,62 +1,145 @@
 # Open Elements Spring Services
 
-Reusable Spring Boot building blocks for backend applications. Add one dependency and your
-application gets authentication (JWT and API keys), a local user mirror, RFC 9457 error responses,
-a generic data layer with lifecycle events, tags, settings, comments, an audit log, outbound
-webhooks and more. Optional modules add multi-tenancy, SCIM provisioning, full-text search, object
-storage, bot protection and messaging.
+Reusable Spring Boot building blocks for backend applications. The core brings what most backends need: login, users, error
+responses, a data layer, an audit log and webhooks. Optional modules add more, such as search, file storage and messaging.
 
-Every feature is a Spring Boot auto-configuration. Pull in `spring-services-all` for everything, or
-`spring-services-core` plus only the modules you need.
+Every feature configures itself. Add `spring-services-all` for everything, or `spring-services-core` plus only the modules
+you need.
+
+[Quick start](getting-started/quick-start.md){ .md-button .md-button--primary }
+[Installation](getting-started/installation.md){ .md-button }
+{ style="margin: 2rem 0" }
+
+## Core features
+
+Included in every application through `spring-services-core`.
+
+<div class="grid cards" markdown>
+
+- :lucide-shield-check:{ .md .middle } __Security and access__
+
+    ______________________________________________________________________
+
+    Login through your identity provider, roles, read-only API keys and a local copy of each user
+
+    - [Security and roles](core/security.md)
+    - [API keys for other systems](core/api-keys.md)
+    - [User accounts](core/users.md)
+
+- :lucide-database:{ .md .middle } __Data and content__
+
+    ______________________________________________________________________
+
+    CRUD services with change events, plus ready-made tags, comments and settings
+
+    - [CRUD services and events](core/data-layer.md)
+    - [Tags](core/tags.md), [Comments](core/comments.md) and [Settings](core/settings.md)
+    - [Database setup](core/database.md)
+
+- :lucide-activity:{ .md .middle } __Monitoring and integration__
+
+    ______________________________________________________________________
+
+    Audit log, webhooks, one format for all errors and details about the running build
+
+    - [Audit log](core/audit-log.md)
+    - [Webhooks for every change](core/webhooks.md)
+    - [Error responses](core/problem-details.md) and [Build info](core/application-info.md)
+
+</div>
+
+## Optional modules
+
+Add only the ones you need, or get all of them with `spring-services-all`.
+
+<div class="grid cards" markdown>
+
+- __Slack__
+
+    ______________________________________________________________________
+
+    Send, receive and edit messages on slack
+
+    [`spring-services-slack`](modules/slack.md)
+
+- __Email__
+
+    ______________________________________________________________________
+
+    Plain-text email over SMTP
+
+    [`spring-services-email`](modules/email.md)
+
+- __MCP server__
+
+    ______________________________________________________________________
+
+    Let AI assistants use your application
+
+    [`spring-services-mcp`](modules/mcp.md)
+
+- __Search__
+
+    ______________________________________________________________________
+
+    Full-text search with Meilisearch
+
+    [`spring-services-search`](modules/search.md)
+
+- __Object storage__
+
+    ______________________________________________________________________
+
+    Files in S3 or a directory
+
+    [`spring-services-storage`](modules/storage.md)
+
+- __DB backup__
+
+    ______________________________________________________________________
+
+    Start and download database backups
+
+    [`spring-services-dbbackup`](modules/db-backup.md)
+
+- __SCIM__
+
+    ______________________________________________________________________
+
+    Let your identity provider manage users
+
+    [`spring-services-scim`](modules/scim.md)
+
+- __Multi-tenancy__
+
+    ______________________________________________________________________
+
+    Keep the data of each tenant apart
+
+    [`spring-services-tenant`](modules/tenant.md)
+
+- __Altcha__
+
+    ______________________________________________________________________
+
+    Bot protection for forms
+
+    [`spring-services-altcha`](modules/altcha.md)
+
+</div>
 
 ## Requirements
 
-| spring-services | Spring Boot | Java |
-| --- | --- | --- |
-| 2.x | 4.1 | 25 |
-| 1.x | 3.5 | 21 |
+| Version           | Java | Spring Boot |
+| ----------------- | ---- | ----------- |
+| **2.x** (current) | 25   | 4.1         |
+| 1.x               | 21   | 3.5         |
 
-A relational database supported by Spring Data JPA is required. PostgreSQL is what CI and the
-integration tests use.
+You also need:
 
-## What is in the box
+- **A database:** the library is tested with PostgreSQL.
+- **An identity provider** that issues JWTs, such as Keycloak or Authentik.
 
-### Core
+!!! tip "Already using an older version?"
 
-`spring-services-core` is always present and contains the features every application built on the
-library shares.
-
-| Feature | Summary |
-| --- | --- |
-| [Security](core/security.md) | JWT resource server with role mapping, `AuthService` for the current caller |
-| [API keys](core/api-keys.md) | `X-API-Key` authentication for read-only external access |
-| [Users](core/users.md) | Local user rows provisioned from the identity provider on first login |
-| [Problem details](core/problem-details.md) | Every error response as `application/problem+json` with a trace ID |
-| [Data layer](core/data-layer.md) | Base entity and data-service template with create/update/delete events |
-| [Tags](core/tags.md), [Settings](core/settings.md), [Comments](core/comments.md) | Small ready-made domain services |
-| [Audit log](core/audit-log.md) | Records data lifecycle events with the acting user |
-| [Webhooks](core/webhooks.md) | Outbound HTTP notifications after a transaction commits |
-| [Application info](core/application-info.md) | Build coordinates, Git commit and SBOM of the running application |
-| [Database](core/database.md) | The library schema, migrations and a reachability check |
-
-### Optional modules
-
-| Module | Artifact | Activation |
-| --- | --- | --- |
-| [Slack](modules/slack.md) | `spring-services-slack` | On the classpath |
-| [Email](modules/email.md) | `spring-services-email` | On the classpath |
-| [MCP server](modules/mcp.md) | `spring-services-mcp` | `openelements.mcp.enabled=true` |
-| [Search](modules/search.md) | `spring-services-search` | `openelements.meilisearch.enabled=true` |
-| [DB backup](modules/db-backup.md) | `spring-services-dbbackup` | `openelements.db-backup.enabled=true` |
-| [SCIM](modules/scim.md) | `spring-services-scim` | `openelements.scim.token` is set |
-| [Multi-tenancy](modules/tenant.md) | `spring-services-tenant` | On the classpath |
-| [Object storage](modules/storage.md) | `spring-services-storage` | `openelements.storage.type` is set |
-| [Bot protection](modules/altcha.md) | `spring-services-altcha` | `openelements.altcha.enabled=true` |
-
-## Next steps
-
-1. [Install](getting-started/installation.md) the library.
-2. Follow the [quick start](getting-started/quick-start.md) to run it in an application.
-3. Look up properties in the [configuration overview](getting-started/configuration.md).
-
-Upgrading from an earlier version? See the [upgrade guides](releases/index.md).
+    The [upgrade guides](releases/index.md) take you to the next version step by step.

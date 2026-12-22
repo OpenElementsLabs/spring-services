@@ -1,4 +1,5 @@
 # Problem details
+
 Problem details give every error response of your application the same shape. Instead of a mix of
 Spring's default error JSON, empty bodies and HTML pages, each error is an
 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem (`Content-Type: application/problem+json`)
@@ -7,11 +8,10 @@ covers the library's own errors, Spring's errors and the errors you raise. The f
 11 of the GovStack API Design Guide, so an application can implement a GovStack building block
 without writing an error layer of its own.
 
-
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/problem+json
- 
+
 {
   "type": "https://open-elements.com/problems/spring-services/duplicate-contact",
   "title": "Duplicate contact",
@@ -23,17 +23,15 @@ Content-Type: application/problem+json
 }
 ```
 
-| Member | Meaning |
-| --- | --- |
-| `type` | What went wrong, as a URI. **Clients branch on this.** |
-| `title` | A short, human-readable summary of the type |
-| `status` | The HTTP status, repeated in the body |
-| `detail` | An explanation of this particular occurrence |
-| `instance` | The request path, without the query string |
-| `traceId` | The ID to look up in your logs |
+| Member        | Meaning                                                          |
+| ------------- | ---------------------------------------------------------------- |
+| `type`        | What went wrong, as a URI. **Clients branch on this.**           |
+| `title`       | A short, human-readable summary of the type                      |
+| `status`      | The HTTP status, repeated in the body                            |
+| `detail`      | An explanation of this particular occurrence                     |
+| `instance`    | The request path, without the query string                       |
+| `traceId`     | The ID to look up in your logs                                   |
 | anything else | Extra members your application adds, such as `existingContactId` |
-
-
 
 ## Quick start
 
@@ -68,19 +66,19 @@ Define your types as an enum that implements `ProblemType`:
 
 ```java
 public enum CrmProblemType implements ProblemType {
- 
+
     DUPLICATE_CONTACT("duplicate-contact", HttpStatus.CONFLICT, "Duplicate contact");
- 
+
     private final String slug;
     private final HttpStatus status;
     private final String title;
- 
+
     CrmProblemType(String slug, HttpStatus status, String title) {
         this.slug = slug;
         this.status = status;
         this.title = title;
     }
- 
+
     @Override public String slug() { return slug; }
     @Override public HttpStatus status() { return status; }
     @Override public String title() { return title; }
@@ -137,19 +135,19 @@ Treat slugs like REST paths: once clients rely on one, don't rename it.
 
 ### Which error becomes which problem
 
-| Error | Status | `type` slug |
-| --- | --- | --- |
-| No token, or an invalid one (default chain) | `401` | `unauthorized`, with `WWW-Authenticate: Bearer` |
-| No API key, or an unknown one (`/api/external/**`) | `401` | `unauthorized`, with `WWW-Authenticate: ApiKey realm="external"` |
-| Denied by the security chain, `@PreAuthorize` or user deactivation | `403` | `forbidden` |
-| Request body fails Bean Validation | `400` | `validation-failed`, with `errors` |
-| Query, path or header parameter missing or invalid | `400` | `invalid-parameter` |
-| Request body can't be parsed | `400` | `malformed-request` |
-| `ProblemException` | its type's status | its type's slug |
-| Exception annotated `@ResponseStatus` | that status | standard slug for the status; `reason` becomes `detail` |
-| `ResponseStatusException` and other Spring `ErrorResponse` exceptions | their status | standard slug for the status; their detail is kept |
-| Unknown path and other errors raised by the servlet container | that status | standard slug, for example `not-found` |
-| **Any other exception** | `500` | `internal-error` |
+| Error                                                                 | Status            | `type` slug                                                      |
+| --------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------- |
+| No token, or an invalid one (default chain)                           | `401`             | `unauthorized`, with `WWW-Authenticate: Bearer`                  |
+| No API key, or an unknown one (`/api/external/**`)                    | `401`             | `unauthorized`, with `WWW-Authenticate: ApiKey realm="external"` |
+| Denied by the security chain, `@PreAuthorize` or user deactivation    | `403`             | `forbidden`                                                      |
+| Request body fails Bean Validation                                    | `400`             | `validation-failed`, with `errors`                               |
+| Query, path or header parameter missing or invalid                    | `400`             | `invalid-parameter`                                              |
+| Request body can't be parsed                                          | `400`             | `malformed-request`                                              |
+| `ProblemException`                                                    | its type's status | its type's slug                                                  |
+| Exception annotated `@ResponseStatus`                                 | that status       | standard slug for the status; `reason` becomes `detail`          |
+| `ResponseStatusException` and other Spring `ErrorResponse` exceptions | their status      | standard slug for the status; their detail is kept               |
+| Unknown path and other errors raised by the servlet container         | that status       | standard slug, for example `not-found`                           |
+| **Any other exception**                                               | `500`             | `internal-error`                                                 |
 
 The last row includes exceptions such as `IllegalArgumentException` and `IllegalStateException`,
 which the [data layer](data-layer.md#returning-404-from-a-rest-controller) throws for unknown ids. Map
@@ -164,12 +162,12 @@ names in kebab case, written out as fixed text, so they don't change when Spring
 
 Four more constants describe a cause rather than a status:
 
-| Constant | Slug | Status | When |
-| --- | --- | --- | --- |
-| `VALIDATION_FAILED` | `validation-failed` | `400` | Request-body fields failed validation; carries `errors` |
-| `MALFORMED_REQUEST` | `malformed-request` | `400` | The body couldn't be parsed at all |
-| `INVALID_PARAMETER` | `invalid-parameter` | `400` | A query, path or header parameter is missing or unusable |
-| `INTERNAL_ERROR` | `internal-error` | `500` | An unexpected failure |
+| Constant            | Slug                | Status | When                                                     |
+| ------------------- | ------------------- | ------ | -------------------------------------------------------- |
+| `VALIDATION_FAILED` | `validation-failed` | `400`  | Request-body fields failed validation; carries `errors`  |
+| `MALFORMED_REQUEST` | `malformed-request` | `400`  | The body couldn't be parsed at all                       |
+| `INVALID_PARAMETER` | `invalid-parameter` | `400`  | A query, path or header parameter is missing or unusable |
+| `INTERNAL_ERROR`    | `internal-error`    | `500`  | An unexpected failure                                    |
 
 A status without a constant, such as `418` or a code outside the registry, gets the slug
 `http-<code>`, for example `http-418`.
@@ -194,11 +192,11 @@ addresses the field **as the client sent it**, respecting `@JsonProperty` and
 Query, path and header parameters have no location in a JSON document, so their failures are
 described in `detail` instead and add no `errors` entry:
 
-| What failed | `type` | Members |
-| --- | --- | --- |
-| Body only | `validation-failed` | `errors` |
-| Parameters only | `invalid-parameter` | `detail` |
-| Both | `validation-failed` | `errors` and `detail` |
+| What failed     | `type`              | Members               |
+| --------------- | ------------------- | --------------------- |
+| Body only       | `validation-failed` | `errors`              |
+| Parameters only | `invalid-parameter` | `detail`              |
+| Both            | `validation-failed` | `errors` and `detail` |
 
 ### Trace ID
 
@@ -236,13 +234,13 @@ response has the same shape, `traceId` included:
 ```java
 @RestControllerAdvice
 class SdkExceptionHandler {
- 
+
     private final ProblemFactory problems;
- 
+
     SdkExceptionHandler(ProblemFactory problems) {
         this.problems = problems;
     }
- 
+
     @ExceptionHandler(SdkTimeoutException.class)
     ProblemDetail handle(SdkTimeoutException e, HttpServletRequest request) {
         return problems.create(StandardProblemType.SERVICE_UNAVAILABLE, "Upstream timed out", request);
@@ -252,19 +250,19 @@ class SdkExceptionHandler {
 
 What to watch out for depends on which exception you handle:
 
-| You handle | What to know |
-| --- | --- |
-| An exception the library doesn't map specially | Nothing; your handler simply wins. |
+| You handle                                                                 | What to know                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An exception the library doesn't map specially                             | Nothing; your handler simply wins.                                                                                                                                                                             |
 | A standard Spring MVC exception, such as `MethodArgumentNotValidException` | Give your advice an explicit `@Order`. The library's advice runs at `LOWEST_PRECEDENCE`, which is also the default for an advice without `@Order`, and on a tie the winner depends on bean registration order. |
-| Everything, with your own `ResponseEntityExceptionHandler` subclass | The library's advice is not registered at all. Unexpected exceptions still become `500 internal-error`. |
+| Everything, with your own `ResponseEntityExceptionHandler` subclass        | The library's advice is not registered at all. Unexpected exceptions still become `500 internal-error`.                                                                                                        |
 
 ### Replacing parts
 
-| Declare a bean of type | Effect |
-| --- | --- |
-| `ProblemFactory` | Replaces how every problem body is built, including the `401` and `403` written by the security chains |
-| `TraceIdResolver` (`com.openelements.spring.base.trace`) | Replaces where the trace ID comes from, for example to use your tracing system's ID |
-| `ErrorController` | Replaces the library's handling of errors raised by the servlet container, for example to serve HTML pages |
+| Declare a bean of type                                   | Effect                                                                                                     |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `ProblemFactory`                                         | Replaces how every problem body is built, including the `401` and `403` written by the security chains     |
+| `TraceIdResolver` (`com.openelements.spring.base.trace`) | Replaces where the trace ID comes from, for example to use your tracing system's ID                        |
+| `ErrorController`                                        | Replaces the library's handling of errors raised by the servlet container, for example to serve HTML pages |
 
 ### Using your own type URIs
 
@@ -280,11 +278,11 @@ openelements.problem-details.type-base=https://api.example.com/problems/
 
 ## Configuration
 
-| Property | Default | Description |
-| --- | --- | --- |
-| `openelements.problem-details.enabled` | `true` | `false` turns problem details off; see below. |
-| `openelements.problem-details.type-base` | `https://open-elements.com/problems/spring-services/` | Base URI that every slug is appended to. Must be an absolute URI ending with `/`; anything else stops the application from starting, with a message naming the property. |
-| `openelements.problem-details.include-instance` | `true` | `false` leaves out the `instance` member. |
+| Property                                        | Default                                               | Description                                                                                                                                                              |
+| ----------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `openelements.problem-details.enabled`          | `true`                                                | `false` turns problem details off; see below.                                                                                                                            |
+| `openelements.problem-details.type-base`        | `https://open-elements.com/problems/spring-services/` | Base URI that every slug is appended to. Must be an absolute URI ending with `/`; anything else stops the application from starting, with a message naming the property. |
+| `openelements.problem-details.include-instance` | `true`                                                | `false` leaves out the `instance` member.                                                                                                                                |
 
 With `enabled=false` you get exactly the behavior from before 2.0: the previous JSON body for `401`,
 an empty body for `403`, Spring Boot's `BasicErrorController`, and the `{code, message}` body of the
@@ -293,21 +291,28 @@ in your log lines.
 
 ## API reference
 
-| Type | Description |
-| --- | --- |
-| `ProblemException` | Throw it to answer with a problem. Constructors: `(type)`, `(type, detail)`, `(type, detail, Map<String, ?> properties)`. Not `final`, so your own exceptions can extend it. |
-| `ProblemType` | Interface with `slug()`, `status()` and `title()`. `ProblemType.of(slug, status, title)` creates a one-off type and validates it; `ProblemType.validate(type)` checks an existing one. |
-| `StandardProblemType` | The library's types: one per HTTP error status, plus the four cause types above |
-| `ProblemFactory` | Builds problem bodies: `create(type, detail, request)` and `create(exception, request)` |
-| `TraceIdResolver` | Decides the trace ID of a request: `String resolve(HttpServletRequest)` |
+| Type                  | Description                                                                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProblemException`    | Throw it to answer with a problem. Constructors: `(type)`, `(type, detail)`, `(type, detail, Map<String, ?> properties)`. Not `final`, so your own exceptions can extend it.           |
+| `ProblemType`         | Interface with `slug()`, `status()` and `title()`. `ProblemType.of(slug, status, title)` creates a one-off type and validates it; `ProblemType.validate(type)` checks an existing one. |
+| `StandardProblemType` | The library's types: one per HTTP error status, plus the four cause types above                                                                                                        |
+| `ProblemFactory`      | Builds problem bodies: `create(type, detail, request)` and `create(exception, request)`                                                                                                |
+| `TraceIdResolver`     | Decides the trace ID of a request: `String resolve(HttpServletRequest)`                                                                                                                |
 
 A valid slug is lowercase kebab case: it starts with a letter and contains only letters, digits and
 single hyphens (`duplicate-contact`, `quota-exceeded-2`). The status must be a `4xx` or `5xx`, and the
 title must not be blank.
 
+## Caveats
 
-## No HTML error pages
+**Some member names are reserved**: `type`, `title`, `status`, `detail`, `instance`, `traceId` and `errors`
+belong to the library. Using one of them as an extra member, or passing `null` as a value, makes the
+`ProblemException` constructor itself throw, and the client gets a `500`.
 
-Error responses are `application/problem+json` regardless of the request's `Accept` header,
-including for a browser asking for `text/html`. The library serves APIs; an application that needs
-HTML error pages must provide its own `ErrorController`.
+**`detail` is public**: Whatever you pass to `ProblemException` reaches the client. The library hides the
+messages of unexpected exceptions only.
+
+**Type URIs are a contract**: Renaming a slug or changing `type-base` breaks clients that compare `type`.
+
+**SCIM has its own format**: Errors from the [SCIM endpoints](../modules/scim.md#errors) follow the SCIM standard
+instead.

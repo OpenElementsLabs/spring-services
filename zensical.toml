@@ -62,8 +62,11 @@ nav = [
 
 [project.theme]
 language = "en"
+logo = "assets/open-elements.svg"
+favicon = "assets/favicon.ico"
 features = [
   "content.action.edit",
+  "content.code.annotate",
   "content.code.copy",
   "navigation.footer",
   "navigation.indexes",
@@ -85,7 +88,6 @@ scheme = "slate"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
 
-[project.markdown_extensions]
 abbr = {}
 admonition = {}
 attr_list = {}
@@ -103,3 +105,5 @@ pymdownx.inlinehilite = {}
 pymdownx.snippets = {}
 pymdownx.superfences = {}
 pymdownx.tabbed.alternate_style = true
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"

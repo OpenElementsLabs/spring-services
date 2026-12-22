@@ -1,151 +1,165 @@
-# Application Info
+# Application info
 
-`ApplicationInfoService` answers "which build is running, and what is it made of?": the artifact
-coordinates, the Git commit, and a parsed CycloneDX SBOM. It reads files your build produces and
-exposes them as immutable records. The library adds no endpoint; you decide where and to whom the
-information is shown.
+`ApplicationInfoService` answers two questions about your running application: **which build is this**, and **what is it made
+of?** It gives you the version, the Git commit and the list of all dependencies (the SBOM, a "software bill of materials"),
+for example for an "About" page or for support requests.
 
-## How it works
+## Quick start
 
-The service is contributed by its own auto-configuration, `ApplicationInfoAutoConfiguration`. It
-does not depend on JPA and works in applications without a database. If you declare your own
-`ApplicationInfoService` bean, the library's default backs off.
+### 1. Show the information
 
-All inputs are read once at startup and cached:
-
-| Field | Source | Notes |
-| --- | --- | --- |
-| `group`, `artifact`, `version`, `name` | `META-INF/build-info.properties`, via Spring Boot's `BuildProperties` | |
-| `git` | `git.properties` on the classpath root, via Spring Boot's `GitProperties` | Takes precedence. |
-| `git.commitId` (fallback) | `build.commit` in `build-info.properties` | Used only when `git.properties` has no commit, for example in container builds without `.git`. |
-| `sbom` | A CycloneDX JSON file on the classpath | See [SBOM location](#sbom-location). |
-
-Nothing ever fails startup. A build without any of these files yields an `ApplicationInfo` whose
-fields are all `null`. An SBOM that cannot be parsed, or that is not CycloneDX, yields no SBOM and
-one `WARN` log line.
-
-There is deliberately no build timestamp. With reproducible builds it is a fixed value and says
-nothing about your deployment; use `git().commitTime()` instead.
-
-## Usage
+Inject the service and return what you need. The library ships no endpoint, so you decide who may see it:
 
 ```java
 @RestController
 @RequestMapping("/api/admin")
+@RequiresAppAdmin
 public class InfoController {
 
-  private final ApplicationInfoService applicationInfoService;
+    private final ApplicationInfoService info;
 
-  public InfoController(ApplicationInfoService applicationInfoService) {
-    this.applicationInfoService = applicationInfoService;
-  }
+    public InfoController(ApplicationInfoService info) {
+        this.info = info;
+    }
 
-  @GetMapping("/info")
-  public ApplicationInfo info() {
-    return applicationInfoService.getApplicationInfo();
-  }
+    @GetMapping("/info")
+    public ApplicationInfo info() {
+        return info.getApplicationInfo();
+    }
 
-  @GetMapping("/sbom")
-  public ResponseEntity<SbomDocument> sbom() {
-    return ResponseEntity.of(applicationInfoService.findSbom());
-  }
+    @GetMapping("/sbom")
+    public ResponseEntity<SbomDocument> sbom() {
+        return ResponseEntity.of(info.findSbom()); // 404 if there is none
+    }
 }
 ```
 
-| Method | Returns |
-| --- | --- |
-| `ApplicationInfo getApplicationInfo()` | Coordinates, `GitInfo` and an `SbomSummary`. Never `null`; missing fields are `null`. |
-| `Optional<SbomDocument> findSbom()` | The summary plus the full component list. Empty if no SBOM was found, it could not be parsed, or SBOM reading is disabled. |
+At this point every field is `null`, because a normal Maven build doesn't record the information. The next step changes that.
 
-The model (package `com.openelements.spring.base.info`):
+### 2. Record the information in your build
 
-- **`ApplicationInfo`** — `group`, `artifact`, `version`, `name`, `git`, `sbom`.
-- **`GitInfo`** — `commitId`, `shortCommitId` (7 characters unless `git.properties` provides one),
-  `branch`, `tag`, `dirty` (`Boolean`, `null` if unknown), `commitTime`. `git` is `null` when no
-  commit is known.
-- **`SbomSummary`** — `bomFormat`, `specVersion`, `serialNumber`, `application` (the
-  `metadata.component`), `componentCount`, `licenses` (sorted, distinct union of all component
-  licenses).
-- **`SbomDocument`** — `summary` and `components`.
-- **`SbomComponent`** — `group`, `name`, `version`, `type`, `purl`, `licenses` (each license as SPDX
-  id, else name, else expression).
+Add these plugins to the POM of your **application**. Each one is optional and fills in one part:
 
-The SBOM's dependency graph is not parsed, so components are not split into direct and transitive
-dependencies.
+```xml
+<build>
+    <plugins>
+        <!-- group, artifact, version, name -->
+        <plugin>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-maven-plugin</artifactId>
+            <executions>
+                <execution>
+                    <goals><goal>build-info</goal></goals>
+                </execution>
+            </executions>
+        </plugin>
+
+        <!-- Git commit, branch, tag -->
+        <plugin>
+            <groupId>io.github.git-commit-id</groupId>
+            <artifactId>git-commit-id-maven-plugin</artifactId>
+            <executions>
+                <execution>
+                    <goals><goal>revision</goal></goals>
+                </execution>
+            </executions>
+            <configuration>
+                <generateGitPropertiesFile>true</generateGitPropertiesFile>
+            </configuration>
+        </plugin>
+
+        <!-- SBOM -->
+        <plugin>
+            <groupId>org.cyclonedx</groupId>
+            <artifactId>cyclonedx-maven-plugin</artifactId>
+            <executions>
+                <execution>
+                    <phase>generate-resources</phase>
+                    <goals><goal>makeBom</goal></goals>
+                </execution>
+            </executions>
+            <configuration>
+                <outputFormat>json</outputFormat>
+                <outputDirectory>${project.build.outputDirectory}/META-INF/sbom</outputDirectory>
+                <outputName>application.cdx</outputName>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+```
+
+If your parent POM doesn't manage the versions of these plugins, add a `<version>` to each.
+
+### 3. Building without Git
+
+Container builds often have no `.git` folder. Pass the commit in yourself, and let the first plugin record it:
+
+```xml
+<configuration>
+    <additionalProperties>
+        <commit>${env.GIT_COMMIT}</commit>
+    </additionalProperties>
+</configuration>
+```
+
+This belongs inside the `<execution>` of the `spring-boot-maven-plugin`. Then build with the environment variable
+`GIT_COMMIT` set.
+
+If you also use the `git-commit-id-maven-plugin`, add `<failOnNoGitDirectory>false</failOnNoGitDirectory>` to its
+configuration. Otherwise it stops a build that has no `.git` folder.
+
+## How it works
+
+The service reads the files your build created once, at startup:
+
+| Information                    | Read from                                                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Group, artifact, version, name | `META-INF/build-info.properties`                                                                                                  |
+| Git information                | `git.properties`; if that has no commit, `build.commit` and `build.commit.time` in `build-info.properties`                        |
+| SBOM                           | The first of these that exists: `META-INF/sbom/bom.json`, `META-INF/sbom/application.cdx.json`, `META-INF/native-image/sbom.json` |
+
+Missing files never cause an error; the fields are `null`. An SBOM that can't be read, or that isn't in CycloneDX JSON format, is
+ignored with a warning in the log.
+
+The service needs no database. To replace it, declare your own `ApplicationInfoService` bean.
 
 ## Configuration
 
-| Property | Default | Description |
-| --- | --- | --- |
-| `openelements.info.sbom.enabled` | `true` | Set to `false` to never read an SBOM. Coordinates and Git info still work. |
-| `openelements.info.sbom.location` | _(empty)_ | Explicit Spring resource location, for example `classpath:custom/bom.json` or `file:/etc/app/sbom.json`. Empty means autodetect. |
+| Property                          | Default | Description                                                                                                                           |
+| --------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `openelements.info.sbom.enabled`  | `true`  | `false` skips the SBOM. Everything else still works.                                                                                  |
+| `openelements.info.sbom.location` | empty   | Where the SBOM is, for example `classpath:custom/bom.json` or `file:/etc/app/sbom.json`. Empty means the three standard places above. |
 
-### SBOM location
+## API reference
 
-When `location` is empty, the first existing resource of these wins (the same order as Spring
-Boot's SBOM endpoint):
+Package: `com.openelements.spring.base.info`
 
-1. `classpath:META-INF/sbom/bom.json`
-2. `classpath:META-INF/sbom/application.cdx.json`
-3. `classpath:META-INF/native-image/sbom.json`
+### `ApplicationInfoService`
 
-## Producing the inputs
+| Method                 | Returns                                                |
+| ---------------------- | ------------------------------------------------------ |
+| `getApplicationInfo()` | `ApplicationInfo`; never `null`, but its fields can be |
+| `findSbom()`           | `Optional<SbomDocument>` with every dependency         |
 
-A default Maven build produces none of these files. Add the following to your **application** POM
-(not to a shared parent used by libraries):
+### Records
 
-```xml
-<!-- build-info.properties, with the commit as fallback for builds without .git -->
-<plugin>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-maven-plugin</artifactId>
-    <executions>
-        <execution>
-            <id>build-info</id>
-            <goals><goal>build-info</goal></goals>
-            <configuration>
-                <additionalProperties>
-                    <commit>${env.GIT_COMMIT}</commit>
-                </additionalProperties>
-            </configuration>
-        </execution>
-    </executions>
-</plugin>
-
-<!-- git.properties, where .git exists -->
-<plugin>
-    <groupId>io.github.git-commit-id</groupId>
-    <artifactId>git-commit-id-maven-plugin</artifactId>
-    <configuration>
-        <generateGitPropertiesFile>true</generateGitPropertiesFile>
-    </configuration>
-</plugin>
-
-<!-- SBOM inside the jar -->
-<plugin>
-    <groupId>org.cyclonedx</groupId>
-    <artifactId>cyclonedx-maven-plugin</artifactId>
-    <configuration>
-        <outputDirectory>${project.build.outputDirectory}/META-INF/sbom</outputDirectory>
-        <outputName>application.cdx</outputName>
-    </configuration>
-</plugin>
-```
-
-The CycloneDX plugin also needs an execution of its `makeBom` goal; the Open Elements `java-parent`
-runs it in its `full-build` profile. Spring Boot reads `git.properties` from the classpath root, not
-from `META-INF`. In a Docker build without `.git`, pass the commit in, for example
-`./mvnw -B package -Denv.GIT_COMMIT=$GIT_COMMIT`.
+| Record            | Components                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ApplicationInfo` | `group`, `artifact`, `version`, `name`, `git`, `sbom` (a summary)                                             |
+| `GitInfo`         | `commitId`, `shortCommitId`, `branch`, `tag`, `dirty`, `commitTime`                                           |
+| `SbomSummary`     | `bomFormat`, `specVersion`, `serialNumber`, `application`, `componentCount`, `licenses` (all licenses in use) |
+| `SbomDocument`    | `summary`, `components`                                                                                       |
+| `SbomComponent`   | `group`, `name`, `version`, `type`, `purl`, `licenses`                                                        |
 
 ## Caveats
 
-!!! warning "Do not expose the SBOM publicly"
-    An SBOM lists every dependency with its exact version, which tells an attacker your patch
-    level. Put any endpoint that returns `findSbom()` or `ApplicationInfo` behind the same
-    authorization as your other administrative data. See [Security](security.md).
+**Don't make the SBOM public**: It lists every library with its exact version, which tells an attacker what to look for.
+`ApplicationInfo` contains your version and commit. Restrict both to administrators, as the example does.
 
-- The values describe the classpath at startup, not live state.
-- `build-info.properties`, `git.properties` and `META-INF/sbom/*` are single-slot classpath
-  resources: if several jars contain one, only the first is read. Generate them only in the
-  application, never in libraries.
-- The service returns the parsed view only, not the raw SBOM file.
+**Only add the plugins to applications**: The files have fixed names. If a library contains them too, the service may read the
+library's file instead of yours.
+
+**There's no build time**: With reproducible builds, it's a fixed value that says nothing about your build. Use
+`git().commitTime()` instead.
+
+**Direct and indirect dependencies aren't told apart**: `components` is a flat list.

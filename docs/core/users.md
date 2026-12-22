@@ -7,7 +7,6 @@ stable local id, for example "this comment was written by user `3f2a…`".
 There is no registration step: a user's row is created the first time they call your application with
 a JWT, and refreshed from the token on every later call.
 
-
 ## Quick start
 
 ### Get the current user
@@ -17,13 +16,13 @@ Inject `UserService` and ask it for the caller. This creates the user's row on f
 ```java
 @RestController
 public class MeController {
- 
+
     private final UserService userService;
- 
+
     public MeController(UserService userService) {
         this.userService = userService;
     }
- 
+
     @GetMapping("/api/me")
     public UserDto me() {
         return userService.getCurrentUser();
@@ -51,11 +50,11 @@ tables may reference `oe_spring_services.users`:
 @Entity
 @Table(name = "books")
 public class BookEntity extends AbstractEntity {
- 
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "owner_id")
     private UserEntity owner;
- 
+
     // ...
 }
 ```
@@ -74,24 +73,22 @@ protected void updateEntity(BookEntity entity, BookDto data) {
 ```
 
 !!! tip "Use `id`, not `sub`, in foreign keys"
+
     `id` is the local primary key and never changes. `sub` can be empty for users created ahead of
     time by [SCIM](../modules/scim.md), and it is specific to one identity provider.
- 
 
 ## What your identity provider must send
 
 The user row is built from claims in the access token. Configure your identity provider to include
 them:
 
-| Claim | Required | Used for |
-| --- | --- | --- |
-| `sub` | **Yes** | Recognising the user (`sub` and `externalId`). A token without it is rejected with `IllegalStateException`. |
-| `name` | **Yes** | Display name. The column can't be empty, so a token without `name` fails; see [Caveats](#caveats). |
-| `preferred_username` | Strongly recommended | `userName`. Without it, `email` is used, which can collide; see [Caveats](#caveats). |
-| `email` | Optional | `email`, and the fallback for `userName`. |
-| `picture` | Optional | `avatarUrl`. A blank value is stored as empty. |
-
-
+| Claim                | Required             | Used for                                                                                                    |
+| -------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `sub`                | **Yes**              | Recognising the user (`sub` and `externalId`). A token without it is rejected with `IllegalStateException`. |
+| `name`               | **Yes**              | Display name. The column can't be empty, so a token without `name` fails; see [Caveats](#caveats).          |
+| `preferred_username` | Strongly recommended | `userName`. Without it, `email` is used, which can collide; see [Caveats](#caveats).                        |
+| `email`              | Optional             | `email`, and the fallback for `userName`.                                                                   |
+| `picture`            | Optional             | `avatarUrl`. A blank value is stored as empty.                                                              |
 
 ## How it works
 
@@ -101,23 +98,23 @@ When your code calls `getCurrentUserEntity()` or `getCurrentUser()` during a JWT
 looks for the caller's row. It tries three lookups in order and stops at the first match:
 
 1. **`sub` = the token's `sub`.** The normal case for anyone who has logged in before.
-2. **`external_id` = the token's `sub`.** A row created ahead of time, for example by
-   [SCIM](../modules/scim.md), for someone who has never logged in.
-3. **`user_name` = the resolved user name** (`preferred_username`, else `email`, else `sub`). This
-   covers identity providers that use different identifiers for login and for SCIM.
+1. **`external_id` = the token's `sub`.** A row created ahead of time, for example by
+    [SCIM](../modules/scim.md), for someone who has never logged in.
+1. **`user_name` = the resolved user name** (`preferred_username`, else `email`, else `sub`). This
+    covers identity providers that use different identifiers for login and for SCIM.
 
 Then:
 
 - **Row found:** the service checks that it really belongs to this caller (see
-  [Caveats](#caveats)), checks that the user is active, then updates the row from the token.
+    [Caveats](#caveats)), checks that the user is active, then updates the row from the token.
 - **No row found:** a new row is inserted with `active = true`.
 
 ### Every call: keeping the row up to date
 
-| Fields | Behavior |
-| --- | --- |
-| `name`, `email`, `avatarUrl` | Overwritten whenever the token's value differs (`name`, `email`, `picture` claims). If `email` or `picture` disappears from the token, the field is cleared. |
-| `sub`, `externalId`, `userName` | Filled in only while empty. Once set, later tokens never change them. |
+| Fields                          | Behavior                                                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`, `email`, `avatarUrl`    | Overwritten whenever the token's value differs (`name`, `email`, `picture` claims). If `email` or `picture` disappears from the token, the field is cleared. |
+| `sub`, `externalId`, `userName` | Filled in only while empty. Once set, later tokens never change them.                                                                                        |
 
 The row is written only when something actually changed, so a normal request costs one lookup and no
 write. The avatar URL is stored as given and points at the identity provider; the library never
@@ -125,16 +122,15 @@ downloads or proxies the image.
 
 ### Identifier fields
 
-| Field | Column | Set from on first login | Notes |
-| --- | --- | --- | --- |
-| `id` | `id` | generated UUID | Local primary key. Use it for foreign keys. |
-| `sub` | `sub` | `sub` claim | Unique. Empty for rows created by SCIM until the user first logs in. |
-| `externalId` | `external_id` | `sub` claim | Unique. The user's id at the identity provider, used by SCIM and `PrincipalDirectory`. |
-| `userName` | `user_name` | `preferred_username`, else `email`, else `sub` | Unique, never empty. |
+| Field        | Column        | Set from on first login                        | Notes                                                                                  |
+| ------------ | ------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `id`         | `id`          | generated UUID                                 | Local primary key. Use it for foreign keys.                                            |
+| `sub`        | `sub`         | `sub` claim                                    | Unique. Empty for rows created by SCIM until the user first logs in.                   |
+| `externalId` | `external_id` | `sub` claim                                    | Unique. The user's id at the identity provider, used by SCIM and `PrincipalDirectory`. |
+| `userName`   | `user_name`   | `preferred_username`, else `email`, else `sub` | Unique, never empty.                                                                   |
 
 Other columns: `name` (required), `email`, `avatar_url` (up to 2048 characters), `active`, `deleted`,
 `deleted_at`, `created_at`, `updated_at`. See [Database](database.md) for the schema.
-
 
 ## Deactivating users
 
@@ -143,7 +139,7 @@ Other columns: `name` (required), `email`, `avatar_url` (up to 2048 characters),
 `403` [problem](problem-details.md).
 
 - The check runs **before** the row is updated from the token, so a deactivated row created by SCIM
-  is never linked to a login.
+    is never linked to a login.
 - Reactivating a user takes effect on their next request. They don't need a new token.
 
 The [SCIM module](../modules/scim.md) sets the flag when your identity provider deprovisions a user.
@@ -153,13 +149,13 @@ Without SCIM, change it through `UserRepository`:
 @Service
 @Transactional
 public class UserAdministration {
- 
+
     private final UserRepository userRepository;
- 
+
     public UserAdministration(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
- 
+
     public void deactivate(String userName) {
         userRepository.findByUserName(userName).ifPresent(user -> {
             user.setActive(false);
@@ -170,15 +166,16 @@ public class UserAdministration {
 ```
 
 !!! warning "Deactivation only applies where `UserService` is called"
+
     The JWT filter chain doesn't check the database. A deactivated user whose token is still valid
     is rejected only by requests that call `getCurrentUserEntity()` or `getCurrentUser()`, either
     directly or through a library feature that does ([comments](comments.md) and
     [API key](api-keys.md) creation). Every other endpoint keeps serving that user until the token
     expires.
- 
+
     To lock users out everywhere, call `getCurrentUserEntity()` early in every request that must
     respect deactivation, and also end the user's sessions in your identity provider.
- 
+
 ## Many first logins at once
 
 Front ends often send several requests in parallel right after login. When requests for a new user
@@ -195,15 +192,18 @@ maximum-pool-size >= (peak simultaneous first logins × 2) + normal demand
 ```
 
 === "application.properties"
+
     ```properties
     spring.datasource.hikari.maximum-pool-size=30
     ```
+
 === "application.yaml"
+
     ```yaml
     spring:
         datasource:
             hikari:
-                maximum-pool-size=30
+                maximum-pool-size: 30
     ```
 
 Returning users never need the second connection.
@@ -216,30 +216,31 @@ attributes these to a reserved **system user**, for example in the [audit log](a
 The row is created when the application starts, only if it's missing. Several instances starting at
 the same time is safe. The values are constants in `SystemUser`:
 
-| Constant | Value |
-| --- | --- |
-| `SystemUser.ID` | `00000000-0000-0000-0000-000000000000` |
-| `SystemUser.SUB` | `system` (also used as the `userName`) |
-| `SystemUser.NAME` | `System` |
+| Constant          | Value                                  |
+| ----------------- | -------------------------------------- |
+| `SystemUser.ID`   | `00000000-0000-0000-0000-000000000000` |
+| `SystemUser.SUB`  | `system` (also used as the `userName`) |
+| `SystemUser.NAME` | `System`                               |
 
 !!! warning "Keep the subject `system` free"
+
     The system user occupies `sub = "system"`. A token with that subject is treated as the system
     user: the request runs as it, and the row's name and email are overwritten from the token.
     Make sure your identity provider never issues `system` as a real user's subject.
- 
+
 ## API reference
 
 ### `UserService`
 
-| Method | Returns | Description |
-| --- | --- | --- |
+| Method                   | Returns      | Description                                                                                                             |
+| ------------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `getCurrentUserEntity()` | `UserEntity` | The caller's managed entity. Creates and updates the row and checks `active`. Use it to set relations on your entities. |
-| `getCurrentUser()` | `UserDto` | The same user as a DTO: `id`, `name`, `email`, `avatarUrl`, `createdAt`, `updatedAt`. Good for a "who am I" endpoint. |
+| `getCurrentUser()`       | `UserDto`    | The same user as a DTO: `id`, `name`, `email`, `avatarUrl`, `createdAt`, `updatedAt`. Good for a "who am I" endpoint.   |
 
 Both methods:
 
 - throw `IllegalStateException` if the request isn't authenticated with a JWT (API-key requests,
-  scheduled jobs, startup code);
+    scheduled jobs, startup code);
 - throw `AccessDeniedException`, which becomes a `403`, if the user is deactivated;
 - run in a transaction of their own if none is open, so calling them from a controller is fine.
 
@@ -250,11 +251,11 @@ service.
 
 ### `UserRepository`
 
-| Method | Description |
-| --- | --- |
-| `findBySub(String)` | Finds a user by the identity provider's subject. |
+| Method                     | Description                                                  |
+| -------------------------- | ------------------------------------------------------------ |
+| `findBySub(String)`        | Finds a user by the identity provider's subject.             |
 | `findByExternalId(String)` | Finds a user by their identity-provider id, as SCIM sets it. |
-| `findByUserName(String)` | Finds a user by `userName`. |
+| `findByUserName(String)`   | Finds a user by `userName`.                                  |
 
 ## `PrincipalDirectory` (preview)
 
@@ -271,13 +272,14 @@ implementation, `UserEntityPrincipalDirectory`, finds the user by `externalId` a
 them. `roles` and `groups` are always empty in this version.
 
 !!! warning "Preview API"
+
     `PrincipalDirectory` is groundwork for a planned opaque-token feature. Nothing in the current
     release calls it, and the interface is expected to move to another package when that feature
     lands. The built-in implementation is always registered, so if you add your own
     `PrincipalDirectory` bean, mark it `@Primary` to have it injected by type.
- 
 
 ## Caveats
+
 **Every token must carry `name`**: The `name` column can't be empty and there is no fallback. A first login without a `name` claim
 fails, and so does any later request whose token leaves it out. Both end as a `500`. Configure
 your identity provider to always send `name`.
@@ -287,8 +289,10 @@ mailbox, say), the second person's first login finds the first person's row thro
 `userName` lookup. The service notices the different `sub` and throws `IllegalStateException`
 instead of merging the two identities, so the second person can't log in.
 
-**Creating and updating users publishes no events**: Rows are created and refreshed directly through the repository, not through `save`. No `OnObjectCreate` or `OnObjectUpdate` is published for users, so new users and changed names
-don't appear in the [audit log](audit-log.md) and don't trigger [webhooks](webhooks.md).
+**Creating and updating users publishes no events**: Rows are created and refreshed directly through the
+repository, not through `save`. No `OnObjectCreate` or `OnObjectUpdate` is published, so new users and changed
+names don't appear in the [audit log](audit-log.md) and don't trigger [webhooks](webhooks.md). The exception is
+the [SCIM module](../modules/scim.md#audit-log), which writes its own audit entries.
 
 **Don't `delete` users. Deactivate them**: `UserService.delete(...)` removes the row for good. That fails if other rows still reference the user (audit log entries, comments, your own tables), and if it succeeds, the user simply
 gets a new row on their next login. Set `active = false` instead.
@@ -296,4 +300,3 @@ gets a new row on their next login. Set `active = false` instead.
 **Deleted users stay in the table**: SCIM deletion sets both `deleted` and `active = false`, so deleted users are rejected like
 deactivated ones. The rows stay for referential integrity and are still returned by `getAll`
 and `findAll`, as is the system user. Filter them out yourself when you list users.
- 

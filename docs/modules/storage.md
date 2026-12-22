@@ -1,11 +1,17 @@
 # Object storage
 
-`spring-services-storage` provides an `ObjectStore` bean for binary content (uploads, documents,
-media) behind one interface, with three implementations: an S3-compatible store, a local
-directory and an in-memory store for tests. Writes and reads stream, so large objects are never
-held in memory as a whole by the S3 and file stores.
+`spring-services-storage` stores files, such as uploads, documents and images, outside your database. Your code
+uses one interface, `ObjectStore`, and a property decides where the files go:
 
-## Installation
+| `openelements.storage.type` | Files are stored                                   | Use it for                    |
+| --------------------------- | -------------------------------------------------- | ----------------------------- |
+| `s3`                        | In an S3 bucket, at AWS or any compatible provider | Production, several instances |
+| `file`                      | In a directory                                     | A single server, development  |
+| `memory`                    | In memory, lost on restart                         | Tests                         |
+
+## Quick start
+
+### 1. Add the module
 
 ```xml
 <dependency>
@@ -14,220 +20,211 @@ held in memory as a whole by the S3 and file stores.
 </dependency>
 ```
 
-The version comes from the BOM, see [Installation](../getting-started/installation.md).
-`spring-services-all` already includes this module. It brings in the AWS SDK v2 S3 client
-(`software.amazon.awssdk:s3`).
+The version comes from the BOM; see [Installation](../getting-started/installation.md).
+`spring-services-all` already includes this module.
 
-## Activation
+### 2. Choose where to store files
 
-All three implementations are on the classpath at once, so the module does not decide by
-classpath. `openelements.storage.type` selects one:
+=== "Directory"
 
-- **unset**: nothing is registered, there is no `ObjectStore` bean. Injecting `ObjectStore` then
-  fails startup with a missing-bean error.
-- **`s3`**: registers an `S3Client` (unless you declare one) and an `S3ObjectStore`.
-- **`file`**: registers a `FileObjectStore`.
-- **`memory`**: registers an `InMemoryObjectStore`.
+    ```properties
+    openelements.storage.type=file
+    openelements.storage.file.root=/var/lib/my-app/objects
+    ```
 
-Startup fails if the selected type is missing required settings:
+=== "S3"
 
-| Situation | Failure message contains |
-| --- | --- |
-| `type=s3` without any `openelements.storage.s3.*` property | `openelements.storage.s3.* must be configured when openelements.storage.type=s3` |
-| `type=s3` with a required S3 property missing | `openelements.storage.s3.<name> is required` |
-| `type=file` without a root | `openelements.storage.file.root` |
+    ```properties
+    openelements.storage.type=s3
+    openelements.storage.s3.endpoint=https://s3.eu-central-1.amazonaws.com
+    openelements.storage.s3.region=eu-central-1
+    openelements.storage.s3.bucket=my-app-objects
+    openelements.storage.s3.access-key=${S3_ACCESS_KEY}
+    openelements.storage.s3.secret-key=${S3_SECRET_KEY}
+    ```
 
-If your application declares its own `ObjectStore` bean, the library registers none, whatever
-`type` says (see [Using your own implementation](#using-your-own-implementation)).
+=== "Memory"
+
+    ```properties
+    openelements.storage.type=memory
+    ```
+
+Without a type there is no `ObjectStore` bean, and a class that injects one stops the application from starting.
+
+### 3. Store and load files
+
+Each file has a **key**, a text that you choose, such as `invoices/2026/0042.pdf`:
+
+```java
+@RestController
+@RequestMapping("/api/documents")
+public class DocumentController {
+
+    private final ObjectStore store;
+
+    public DocumentController(ObjectStore store) {
+        this.store = store;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, UUID> upload(@RequestParam MultipartFile file) throws IOException {
+        UUID id = UUID.randomUUID(); // (1)!
+        String type = Objects.requireNonNullElse(file.getContentType(), "application/octet-stream");
+        store.put("documents/" + id, file.getInputStream(), type); // (2)!
+        return Map.of("id", id);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Resource> download(@PathVariable UUID id) {
+        try {
+            InputStream content = store.get("documents/" + id);
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM) // (3)!
+                    .body(new InputStreamResource(content)); // (4)!
+        } catch (ObjectNotFoundException e) {
+            throw new ProblemException(StandardProblemType.NOT_FOUND, "No document " + id);
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID id) {
+        store.delete("documents/" + id);
+    }
+}
+```
+
+1. Never use the uploaded file name as the key. Two users may upload `photo.jpg`, and a file name can contain
+    anything. Keep the original name in your database.
+1. `put` replaces an existing file with the same key.
+1. `ObjectStore` can't tell you the content type. Store it in your database if you need it.
+1. Spring closes the stream after sending it. When you read a stream yourself, use try-with-resources.
+
+!!! warning "Check who may download"
+
+    The store checks no permissions. In a real application, look up the document in your database first and check
+    that the caller may see it.
+
+## How it works
+
+### Large files
+
+Files are streamed, so a large upload doesn't have to fit in memory. The S3 store sends files of 8 MiB and more in
+parts and holds one part in memory at a time. Only the `memory` store reads everything into memory.
+
+### No half-written files
+
+A reader never sees an incomplete file. The directory store writes to a temporary file first and moves it into place
+when it's complete. S3 shows an object only once its upload has finished.
+
+If the application stops during an upload, the unfinished part stays behind and uses space. Clean up regularly:
+
+```java
+@Scheduled(cron = "0 0 3 * * *")
+public void cleanUp() {
+    store.abortIncompleteUploadsOlderThan(Instant.now().minus(Duration.ofDays(1)));
+}
+```
+
+### The directory store
+
+Below the configured directory, the store creates `objects/` for files and `uploads/` for unfinished ones. Slashes in a
+key become folders. Keys that could escape from the directory, such as `../secret`, are rejected with
+`IllegalArgumentException`.
+
+### Bringing your own store
+
+Declare your own `ObjectStore` bean, and the library registers none:
+
+```java
+@Bean
+ObjectStore objectStore() {
+    return new MyObjectStore();
+}
+```
+
+Leave `openelements.storage.type` unset in that case.
+
+To keep the S3 store but build its connection yourself, for example to use another way of signing in, declare an
+`S3Client` bean. Apply the library's settings to it, because many S3-compatible providers need them:
+
+```java
+@Bean
+S3Client s3Client() {
+    return S3Clients.withoutChunkedEncoding(S3Client.builder())
+            .forcePathStyle(true)
+            .region(Region.EU_CENTRAL_1)
+            .build();
+}
+```
+
+All required `openelements.storage.s3.*` properties must still be set, even those your client doesn't use.
 
 ## Configuration
 
-| Property | Default | Description |
-| --- | --- | --- |
-| `openelements.storage.type` | none | `s3`, `file` or `memory`. Unset means no store. |
-| `openelements.storage.s3.endpoint` | none | Endpoint URL. Required for `s3`, also for AWS. |
-| `openelements.storage.s3.bucket` | none | Bucket that holds every key. Required for `s3`. |
-| `openelements.storage.s3.access-key` | none | Access key. Required for `s3`. |
-| `openelements.storage.s3.secret-key` | none | Secret key. Required for `s3`. |
-| `openelements.storage.s3.region` | `us-east-1` | Region used to sign requests. On AWS it must match the bucket's region; most S3-compatible providers ignore it. |
-| `openelements.storage.file.root` | none | Directory the store owns; created if missing. Required for `file`. |
+| Property                             | Default                       | Description                                 |
+| ------------------------------------ | ----------------------------- | ------------------------------------------- |
+| `openelements.storage.type`          | none                          | `s3`, `file` or `memory`                    |
+| `openelements.storage.file.root`     | none, **required** for `file` | Directory for the files; created if missing |
+| `openelements.storage.s3.endpoint`   | none, **required** for `s3`   | Address of the S3 service, also for AWS     |
+| `openelements.storage.s3.bucket`     | none, **required** for `s3`   | The bucket. It must exist already.          |
+| `openelements.storage.s3.access-key` | none, **required** for `s3`   | Access key *(secret)*                       |
+| `openelements.storage.s3.secret-key` | none, **required** for `s3`   | Secret key *(secret)*                       |
+| `openelements.storage.s3.region`     | `us-east-1`                   | Must match the bucket's region at AWS       |
 
-S3, for example AWS or another S3-compatible provider:
+If a required property is missing, the application doesn't start, and the message names the property.
 
-```properties
-openelements.storage.type=s3
-openelements.storage.s3.endpoint=https://s3.eu-central-1.amazonaws.com
-openelements.storage.s3.region=eu-central-1
-openelements.storage.s3.bucket=my-objects
-openelements.storage.s3.access-key=${S3_ACCESS_KEY}
-openelements.storage.s3.secret-key=${S3_SECRET_KEY}
-```
+## API reference
 
-Local directory:
+Package: `com.openelements.spring.base.services.storage`
 
-```properties
-openelements.storage.type=file
-openelements.storage.file.root=/var/lib/my-app/objects
-```
+### `ObjectStore`
 
-In memory, for tests and local development only (objects are lost on restart):
+| Method                                                  | Description                                                                                        |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `put(String key, InputStream data, String contentType)` | Stores a file. `contentType` must not be `null`.                                                   |
+| `get(String key)`                                       | Opens a file. Close the stream when you're done.                                                   |
+| `get(String key, long offset, long length)`             | Opens a part of a file. Returns fewer bytes if the file ends earlier.                              |
+| `size(String key)`                                      | Size in bytes as an `OptionalLong`; empty if the file doesn't exist                                |
+| `delete(String key)`                                    | Deletes a file. Returns `false` if there was none.                                                 |
+| `list(String prefix)`                                   | A stream of `StoredObject` (`key`, `size`, `lastModified`) for all keys that start with the prefix |
+| `abortIncompleteUploadsOlderThan(Instant threshold)`    | Removes unfinished uploads and returns how many                                                    |
 
-```properties
-openelements.storage.type=memory
-```
+### Exceptions
 
-Keep the S3 credentials in environment variables or a secret manager.
+| Exception                    | When                                                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ObjectNotFoundException`    | `get` for a key that doesn't exist                                                                                |
+| `IllegalArgumentException`   | A negative offset or length, or a key the directory store can't use                                               |
+| `ObjectStoreException`       | The directory store can't read or write. For S3: the uploaded stream can't be read, or an upload in parts failed. |
+| The AWS SDK's `SdkException` | Most other S3 failures, such as wrong credentials or a missing bucket                                             |
 
-## Usage
+All are unchecked.
 
-Inject `ObjectStore` (package `com.openelements.spring.base.services.storage`):
+### Classes you can create yourself
 
-```java
-import com.openelements.spring.base.services.storage.ObjectStore;
-import com.openelements.spring.base.services.storage.StoredObject;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
-import java.util.OptionalLong;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-@Service
-public class DocumentStorage {
-
-    private final ObjectStore objectStore;
-
-    public DocumentStorage(ObjectStore objectStore) {
-        this.objectStore = objectStore;
-    }
-
-    public void upload(String key, MultipartFile file) {
-        try {
-            // The store consumes and closes the stream.
-            objectStore.put(key, file.getInputStream(), file.getContentType());
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    public InputStream open(String key) {
-        return objectStore.get(key); // caller closes; ObjectNotFoundException if missing
-    }
-
-    public InputStream openRange(String key, long offset, long length) {
-        return objectStore.get(key, offset, length);
-    }
-
-    public OptionalLong size(String key) {
-        return objectStore.size(key); // empty if the object does not exist
-    }
-
-    public boolean remove(String key) {
-        return objectStore.delete(key); // false if there was nothing to delete
-    }
-
-    public List<StoredObject> listInvoices(String customerId) {
-        try (var objects = objectStore.list("invoices/" + customerId + "/")) {
-            return objects.toList();
-        }
-    }
-
-    public int cleanUpAbortedUploads() {
-        return objectStore.abortIncompleteUploadsOlderThan(Instant.now().minus(Duration.ofDays(1)));
-    }
-}
-```
-
-`MultipartFile.getContentType()` can return `null`; `put` requires a non-null content type, so
-supply a fallback such as `application/octet-stream` in real code.
-
-### API reference
-
-| Method | Behaviour |
-| --- | --- |
-| `put(key, data, contentType)` | Writes the stream under the key, replacing an existing object. The stream is fully read and closed. The length does not need to be known. |
-| `get(key)` | Opens the object. The caller closes the stream. Throws `ObjectNotFoundException` if missing. |
-| `get(key, offset, length)` | Opens up to `length` bytes starting at `offset`. A range past the end returns the available bytes (possibly none) instead of failing. `length` may be `Long.MAX_VALUE` for "to the end". Negative values throw `IllegalArgumentException`. |
-| `size(key)` | Size in bytes, or empty if the object does not exist. A zero-length object returns `0`. |
-| `delete(key)` | Deletes the object. Idempotent; returns whether something was removed. |
-| `list(prefix)` | Streams `StoredObject(key, size, lastModified)` for every key starting with the prefix. |
-| `abortIncompleteUploadsOlderThan(threshold)` | Removes unfinished uploads started before the threshold and returns how many were removed. |
-
-Failures other than a missing object are reported as `ObjectStoreException`. If the source stream
-of a `put` throws a `RuntimeException` itself (for example a size limit you enforce), the file
-store passes that exception through unchanged.
-
-## Implementations
-
-### S3 (`type=s3`)
-
-- Uses the AWS SDK v2 synchronous client with path-style addressing and the given endpoint, so it
-  works with AWS S3 and S3-compatible providers.
-- Chunked (`aws-chunked`) request encoding is disabled, because some S3-compatible providers reject
-  trailing checksums with `501 NotImplemented`.
-- Objects smaller than 8 MiB are uploaded with a single `PutObject`. Larger streams become a
-  multipart upload in 8 MiB parts, so at most one part is buffered at a time. A failed multipart
-  upload is aborted.
-- `delete` issues a `HEAD` request before the delete to report whether the object existed.
-- `abortIncompleteUploadsOlderThan` aborts multipart uploads initiated before the threshold. Such
-  uploads are invisible to `list` but still use storage.
-
-### File (`type=file`)
-
-- Creates `objects/` and `uploads/` below the configured root. Each key is a file under
-  `objects/`; slashes in the key become directories.
-- `put` streams into a scratch file under `uploads/` and then moves it into place (atomically where
-  the file system supports it), so a reader never sees a half-written object.
-- Keys are validated: they must not be empty, start or end with `/`, contain empty, `.` or `..`
-  segments, or contain `\`. Invalid keys throw `IllegalArgumentException`, which prevents directory
-  traversal.
-- The content type passed to `put` is ignored. Store it in your own database if you need it.
-- `delete` removes directories that became empty.
-- `abortIncompleteUploadsOlderThan` deletes scratch files left by interrupted uploads.
-
-### In memory (`type=memory`)
-
-Keeps every object in a `ConcurrentHashMap` on the heap and reads every `put` fully into memory.
-Use it for tests and local development only. `abortIncompleteUploadsOlderThan` always returns `0`.
-
-## Using your own implementation
-
-Declare an `ObjectStore` bean and the library registers no store for any `type`. If `type=s3` is
-still set, the library's `S3Client` is still created and the S3 properties are still validated;
-leave `type` unset when you do not need it.
-
-```java
-@Configuration
-public class StorageConfig {
-
-    @Bean
-    public ObjectStore objectStore() {
-        return new MyObjectStore();
-    }
-}
-```
-
-With `type=s3`, the module also reuses an `S3Client` bean you declare instead of building its own.
-The bucket is still taken from `openelements.storage.s3.bucket`, and the other required
-`openelements.storage.s3.*` properties must still be set. If you build the client yourself, apply
-`S3Clients.withoutChunkedEncoding(builder)` and `forcePathStyle(true)` to match the library's
-client.
-
-You can also construct the stores directly, for example in tests:
-
-```java
-ObjectStore files = new FileObjectStore(Path.of("build/test-objects"));
-ObjectStore memory = new InMemoryObjectStore();
-```
+| Class                 | Constructor                                         |
+| --------------------- | --------------------------------------------------- |
+| `FileObjectStore`     | `new FileObjectStore(Path root)`                    |
+| `InMemoryObjectStore` | `new InMemoryObjectStore()`, handy in unit tests    |
+| `S3ObjectStore`       | `new S3ObjectStore(S3Client client, String bucket)` |
 
 ## Caveats
 
-- Keys are opaque strings in S3 but paths in the file store. Use keys that are valid in both
-  (no leading or trailing `/`, no `..` segments) if you may switch implementations.
-- The content type is kept only by the S3 store, and the `ObjectStore` interface has no method to
-  read it back.
-- `list` returns all matching keys; the file and in-memory stores build the full list in memory
-  before streaming it.
+**S3 errors are only partly translated**: The S3 store passes most AWS exceptions on as they are. If you catch
+`ObjectStoreException` alone, you miss them. Catch `SdkException` too where failures matter.
+
+**Keys that work in S3 may fail in a directory**: The directory store rejects keys that are empty, start or end with
+`/`, or contain `\`, `//`, or a `.` or `..` segment. Stick to simple keys if you might switch.
+
+**The content type is easily lost**: Only S3 keeps it, and `ObjectStore` has no method to read it.
+
+**A directory isn't shared**: With several instances, each one sees only its own files unless the directory is on a
+shared volume. Use S3 there.
+
+**Files and database don't share a transaction**: If your transaction is rolled back after `put`, the file stays. If you
+delete the file first and the database change then fails, the file is gone. Store the file before the database row,
+and delete it after the commit.
+
+**`type=memory` is for tests only**: All files are lost when the application stops.

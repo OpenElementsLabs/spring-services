@@ -4,7 +4,6 @@ Tags are small, named, color-coded labels with an optional description, like `ur
 `customer` in blue. The library stores the tags themselves and gives you a service to manage them;
 **you decide which of your objects can be tagged** and store those links in your own tables.
 
-
 ## Quick start
 
 ### Create and find tags
@@ -15,19 +14,19 @@ Tags are small, named, color-coded labels with an optional description, like `ur
 ```java
 @Service
 public class LabelService {
- 
+
     private final TagDataService tags;
     private final TagRepository tagRepository;
- 
+
     public LabelService(TagDataService tags, TagRepository tagRepository) {
         this.tags = tags;
         this.tagRepository = tagRepository;
     }
- 
+
     public TagDto createUrgentTag() {
         return tags.save(new TagDto(null, "urgent", "Needs attention today", "#d32f2f"));
     }
- 
+
     public Optional<TagEntity> findByName(String name) {
         return tagRepository.findByNameIgnoreCase(name);
     }
@@ -53,20 +52,20 @@ public record TagRequest(
 @RestController
 @RequestMapping("/api/tags")
 public class TagController {
- 
+
     private final TagDataService tags;
     private final TagRepository tagRepository;
- 
+
     public TagController(TagDataService tags, TagRepository tagRepository) {
         this.tags = tags;
         this.tagRepository = tagRepository;
     }
- 
+
     @GetMapping
     public Page<TagDto> list(Pageable pageable) {
         return tags.findAll(pageable);
     }
- 
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TagDto create(@Valid @RequestBody TagRequest request) {
@@ -76,7 +75,7 @@ public class TagController {
         }
         return tags.save(new TagDto(null, request.name(), request.description(), request.color()));
     }
- 
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
@@ -89,8 +88,8 @@ public class TagController {
 ```
 
 1. Treats `Urgent` and `urgent` as the same tag and answers with `409 Conflict` instead of a
-   database error. Two requests arriving at the same moment can still both pass this check; the
-   unique constraint on `name` is the final safeguard.
+    database error. Two requests arriving at the same moment can still both pass this check; the
+    unique constraint on `name` is the final safeguard.
 
 ## Tagging your own objects
 
@@ -104,16 +103,16 @@ tagged.
 @Entity
 @Table(name = "books")
 public class BookEntity extends AbstractEntity {
- 
+
     // ... title, author, other stuff ...
- 
+
     @ManyToMany
     @JoinTable(
             name = "book_tags",
             joinColumns = @JoinColumn(name = "book_id"),
             inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<TagEntity> tags = new HashSet<>();
- 
+
     public Set<TagEntity> getTags() { return tags; }
 }
 ```
@@ -134,7 +133,7 @@ protected void updateEntity(BookEntity entity, BookDto data) {
     entity.getTags().clear();
     entity.getTags().addAll(tagRepository.findAll(List.copyOf(data.tagIds()))); // (1)!
 }
- 
+
 @Override
 protected BookDto toData(BookEntity entity) {
     return new BookDto(entity.getId(), entity.getTitle(), entity.getAuthor(),
@@ -142,10 +141,10 @@ protected BookDto toData(BookEntity entity) {
 }
 ```
 
-1. `TagRepository.findAll(List<UUID>)` throws `IllegalArgumentException` if any id is unknown. When
-   ids come from a client, check them first and answer with `400`, otherwise the request ends as
-   `500`.
-2. `WithId.toIdSet` collects the ids into a new, unmodifiable set, so the DTO stays a snapshot.
+1. `TagRepository.findAll(List<UUID>)` throws if any id is unknown. When
+    ids come from a client, check them first and answer with `400`, otherwise the request ends as
+    `500`.
+1. `WithId.toIdSet` collects the ids into a new, unmodifiable set, so the DTO stays a snapshot.
 
 ## Deleting tags that are in use
 
@@ -158,13 +157,13 @@ delete transaction, and `getTag()` returns the tag being deleted. A listener for
 ```java
 @Component
 public class BookTagCleanup {
- 
+
     private final BookRepository books;
- 
+
     public BookTagCleanup(BookRepository books) {
         this.books = books;
     }
- 
+
     @EventListener // (1)!
     public void onTagDelete(PreTagDeleteEvent event) {
         UUID tagId = event.getTag().id();
@@ -178,17 +177,17 @@ public class BookTagCleanup {
 ```
 
 1. Use a plain `@EventListener`, **not** `@TransactionalEventListener`. A veto only works if the
-   listener runs right away, before the row is deleted.
-2. A `ProblemException` reaches the client as `409 Conflict`. Any other exception also vetoes the
-   deletion but ends as `500`.
+    listener runs right away, before the row is deleted.
+1. A `ProblemException` reaches the client as `409 Conflict`. Any other exception also vetoes the
+    deletion but ends as `500`.
 
 The two repository methods belong in your own `BookRepository`:
 
 ```java
 public interface BookRepository extends EntityRepository<BookEntity> {
- 
+
     long countByTagsId(UUID tagId); // (1)!
- 
+
     @Modifying
     @Query(value = "DELETE FROM book_tags WHERE tag_id = :tagId", nativeQuery = true)
     void removeTagFromAll(@Param("tagId") UUID tagId);
@@ -198,16 +197,15 @@ public interface BookRepository extends EntityRepository<BookEntity> {
 1. A derived query: Spring Data builds it from the method name.
 
 !!! tip "No veto needed? Let the database clean up"
+
     If tags may always be deleted, add `ON DELETE CASCADE` to the `tag_id` foreign key and skip
     the listener: the database removes the links for you. The trade-off is that the affected books
     change without an `OnObjectUpdate` event, so the audit log and webhooks don't see it.
- 
+
 Besides `PreTagDeleteEvent`, tags publish the standard `OnObjectCreate<TagDto>`,
 `OnObjectUpdate<TagDto>` and `OnObjectDelete<TagDto>`
 [lifecycle events](data-layer.md#lifecycle-events), so creating, renaming and deleting tags appears in
 the [audit log](audit-log.md) and triggers [webhooks](webhooks.md).
-
-
 
 ## API reference
 
@@ -215,37 +213,36 @@ the [audit log](audit-log.md) and triggers [webhooks](webhooks.md).
 
 See [Database](database.md) for the schema as a whole.
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| `id`, `created_at`, `updated_at` | | From `AbstractEntity`; see [Data layer](data-layer.md#abstractentity-columns). |
-| `name` | text, up to 255 characters | Required, unique |
-| `description` | text, up to 255 characters | Optional |
-| `color` | text, up to 7 characters | Required. Meant for a CSS hex color such as `#aabbcc`. |
+| Column                           | Type                       | Rules                                                                          |
+| -------------------------------- | -------------------------- | ------------------------------------------------------------------------------ |
+| `id`, `created_at`, `updated_at` |                            | From `AbstractEntity`; see [Data layer](data-layer.md#abstractentity-columns). |
+| `name`                           | text, up to 255 characters | Required, unique                                                               |
+| `description`                    | text, up to 255 characters | Optional                                                                       |
+| `color`                          | text, up to 7 characters   | Required. Meant for a CSS hex color such as `#aabbcc`.                         |
 
 ### `TagRepository`
 
 Inject it directly for these extra lookups:
 
-| Method | Behavior |
-| --- | --- |
-| `findByNameIgnoreCase(String)` | Finds a tag by name, ignoring case. |
-| `existsByNameIgnoreCase(String)` | Checks whether a tag with this name exists, ignoring case. |
-| `findAll(List<UUID>)` | Loads the given tags as an unmodifiable `Set<TagEntity>`. Throws `IllegalArgumentException` if any id is unknown. Duplicate ids are collapsed. |
+| Method                           | Behavior                                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `findByNameIgnoreCase(String)`   | Finds a tag by name, ignoring case.                                                                                 |
+| `existsByNameIgnoreCase(String)` | Checks whether a tag with this name exists, ignoring case.                                                          |
+| `findAll(List<UUID>)`            | Loads the given tags as an unmodifiable `Set<TagEntity>`. Throws if any id is unknown. Duplicate ids are collapsed. |
 
 `findAll(List<UUID>)` looks the tags up one by one, which is fine for the handful of tags on one
 object but not for hundreds of ids.
 
 ### `PreTagDeleteEvent`
 
-| Method | Returns |
-| --- | --- |
+| Method     | Returns                                     |
+| ---------- | ------------------------------------------- |
 | `getTag()` | The `TagDto` of the tag about to be deleted |
-
 
 ## Caveats
 
-**The service doesn't validate input**: `TagDataService` accepts any name, description and color. 
-A duplicate `name`, a missing value or  a value that is too long only fails in the database, as a `DataIntegrityViolationException`
+**The service doesn't validate input**: `TagDataService` accepts any name, description and color.
+A duplicate `name`, a missing value or a value that is too long only fails in the database, as a `DataIntegrityViolationException`
 when the change is written. That reaches the client as `500`. Validate before calling `save`,
 as shown in [Expose tags over REST](#expose-tags-over-rest).
 
@@ -260,6 +257,5 @@ format yourself if your front end expects `#rrggbb`.
 not the tag as stored. With `delete(UUID)`, the tag is loaded first, so listeners see its real
 state.
 
-**The event fires before the existence check**: `PreTagDeleteEvent` is published before the service checks that the tag exists. Deleting an  unknown id still calls your listener, then fails with `IllegalArgumentException` and rolls back
+**The event fires before the existence check**: `PreTagDeleteEvent` is published before the service checks that the tag exists. Deleting an unknown id still calls your listener, then fails with `IllegalArgumentException` and rolls back
 whatever the listener did. Check `existsById` first, as the controller example does.
-
